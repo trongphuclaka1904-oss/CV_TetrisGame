@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="120" viewBox="0 0 1280 120" role="img" aria-labelledby="title desc">
+  <title id="title">Header dùng chung TETRIC GAME</title>
+  <desc id="desc">Header gồm logo VP, tên dự án, tiêu đề trang, tài khoản và nút đổi giao diện.</desc>
+  <rect x="1" y="1" width="1278" height="118" rx="24" fill="#F7F1E9" stroke="#BFAF9D" stroke-width="2"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <rect x="24" y="25" width="70" height="70" rx="20" fill="#1F2933"/>
+    <rect x="39" y="40" width="17" height="17" rx="4" fill="#B6402C"/>
+    <rect x="58" y="59" width="17" height="17" rx="4" fill="#2B7A78"/>
+    <path d="M43 77h15V62h15" fill="none" stroke="#F7F1E9" stroke-width="4" stroke-linecap="round"/>
+    <text x="112" y="53" font-size="22" font-weight="700" fill="#1F2933">TETRIC</text>
+    <text x="112" y="78" font-size="22" font-weight="700" fill="#1F2933">GAME</text>
+    <line x1="294" y1="27" x2="294" y2="93" stroke="#CFC3B5" stroke-width="2"/>
+    <text x="330" y="69" font-size="20" font-weight="600" fill="#1F2933">Trang chủ</text>
+    <text x="914" y="69" font-size="16" fill="#4D5960">Xin chào, An</text>
+    <circle cx="1064" cy="60" r="25" fill="#E4D8C9" stroke="#B5A797" stroke-width="2"/>
+    <text x="1056" y="66" font-size="16" font-weight="600" fill="#34434B">A</text>
+    <rect x="1110" y="35" width="50" height="50" rx="15" fill="#E4D8C9" stroke="#B5A797" stroke-width="2"/>
+    <text x="1125" y="69" font-size="20" fill="#34434B">☾</text>
+    <rect x="1185" y="40" width="55" height="40" rx="12" fill="#D9CFC2"/>
+    <text x="1203" y="66" font-size="18" fill="#34434B">☰</text>
+  </g>
+</svg>

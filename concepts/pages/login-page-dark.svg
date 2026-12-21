@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img" aria-labelledby="title desc">
+  <title id="title">Đăng nhập</title>
+  <desc id="desc">Đăng nhập tài khoản TETRIC GAME.</desc>
+  <rect width="1600" height="980" fill="#121516"/>
+  <rect x="52" y="38" width="1496" height="900" rx="28" fill="#1B1F21" stroke="#596166" stroke-width="2"/>
+  <rect x="52" y="38" width="214" height="900" rx="28" fill="#363C3F"/>
+  <rect x="238" y="38" width="28" height="900" fill="#363C3F"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <rect x="78" y="64" width="62" height="62" rx="18" fill="#F2EFE9"/>
+    <rect x="91" y="77" width="15" height="15" rx="3" fill="#E06B4F"/>
+    <rect x="107" y="93" width="15" height="15" rx="3" fill="#62A9A0"/>
+    <text x="156" y="91" font-size="20" font-weight="700" fill="#F2EFE9">TETRIC</text>
+    <text x="156" y="114" font-size="20" font-weight="700" fill="#F2EFE9">GAME</text>
+    <g font-size="15" fill="#D8D3CB">
+      <rect x="70" y="166" width="178" height="48" rx="14" fill="#1B1F21"/>
+      <text x="92" y="197">●</text><text x="123" y="197" font-weight="600">Đăng nhập</text>
+      <text x="92" y="255">🎮</text><text x="123" y="255">Chơi</text>
+      <text x="92" y="313">▤</text><text x="123" y="313">Hướng dẫn</text>
+      <text x="92" y="371">♛</text><text x="123" y="371">Bảng xếp hạng</text>
+      <text x="92" y="429">◷</text><text x="123" y="429">Lịch sử</text>
+      <line x1="86" y1="466" x2="230" y2="466" stroke="#5E686D" stroke-width="2"/>
+      <text x="92" y="520">✦</text><text x="123" y="520">AI Lab</text>
+      <text x="92" y="578">⚙</text><text x="123" y="578">Cài đặt</text>
+      <text x="92" y="636">●</text><text x="123" y="636">Hồ sơ cá nhân</text>
+      <line x1="86" y1="676" x2="230" y2="676" stroke="#5E686D" stroke-width="2"/>
+      <text x="92" y="730" fill="#E06B4F">↪</text><text x="123" y="730" fill="#E06B4F">Đăng xuất</text>
+    </g>
+  </g>
+  <rect x="266" y="38" width="1282" height="84" rx="28" fill="#1B1F21"/>
+  <line x1="292" y1="121" x2="1520" y2="121" stroke="#465055" stroke-width="2"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <text x="302" y="89" font-size="16" font-weight="600" fill="#F2EFE9">Đăng nhập</text>
+    <text x="1190" y="89" font-size="16" fill="#B7B0A6">Xin chào, An</text>
+    <circle cx="1345" cy="79" r="24" fill="#333B3E" stroke="#5E686D" stroke-width="2"/>
+    <text x="1338" y="85" font-size="15" font-weight="600" fill="#D8D3CB">A</text>
+    <rect x="1400" y="57" width="50" height="50" rx="15" fill="#333B3E" stroke="#5E686D" stroke-width="2"/>
+    <text x="1415" y="91" font-size="20" fill="#D8D3CB">☾</text>
+  </g>
+    <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <rect x="540" y="180" width="720" height="600" rx="24" fill="#303638"/><rect x="598" y="218" width="604" height="520" rx="20" fill="#1B1F21" stroke="#596166" stroke-width="2"/>
+    <rect x="850" y="252" width="70" height="70" rx="20" fill="#F2EFE9"/><rect x="865" y="267" width="17" height="17" rx="4" fill="#E06B4F"/><rect x="884" y="286" width="17" height="17" rx="4" fill="#62A9A0"/>
+    <text x="900" y="365" text-anchor="middle" font-size="26" font-weight="700" fill="#F2EFE9">Đăng nhập</text><text x="900" y="395" text-anchor="middle" font-size="14" fill="#B7B0A6">Đăng nhập để lưu lịch sử và điểm số.</text>
+    <text x="680" y="456" font-size="14" font-weight="600" fill="#F2EFE9">Tên đăng nhập</text><rect x="680" y="470" width="440" height="48" rx="12" fill="#303638"/><text x="704" y="501" font-size="14" fill="#9BA4A6">Nhập username</text>
+    <text x="680" y="558" font-size="14" font-weight="600" fill="#F2EFE9">Mật khẩu</text><rect x="680" y="572" width="440" height="48" rx="12" fill="#303638"/><text x="704" y="603" font-size="14" fill="#9BA4A6">Nhập mật khẩu</text>
+    <rect x="680" y="650" width="440" height="50" rx="13" fill="#E06B4F"/><text x="900" y="682" text-anchor="middle" font-size="15" font-weight="600" fill="#1B1F21">Đăng nhập</text><text x="900" y="730" text-anchor="middle" font-size="14" fill="#B7B0A6">Chưa có tài khoản? Đăng ký</text>
+  </g>
+  <line x1="302" y1="900" x2="1498" y2="900" stroke="#465055" stroke-width="2"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif" text-anchor="end">
+    <text x="1498" y="926" font-size="14" fill="#B7B0A6">Nguyễn Tuấn Vỹ · Nguyễn Hoàng Trọng Phúc</text>
+    <text x="1498" y="950" font-size="14" fill="#9BA4A6">Project · TETRIC GAME · Class · Computer Vision</text>
+  </g>
+</svg>
+

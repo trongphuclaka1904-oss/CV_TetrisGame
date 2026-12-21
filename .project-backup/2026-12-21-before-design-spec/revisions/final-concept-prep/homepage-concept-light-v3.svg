@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img" aria-labelledby="title desc">
+  <title id="title">TETRIC GAME home page palette concept</title>
+  <desc id="desc">Bản mô phỏng trang chủ Tetric Game với bảng màu sáng theo quy tắc 60 30 10.</desc>
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E8F7FF"/>
+      <stop offset="1" stop-color="#F5EEFF"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00B8D9"/>
+      <stop offset="1" stop-color="#007C91"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#102A43" flood-opacity=".14"/>
+    </filter>
+    <filter id="smallshadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#102A43" flood-opacity=".12"/>
+    </filter>
+  </defs>
+
+  <!-- concept canvas -->
+  <rect width="1600" height="980" fill="#F7FBFF"/>
+  <rect x="52" y="38" width="1496" height="900" rx="28" fill="#FFFFFF" stroke="#C9DDF4" stroke-width="2" filter="url(#shadow)"/>
+
+  <!-- sidebar -->
+  <rect x="52" y="38" width="214" height="900" rx="28" fill="#DCEBFF"/>
+  <rect x="238" y="38" width="28" height="900" fill="#DCEBFF"/>
+  <g transform="translate(78 64)">
+    <rect width="62" height="62" rx="18" fill="#102A43"/>
+    <rect x="13" y="13" width="15" height="15" rx="3" fill="#00B8D9"/>
+    <rect x="29" y="29" width="15" height="15" rx="3" fill="#8B5CF6"/>
+    <path d="M17 44h13v-13h13" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <text x="78" y="29" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="21" font-weight="700" fill="#102A43">TETRIC</text>
+    <text x="78" y="54" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="21" font-weight="700" fill="#102A43">GAME</text>
+  </g>
+  <g font-family="Be Vietnam Pro, Arial, sans-serif" font-size="17" fill="#24435E">
+    <rect x="70" y="180" width="178" height="54" rx="14" fill="#FFFFFF"/>
+    <text x="92" y="214">⌂</text><text x="123" y="214" font-weight="700">Trang chủ</text>
+    <text x="92" y="278">▣</text><text x="123" y="278">Chơi</text>
+    <text x="92" y="342">▤</text><text x="123" y="342">Hướng dẫn</text>
+    <text x="92" y="406">♛</text><text x="123" y="406">Bảng xếp hạng</text>
+    <text x="92" y="470">◷</text><text x="123" y="470">Lịch sử</text>
+    <line x1="86" y1="520" x2="230" y2="520" stroke="#B7D0EC" stroke-width="2"/>
+    <text x="92" y="580" fill="#6D28D9">✦</text><text x="123" y="580" fill="#6D28D9" font-weight="700">AI Lab</text>
+    <text x="92" y="644">⚙</text><text x="123" y="644">Cài đặt</text>
+    <text x="92" y="708">●</text><text x="123" y="708">Hồ sơ cá nhân</text>
+    <line x1="86" y1="760" x2="230" y2="760" stroke="#B7D0EC" stroke-width="2"/>
+    <text x="92" y="820" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="17" fill="#DC2626">↪</text>
+    <text x="123" y="820" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="17" fill="#DC2626">Đăng xuất</text>
+  </g>
+
+  <!-- header -->
+  <rect x="266" y="38" width="1282" height="84" rx="28" fill="#FFFFFF"/>
+  <line x1="292" y1="121" x2="1520" y2="121" stroke="#E0ECF8" stroke-width="2"/>
+  <text x="302" y="89" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="18" font-weight="700" fill="#102A43">Trang chủ</text>
+  <text x="1310" y="89" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="16" fill="#53718C">Xin chào, An</text>
+  <g aria-label="Nút đổi giao diện">
+    <title>Chuyển sang chế độ tối</title>
+    <rect x="1228" y="57" width="50" height="50" rx="15" fill="#E8F7FF" stroke="#A7CDE8" stroke-width="2"/>
+    <text x="1243" y="91" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="22" fill="#007C91">☾</text>
+  </g>  <circle cx="1454" cy="79" r="24" fill="#E8F7FF" stroke="#00B8D9" stroke-width="2"/>
+  <text x="1446" y="86" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="16" font-weight="700" fill="#007C91">A</text>
+
+  <!-- hero -->
+  <rect x="302" y="160" width="1196" height="356" rx="26" fill="url(#hero)" stroke="#D6E6F5" stroke-width="2"/>
+  <circle cx="1262" cy="254" r="135" fill="#FFFFFF" opacity=".55"/>
+  <circle cx="1382" cy="396" r="78" fill="#E9DFFF" opacity=".6"/>
+  <text x="344" y="224" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="15" font-weight="700" fill="#007C91" letter-spacing="2">COMPUTER VISION ARCADE</text>
+  <text x="344" y="282" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="36" font-weight="800" fill="#102A43">Xếp gạch bằng</text>
+  <text x="344" y="333" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="36" font-weight="800" fill="#102A43">đôi tay của bạn.</text>
+  <text x="344" y="374" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="17" fill="#53718C">Điều khiển Tetris bằng hai bàn tay hoặc bàn phím.</text>
+  <rect x="344" y="414" width="164" height="54" rx="15" fill="url(#cyan)" filter="url(#smallshadow)"/>
+  <text x="374" y="448" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">▶  Chơi ngay</text>
+  <rect x="522" y="414" width="184" height="54" rx="15" fill="#FFFFFF" stroke="#A7CDE8" stroke-width="2"/>
+  <text x="549" y="448" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="17" font-weight="700" fill="#24435E">▤  Hướng dẫn</text>
+
+  <!-- mini tetris board -->
+  <rect x="1068" y="202" width="280" height="250" rx="18" fill="#102A43" filter="url(#smallshadow)"/>
+  <g stroke="#294D6B" stroke-width="1" opacity=".7">
+    <path d="M1096 202v250M1124 202v250M1152 202v250M1180 202v250M1208 202v250M1236 202v250M1264 202v250M1292 202v250M1320 202v250"/>
+    <path d="M1068 230h280M1068 258h280M1068 286h280M1068 314h280M1068 342h280M1068 370h280M1068 398h280M1068 426h280"/>
+  </g>
+  <g stroke="#102A43" stroke-width="3">
+    <rect x="1124" y="230" width="28" height="28" rx="5" fill="#00B8D9"/>
+    <rect x="1152" y="230" width="28" height="28" rx="5" fill="#00B8D9"/>
+    <rect x="1180" y="230" width="28" height="28" rx="5" fill="#00B8D9"/>
+    <rect x="1180" y="258" width="28" height="28" rx="5" fill="#00B8D9"/>
+    <rect x="1208" y="314" width="28" height="28" rx="5" fill="#F59E0B"/>
+    <rect x="1236" y="314" width="28" height="28" rx="5" fill="#F59E0B"/>
+    <rect x="1264" y="314" width="28" height="28" rx="5" fill="#F59E0B"/>
+    <rect x="1264" y="342" width="28" height="28" rx="5" fill="#F59E0B"/>
+    <rect x="1124" y="398" width="28" height="28" rx="5" fill="#8B5CF6"/>
+    <rect x="1152" y="398" width="28" height="28" rx="5" fill="#8B5CF6"/>
+    <rect x="1180" y="398" width="28" height="28" rx="5" fill="#8B5CF6"/>
+    <rect x="1208" y="398" width="28" height="28" rx="5" fill="#8B5CF6"/>
+    <rect x="1236" y="398" width="28" height="28" rx="5" fill="#23C483"/>
+    <rect x="1264" y="398" width="28" height="28" rx="5" fill="#23C483"/>
+    <rect x="1292" y="398" width="28" height="28" rx="5" fill="#23C483"/>
+    <rect x="1320" y="398" width="28" height="28" rx="5" fill="#23C483"/>
+  </g>
+  <text x="1085" y="490" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="13" fill="#53718C">minh họa bàn game</text>
+
+  <!-- feature cards -->
+  <text x="302" y="567" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="21" font-weight="800" fill="#102A43">Sẵn sàng cho lượt chơi đầu tiên?</text>
+  <rect x="302" y="592" width="374" height="148" rx="20" fill="#FFFFFF" stroke="#D6E6F5" stroke-width="2" filter="url(#smallshadow)"/>
+  <circle cx="344" cy="635" r="22" fill="#E8F7FF"/><text x="334" y="642" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="19" fill="#007C91">♧</text>
+  <text x="382" y="638" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="19" font-weight="700" fill="#102A43">Điều khiển tự nhiên</text>
+  <text x="344" y="681" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="15" fill="#53718C">Hai bàn tay hoặc bàn phím,</text>
+  <text x="344" y="704" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="15" fill="#53718C">bạn chọn cách chơi của mình.</text>
+
+  <rect x="690" y="592" width="374" height="148" rx="20" fill="#FFFFFF" stroke="#D6E6F5" stroke-width="2" filter="url(#smallshadow)"/>
+  <circle cx="732" cy="635" r="22" fill="#FFF4D6"/><text x="723" y="642" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="19" fill="#B45309">♛</text>
+  <text x="770" y="638" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="19" font-weight="700" fill="#102A43">Lưu kỷ lục của bạn</text>
+  <text x="732" y="681" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="15" fill="#53718C">Đăng nhập để lưu điểm,</text>
+  <text x="732" y="704" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="15" fill="#53718C">lịch sử và bảng xếp hạng.</text>
+
+  <rect x="1078" y="592" width="420" height="148" rx="20" fill="#F5EEFF" stroke="#DDC9FF" stroke-width="2" filter="url(#smallshadow)"/>
+  <circle cx="1120" cy="635" r="22" fill="#E9DFFF"/><text x="1112" y="642" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="19" fill="#6D28D9">✦</text>
+  <text x="1158" y="638" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="19" font-weight="700" fill="#4C1D95">Khám phá AI Lab</text>
+  <text x="1120" y="681" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="15" fill="#6B5A86">Xem cách camera nhận diện</text>
+  <text x="1120" y="704" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="15" fill="#6B5A86">bàn tay và cử chỉ của bạn.</text>
+
+  <!-- footer -->
+  <line x1="302" y1="790" x2="1498" y2="790" stroke="#E0ECF8" stroke-width="2"/>
+  <text x="1498" y="850" text-anchor="end" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="15" fill="#53718C">Nguyễn Tuấn Vỹ · Nguyễn Hoàng Trọng Phúc</text>
+  <text x="1498" y="880" text-anchor="end" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="14" fill="#7892A8">Project · TETRIC GAME  ·  Class · Computer Vision</text>
+</svg>
+
+
+
+

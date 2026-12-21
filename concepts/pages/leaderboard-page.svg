@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img" aria-labelledby="title desc">
+  <title id="title">Bảng xếp hạng</title>
+  <desc id="desc">Bảng xếp hạng người chơi.</desc>
+  <rect width="1600" height="980" fill="#ECE4D9"/>
+  <rect x="52" y="38" width="1496" height="900" rx="28" fill="#F7F1E9" stroke="#BFAF9D" stroke-width="2"/>
+  <rect x="52" y="38" width="214" height="900" rx="28" fill="#D8CDBE"/>
+  <rect x="238" y="38" width="28" height="900" fill="#D8CDBE"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <rect x="78" y="64" width="62" height="62" rx="18" fill="#1F2933"/>
+    <rect x="91" y="77" width="15" height="15" rx="3" fill="#B6402C"/>
+    <rect x="107" y="93" width="15" height="15" rx="3" fill="#2B7A78"/>
+    <text x="156" y="91" font-size="20" font-weight="700" fill="#1F2933">TETRIC</text>
+    <text x="156" y="114" font-size="20" font-weight="700" fill="#1F2933">GAME</text>
+    <g font-size="15" fill="#34434B">
+      <rect x="70" y="166" width="178" height="48" rx="14" fill="#F7F1E9"/>
+      <text x="92" y="197">♛</text><text x="123" y="197" font-weight="600">Bảng xếp hạng</text>
+      <text x="92" y="255">🎮</text><text x="123" y="255">Chơi</text>
+      <text x="92" y="313">▤</text><text x="123" y="313">Hướng dẫn</text>
+      <text x="92" y="371">♛</text><text x="123" y="371">Bảng xếp hạng</text>
+      <text x="92" y="429">◷</text><text x="123" y="429">Lịch sử</text>
+      <line x1="86" y1="466" x2="230" y2="466" stroke="#B5A797" stroke-width="2"/>
+      <text x="92" y="520">✦</text><text x="123" y="520">AI Lab</text>
+      <text x="92" y="578">⚙</text><text x="123" y="578">Cài đặt</text>
+      <text x="92" y="636">●</text><text x="123" y="636">Hồ sơ cá nhân</text>
+      <line x1="86" y1="676" x2="230" y2="676" stroke="#B5A797" stroke-width="2"/>
+      <text x="92" y="730" fill="#B6402C">↪</text><text x="123" y="730" fill="#B6402C">Đăng xuất</text>
+    </g>
+  </g>
+  <rect x="266" y="38" width="1282" height="84" rx="28" fill="#F7F1E9"/>
+  <line x1="292" y1="121" x2="1520" y2="121" stroke="#CFC3B5" stroke-width="2"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <text x="302" y="89" font-size="16" font-weight="600" fill="#1F2933">Bảng xếp hạng</text>
+    <text x="1190" y="89" font-size="16" fill="#4D5960">Xin chào, An</text>
+    <circle cx="1345" cy="79" r="24" fill="#E4D8C9" stroke="#B5A797" stroke-width="2"/>
+    <text x="1338" y="85" font-size="15" font-weight="600" fill="#34434B">A</text>
+    <rect x="1400" y="57" width="50" height="50" rx="15" fill="#E4D8C9" stroke="#B5A797" stroke-width="2"/>
+    <text x="1415" y="91" font-size="20" fill="#34434B">☾</text>
+  </g>
+    <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <text x="302" y="166" font-size="28" font-weight="700" fill="#1F2933">Bảng xếp hạng</text><text x="302" y="196" font-size="14" fill="#4D5960">So sánh thành tích và theo dõi vị trí của bạn.</text>
+    <rect x="302" y="230" width="1196" height="56" rx="14" fill="#D9CFC2"/><rect x="320" y="242" width="112" height="32" rx="10" fill="#B6402C"/><text x="347" y="263" font-size="13" font-weight="600" fill="#F7F1E9">Tuần này</text><text x="485" y="263" font-size="13" fill="#4D5960">Tháng này</text><text x="635" y="263" font-size="13" fill="#4D5960">Tất cả</text>
+    <rect x="302" y="322" width="1196" height="190" rx="20" fill="#D9CFC2"/><text x="334" y="360" font-size="20" font-weight="700" fill="#1F2933">Top 3 tuần này</text><text x="650" y="430" font-size="18" font-weight="700" fill="#1F2933">02 · Minh Anh</text><text x="650" y="458" font-size="14" fill="#4D5960">18 240 điểm</text><text x="920" y="410" font-size="21" font-weight="700" fill="#996F15">01 · An Nguyen</text><text x="920" y="440" font-size="14" fill="#4D5960">21 600 điểm</text><text x="1190" y="430" font-size="18" font-weight="700" fill="#1F2933">03 · Tuan Vy</text><text x="1190" y="458" font-size="14" fill="#4D5960">16 980 điểm</text>
+    <rect x="302" y="548" width="1196" height="264" rx="20" fill="#F7F1E9" stroke="#BFAF9D" stroke-width="2"/><text x="334" y="586" font-size="18" font-weight="700" fill="#1F2933">Bảng xếp hạng chi tiết</text><text x="334" y="628" font-size="13" font-weight="600" fill="#4D5960">HẠNG</text><text x="470" y="628" font-size="13" font-weight="600" fill="#4D5960">NGƯỜI CHƠI</text><text x="900" y="628" font-size="13" font-weight="600" fill="#4D5960">ĐIỂM</text><text x="1110" y="628" font-size="13" font-weight="600" fill="#4D5960">SỐ TRẬN</text>
+    <line x1="334" y1="646" x2="1466" y2="646" stroke="#CFC3B5" stroke-width="2"/><text x="345" y="683" font-size="15" fill="#1F2933">04</text><text x="470" y="683" font-size="15" fill="#1F2933">Hoang Phuc</text><text x="900" y="683" font-size="15" fill="#1F2933">15 200</text><text x="1110" y="683" font-size="15" fill="#1F2933">12</text><line x1="334" y1="700" x2="1466" y2="700" stroke="#E4DDD3" stroke-width="2"/><text x="345" y="737" font-size="15" fill="#1F2933">05</text><text x="470" y="737" font-size="15" fill="#1F2933">Player 05</text><text x="900" y="737" font-size="15" fill="#1F2933">14 860</text><text x="1110" y="737" font-size="15" fill="#1F2933">9</text>
+  </g>
+  <line x1="302" y1="900" x2="1498" y2="900" stroke="#CFC3B5" stroke-width="2"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif" text-anchor="end">
+    <text x="1498" y="926" font-size="14" fill="#4D5960">Nguyễn Tuấn Vỹ · Nguyễn Hoàng Trọng Phúc</text>
+    <text x="1498" y="950" font-size="14" fill="#657176">Project · TETRIC GAME · Class · Computer Vision</text>
+  </g>
+</svg>

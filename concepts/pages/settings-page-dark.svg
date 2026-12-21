@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img" aria-labelledby="title desc">
+  <title id="title">Cài đặt</title>
+  <desc id="desc">Cài đặt tài khoản và điều khiển.</desc>
+  <rect width="1600" height="980" fill="#121516"/>
+  <rect x="52" y="38" width="1496" height="900" rx="28" fill="#1B1F21" stroke="#596166" stroke-width="2"/>
+  <rect x="52" y="38" width="214" height="900" rx="28" fill="#363C3F"/>
+  <rect x="238" y="38" width="28" height="900" fill="#363C3F"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <rect x="78" y="64" width="62" height="62" rx="18" fill="#F2EFE9"/>
+    <rect x="91" y="77" width="15" height="15" rx="3" fill="#E06B4F"/>
+    <rect x="107" y="93" width="15" height="15" rx="3" fill="#62A9A0"/>
+    <text x="156" y="91" font-size="20" font-weight="700" fill="#F2EFE9">TETRIC</text>
+    <text x="156" y="114" font-size="20" font-weight="700" fill="#F2EFE9">GAME</text>
+    <g font-size="15" fill="#D8D3CB">
+      <rect x="70" y="166" width="178" height="48" rx="14" fill="#1B1F21"/>
+      <text x="92" y="197">⚙</text><text x="123" y="197" font-weight="600">Cài đặt</text>
+      <text x="92" y="255">🎮</text><text x="123" y="255">Chơi</text>
+      <text x="92" y="313">▤</text><text x="123" y="313">Hướng dẫn</text>
+      <text x="92" y="371">♛</text><text x="123" y="371">Bảng xếp hạng</text>
+      <text x="92" y="429">◷</text><text x="123" y="429">Lịch sử</text>
+      <line x1="86" y1="466" x2="230" y2="466" stroke="#5E686D" stroke-width="2"/>
+      <text x="92" y="520">✦</text><text x="123" y="520">AI Lab</text>
+      <text x="92" y="578">⚙</text><text x="123" y="578">Cài đặt</text>
+      <text x="92" y="636">●</text><text x="123" y="636">Hồ sơ cá nhân</text>
+      <line x1="86" y1="676" x2="230" y2="676" stroke="#5E686D" stroke-width="2"/>
+      <text x="92" y="730" fill="#E06B4F">↪</text><text x="123" y="730" fill="#E06B4F">Đăng xuất</text>
+    </g>
+  </g>
+  <rect x="266" y="38" width="1282" height="84" rx="28" fill="#1B1F21"/>
+  <line x1="292" y1="121" x2="1520" y2="121" stroke="#465055" stroke-width="2"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <text x="302" y="89" font-size="16" font-weight="600" fill="#F2EFE9">Cài đặt</text>
+    <text x="1190" y="89" font-size="16" fill="#B7B0A6">Xin chào, An</text>
+    <circle cx="1345" cy="79" r="24" fill="#333B3E" stroke="#5E686D" stroke-width="2"/>
+    <text x="1338" y="85" font-size="15" font-weight="600" fill="#D8D3CB">A</text>
+    <rect x="1400" y="57" width="50" height="50" rx="15" fill="#333B3E" stroke="#5E686D" stroke-width="2"/>
+    <text x="1415" y="91" font-size="20" fill="#D8D3CB">☾</text>
+  </g>
+    <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <text x="302" y="166" font-size="28" font-weight="700" fill="#F2EFE9">Cài đặt</text><text x="302" y="196" font-size="14" fill="#B7B0A6">Điều chỉnh trải nghiệm chơi và quyền camera.</text>
+    <rect x="302" y="230" width="580" height="582" rx="20" fill="#303638"/><text x="334" y="270" font-size="20" font-weight="700" fill="#F2EFE9">Điều khiển</text><text x="334" y="318" font-size="14" font-weight="600" fill="#F2EFE9">Phương thức mặc định</text><rect x="334" y="338" width="484" height="50" rx="12" fill="#1B1F21"/><text x="360" y="370" font-size="15" fill="#F2EFE9">📷 Camera hai bàn tay</text><text x="765" y="370" font-size="15" fill="#62A9A0">✓</text><text x="334" y="432" font-size="14" font-weight="600" fill="#F2EFE9">Độ nhạy nhận diện</text><rect x="334" y="450" width="484" height="8" rx="4" fill="#5E686D"/><circle cx="570" cy="454" r="12" fill="#E06B4F"/><text x="334" y="490" font-size="13" fill="#B7B0A6">Trung bình</text><text x="334" y="548" font-size="14" font-weight="600" fill="#F2EFE9">Điều khiển bàn phím</text><rect x="334" y="570" width="484" height="50" rx="12" fill="#1B1F21"/><text x="360" y="602" font-size="15" fill="#F2EFE9">⌨ Dùng phím mũi tên và Space</text><rect x="334" y="670" width="484" height="82" rx="14" fill="#1B1F21"/><text x="360" y="702" font-size="14" font-weight="600" fill="#F2EFE9">Kiểm tra camera</text><text x="360" y="728" font-size="13" fill="#B7B0A6">Mở bước chuẩn bị trong trang Chơi.</text>
+    <rect x="918" y="230" width="580" height="278" rx="20" fill="#303638"/><text x="950" y="270" font-size="20" font-weight="700" fill="#F2EFE9">Giao diện</text><text x="950" y="320" font-size="14" font-weight="600" fill="#F2EFE9">Chế độ màu</text><rect x="950" y="340" width="230" height="50" rx="12" fill="#1B1F21" stroke="#E06B4F" stroke-width="2"/><text x="985" y="371" font-size="15" fill="#F2EFE9">☀ Sáng</text><rect x="1200" y="340" width="230" height="50" rx="12" fill="#303638"/><text x="1235" y="371" font-size="15" fill="#B7B0A6">☾ Tối</text><text x="950" y="438" font-size="14" font-weight="600" fill="#F2EFE9">Giảm chuyển động</text><rect x="1398" y="420" width="54" height="30" rx="15" fill="#62A9A0"/><circle cx="1437" cy="435" r="11" fill="#1B1F21"/>
+    <rect x="918" y="538" width="580" height="274" rx="20" fill="#1B1F21" stroke="#596166" stroke-width="2"/><text x="950" y="578" font-size="20" font-weight="700" fill="#F2EFE9">Tài khoản</text><text x="950" y="630" font-size="14" fill="#B7B0A6">Đang đăng nhập với</text><text x="950" y="658" font-size="17" font-weight="600" fill="#F2EFE9">an_nguyen01</text><rect x="950" y="700" width="196" height="46" rx="12" fill="#303638"/><text x="985" y="729" font-size="14" font-weight="600" fill="#D8D3CB">Hồ sơ cá nhân</text><rect x="1164" y="700" width="196" height="46" rx="12" fill="#1B1F21" stroke="#E06B4F" stroke-width="2"/><text x="1200" y="729" font-size="14" font-weight="600" fill="#E06B4F">Đăng xuất</text>
+  </g>
+  <line x1="302" y1="900" x2="1498" y2="900" stroke="#465055" stroke-width="2"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif" text-anchor="end">
+    <text x="1498" y="926" font-size="14" fill="#B7B0A6">Nguyễn Tuấn Vỹ · Nguyễn Hoàng Trọng Phúc</text>
+    <text x="1498" y="950" font-size="14" fill="#9BA4A6">Project · TETRIC GAME · Class · Computer Vision</text>
+  </g>
+</svg>
+

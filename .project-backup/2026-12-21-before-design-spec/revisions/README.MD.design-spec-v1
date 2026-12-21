@@ -1,0 +1,182 @@
+# CV TetrisGame
+
+Tài liệu này ghi lại các quyết định đã chốt cho giao diện và tiêu chí nghiệm thu ban đầu của dự án.
+
+## Phạm vi đã chốt
+
+- Tên dự án là **TETRIC GAME**.
+- Dự án là website game Tetris cho môn **Computer Vision**.
+- Người chơi điều khiển bằng camera với cử chỉ của cả hai bàn tay hoặc bằng bàn phím.
+- Chuột và bàn phím vẫn được dùng để thao tác thông thường trên website.
+- Kiểm tra camera được gộp vào bước chuẩn bị trong mục **Chơi**.
+- Website sử dụng sidebar có thể thu gọn và mở rộng.
+- Sidebar mặc định chỉ hiển thị biểu tượng. Khi mở rộng, sidebar hiển thị biểu tượng và tên chức năng.
+- Có trang **AI Lab** để trình bày quá trình nhận diện Computer Vision.
+- Người chơi phải đăng nhập để lưu lịch sử và điểm số.
+- Tên đăng nhập là duy nhất.
+- Tên hiển thị có thể trùng.
+- Mỗi tài khoản có user_id riêng. Các dữ liệu lịch sử và điểm số liên kết bằng user_id.
+- PostgreSQL là cơ sở dữ liệu của hệ thống.
+- Header và footer dùng chung cho toàn bộ các trang.
+- Logo chung dùng chữ **V** và **P** theo phong cách các khối Tetris.
+- Footer hiển thị đúng các thông tin sau.
+
+    Nguyễn Tuấn Vỹ
+    Nguyễn Hoàng Trọng Phúc
+
+    Project · TETRIC GAME
+    Class · Computer Vision
+
+## Sidebar dự kiến
+
+- Trang chủ
+- Chơi
+- Hướng dẫn
+- Bảng xếp hạng
+- Lịch sử
+- AI Lab
+- Cài đặt
+- Hồ sơ cá nhân
+
+Mục kiểm tra camera không đứng riêng trong sidebar. Mục này nằm trong bước chuẩn bị của trang Chơi.
+
+## Acceptance tests
+
+Các test dưới đây là tiêu chí nghiệm thu cho giai đoạn thiết kế. Trạng thái hiện tại là PENDING vì website chưa được triển khai.
+
+### TEST-HEADER-001 — Header dùng chung
+
+**Given** người dùng mở một trang bất kỳ trong website  
+**When** trang được tải  
+**Then** header dùng chung xuất hiện  
+**And** header có logo VP theo phong cách Tetris  
+**And** header có tên TETRIC GAME
+
+**Status** PENDING
+
+### TEST-FOOTER-001 — Footer dùng chung
+
+**Given** người dùng mở một trang bất kỳ trong website  
+**When** người dùng xem phần cuối trang  
+**Then** footer hiển thị Nguyễn Tuấn Vỹ  
+**And** footer hiển thị Nguyễn Hoàng Trọng Phúc  
+**And** footer hiển thị Project · TETRIC GAME  
+**And** footer hiển thị Class · Computer Vision
+
+**Status** PENDING
+
+### TEST-SIDEBAR-001 — Sidebar thu gọn mặc định
+
+**Given** người dùng mở website  
+**When** sidebar ở trạng thái mặc định  
+**Then** sidebar chỉ hiển thị các biểu tượng chức năng  
+**And** các biểu tượng có tên truy cập được bằng tooltip hoặc nhãn hỗ trợ
+
+**Status** PENDING
+
+### TEST-SIDEBAR-002 — Mở rộng và thu gọn sidebar
+
+**Given** sidebar đang thu gọn  
+**When** người dùng kích hoạt nút mở rộng  
+**Then** sidebar hiển thị biểu tượng và tên chức năng
+
+**Given** sidebar đang mở rộng  
+**When** người dùng kích hoạt nút thu gọn, nhấn ESC, hoặc chọn vùng phù hợp bên ngoài  
+**Then** sidebar trở về trạng thái chỉ hiển thị biểu tượng
+
+**Status** PENDING
+
+### TEST-SIDEBAR-003 — Trạng thái trang hiện tại
+
+**Given** người dùng đang ở một trang  
+**When** sidebar được hiển thị  
+**Then** mục tương ứng với trang hiện tại được làm nổi bật
+
+**Status** PENDING
+
+### TEST-PLAY-001 — Phương thức điều khiển
+
+**Given** người chơi bắt đầu một trận đấu  
+**When** camera và quyền truy cập cần thiết đã sẵn sàng  
+**Then** người chơi có thể điều khiển bằng cử chỉ của cả hai bàn tay
+
+**Given** người chơi bắt đầu một trận đấu  
+**When** người chơi chọn phương thức bàn phím  
+**Then** người chơi có thể điều khiển game bằng bàn phím
+
+**Status** PENDING
+
+### TEST-PLAY-002 — Kiểm tra camera trong luồng chơi
+
+**Given** người chơi mở mục Chơi  
+**When** người chơi ở bước chuẩn bị trận đấu  
+**Then** có thể kiểm tra camera trước khi bắt đầu  
+**And** có thể kiểm tra khả năng nhận diện hai bàn tay  
+**And** mục kiểm tra camera không cần xuất hiện như một mục độc lập trong sidebar
+
+**Status** PENDING
+
+### TEST-AUTH-001 — Bắt buộc đăng nhập để lưu dữ liệu
+
+**Given** người dùng chưa đăng nhập  
+**When** người dùng kết thúc một trận đấu  
+**Then** hệ thống không lưu lịch sử và điểm số vào tài khoản
+
+**Given** người dùng đã đăng nhập  
+**When** người dùng kết thúc một trận đấu hợp lệ  
+**Then** hệ thống lưu lịch sử và điểm số cho tài khoản đó
+
+**Status** PENDING
+
+### TEST-AUTH-002 — Tên đăng nhập duy nhất
+
+**Given** một tên đăng nhập đã tồn tại  
+**When** người dùng đăng ký bằng tên đăng nhập đó  
+**Then** hệ thống từ chối đăng ký  
+**And** yêu cầu người dùng chọn tên đăng nhập khác
+
+**Status** PENDING
+
+### TEST-AUTH-003 — Tên hiển thị có thể trùng
+
+**Given** một tên hiển thị đã được sử dụng  
+**When** người dùng khác đăng ký với cùng tên hiển thị  
+**Then** hệ thống vẫn cho phép nếu tên đăng nhập của người đó là duy nhất
+
+**Status** PENDING
+
+### TEST-DATA-001 — Liên kết dữ liệu bằng user_id
+
+**Given** tài khoản đã được tạo  
+**When** hệ thống lưu lịch sử hoặc điểm số  
+**Then** bản ghi được liên kết bằng user_id  
+**And** tên hiển thị không được dùng làm khóa liên kết chính
+
+**Status** PENDING
+
+### TEST-AI-LAB-001 — Trang AI Lab
+
+**Given** người dùng mở mục AI Lab  
+**When** trang được tải  
+**Then** trang dành riêng cho việc trình bày quá trình nhận diện Computer Vision  
+**And** nội dung của AI Lab không làm thay đổi luồng chơi chính
+
+**Status** PENDING
+
+### TEST-ASSET-001 — Logo VP
+
+**Given** mã nguồn cần dùng logo chung  
+**When** giao diện tải asset logo  
+**Then** file assets/logo-vp-tetris.svg tồn tại trong dự án  
+**And** logo có chữ hoặc hình khối thể hiện V và P  
+**And** logo có phong cách hình học liên quan đến các khối Tetris
+
+**Status** PASS
+
+## Các điểm chưa chốt
+
+- Bộ cử chỉ cụ thể cho từng thao tác trong game.
+- Chi tiết giao diện và luồng từng trang.
+- Quy tắc tính điểm và bảng xếp hạng.
+- Công nghệ frontend và backend cụ thể.
+- Cấu trúc bảng PostgreSQL chi tiết.

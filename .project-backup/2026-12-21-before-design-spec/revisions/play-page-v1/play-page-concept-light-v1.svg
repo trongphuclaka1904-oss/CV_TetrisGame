@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img">
+  <title>TETRIC GAME — phác thảo trang Chơi</title>
+  <desc>Phác thảo giao diện gồm bàn Tetris, camera hai tay, điểm số và các khối tiếp theo.</desc>
+  <rect width="1600" height="980" fill="#ECE4D9"/>
+  <rect x="52" y="38" width="1496" height="900" rx="28" fill="#F7F1E9" stroke="#BFAF9D" stroke-width="2"/>
+  <rect x="52" y="38" width="214" height="900" rx="28" fill="#D8CDBE"/>
+  <rect x="238" y="38" width="28" height="900" fill="#D8CDBE"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <rect x="78" y="64" width="62" height="62" rx="18" fill="#1F2933"/>
+    <rect x="91" y="77" width="15" height="15" rx="3" fill="#B6402C"/>
+    <rect x="107" y="93" width="15" height="15" rx="3" fill="#2B7A78"/>
+    <text x="156" y="91" font-size="20" font-weight="700" fill="#1F2933">TETRIC</text>
+    <text x="156" y="114" font-size="20" font-weight="700" fill="#1F2933">GAME</text>
+    <g font-size="15" fill="#34434B">
+      <text x="92" y="214">⌂</text><text x="123" y="214">Trang chủ</text>
+      <rect x="70" y="244" width="178" height="54" rx="14" fill="#F7F1E9"/>
+      <text x="92" y="278" fill="#B6402C">▣</text><text x="123" y="278" font-weight="600">Chơi</text>
+      <text x="92" y="342">▤</text><text x="123" y="342">Hướng dẫn</text>
+      <text x="92" y="406">♛</text><text x="123" y="406">Bảng xếp hạng</text>
+      <text x="92" y="470">◷</text><text x="123" y="470">Lịch sử</text>
+      <line x1="86" y1="520" x2="230" y2="520" stroke="#B5A797" stroke-width="2"/>
+      <text x="92" y="580">✦</text><text x="123" y="580">AI Lab</text>
+      <text x="92" y="644">⚙</text><text x="123" y="644">Cài đặt</text>
+      <text x="92" y="708">●</text><text x="123" y="708">Hồ sơ cá nhân</text>
+      <line x1="86" y1="760" x2="230" y2="760" stroke="#B5A797" stroke-width="2"/>
+      <text x="92" y="820" fill="#B6402C">↪</text><text x="123" y="820" fill="#B6402C">Đăng xuất</text>
+    </g>
+  </g>
+  <rect x="266" y="38" width="1282" height="84" rx="28" fill="#F7F1E9"/>
+  <line x1="292" y1="121" x2="1520" y2="121" stroke="#CFC3B5" stroke-width="2"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <text x="302" y="89" font-size="16" font-weight="600" fill="#1F2933">🎮 Chơi</text>
+    <rect x="1210" y="57" width="94" height="50" rx="15" fill="#D9CFC2"/>
+    <text x="1230" y="88" font-size="14" font-weight="600" fill="#34434B">📷 Camera</text>
+    <rect x="1318" y="57" width="50" height="50" rx="15" fill="#E4D8C9" stroke="#B5A797" stroke-width="2"/>
+    <text x="1333" y="91" font-size="20" fill="#34434B">☾</text>
+    <circle cx="1454" cy="79" r="24" fill="#E4D8C9" stroke="#B5A797" stroke-width="2"/>
+    <text x="1447" y="85" font-size="15" font-weight="600" fill="#34434B">A</text>
+  </g>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <text x="302" y="166" font-size="24" font-weight="700" fill="#1F2933">Trận đấu mới</text>
+    <text x="302" y="194" font-size="14" fill="#4D5960">Camera đã sẵn sàng · Chế độ điều khiển bằng hai bàn tay</text>
+    <rect x="1220" y="145" width="126" height="44" rx="13" fill="#F7F1E9" stroke="#B5A797" stroke-width="2"/>
+    <text x="1244" y="173" font-size="14" font-weight="600" fill="#34434B">Ⅱ  Tạm dừng</text>
+    <rect x="1360" y="145" width="138" height="44" rx="13" fill="#B6402C"/>
+    <text x="1385" y="173" font-size="14" font-weight="600" fill="#F7F1E9">↻  Chơi lại</text>
+  </g>
+  <rect x="302" y="220" width="600" height="610" rx="22" fill="#D9CFC2" stroke="#AD9B87" stroke-width="2"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <rect x="334" y="250" width="162" height="54" rx="15" fill="#F7F1E9"/>
+    <text x="358" y="273" font-size="12" fill="#4D5960">ĐIỂM</text><text x="358" y="294" font-size="21" font-weight="700" fill="#1F2933">12 480</text>
+    <rect x="512" y="250" width="162" height="54" rx="15" fill="#F7F1E9"/>
+    <text x="536" y="273" font-size="12" fill="#4D5960">CẤP ĐỘ</text><text x="536" y="294" font-size="21" font-weight="700" fill="#1F2933">04</text>
+    <rect x="690" y="250" width="162" height="54" rx="15" fill="#F7F1E9"/>
+    <text x="714" y="273" font-size="12" fill="#4D5960">DÒNG</text><text x="714" y="294" font-size="21" font-weight="700" fill="#1F2933">18</text>
+  </g>
+  <rect x="430" y="334" width="344" height="456" rx="12" fill="#252A2E" stroke="#34434B" stroke-width="3"/>
+  <g stroke="#3C474C" stroke-width="1" opacity=".9">
+    <path d="M447 334v456M464 334v456M481 334v456M498 334v456M515 334v456M532 334v456M549 334v456M566 334v456M583 334v456M600 334v456M617 334v456M634 334v456M651 334v456M668 334v456M685 334v456M702 334v456M719 334v456M736 334v456M753 334v456"/>
+    <path d="M430 351h344M430 368h344M430 385h344M430 402h344M430 419h344M430 436h344M430 453h344M430 470h344M430 487h344M430 504h344M430 521h344M430 538h344M430 555h344M430 572h344M430 589h344M430 606h344M430 623h344M430 640h344M430 657h344M430 674h344M430 691h344M430 708h344M430 725h344M430 742h344M430 759h344M430 776h344"/>
+  </g>
+  <g stroke="#252A2E" stroke-width="2">
+    <rect x="515" y="368" width="34" height="34" rx="4" fill="#B6402C"/><rect x="549" y="368" width="34" height="34" rx="4" fill="#B6402C"/><rect x="583" y="368" width="34" height="34" rx="4" fill="#B6402C"/><rect x="583" y="334" width="34" height="34" rx="4" fill="#B6402C"/>
+    <rect x="634" y="487" width="34" height="34" rx="4" fill="#5078A2"/><rect x="668" y="487" width="34" height="34" rx="4" fill="#5078A2"/><rect x="702" y="487" width="34" height="34" rx="4" fill="#5078A2"/><rect x="702" y="521" width="34" height="34" rx="4" fill="#5078A2"/>
+    <rect x="447" y="759" width="34" height="34" rx="4" fill="#C9952E"/><rect x="481" y="759" width="34" height="34" rx="4" fill="#C9952E"/><rect x="515" y="759" width="34" height="34" rx="4" fill="#C9952E"/><rect x="549" y="759" width="34" height="34" rx="4" fill="#C9952E"/>
+  </g>
+  <rect x="302" y="850" width="600" height="66" rx="18" fill="#D9CFC2" stroke="#AD9B87" stroke-width="2"/>
+  <text x="334" y="888" font-family="IBM Plex Sans, Arial, sans-serif" font-size="14" font-weight="600" fill="#34434B">KHỐI TIẾP THEO</text>
+  <rect x="540" y="873" width="22" height="22" rx="3" fill="#B6402C"/><rect x="562" y="873" width="22" height="22" rx="3" fill="#B6402C"/><rect x="584" y="873" width="22" height="22" rx="3" fill="#B6402C"/><rect x="584" y="851" width="22" height="22" rx="3" fill="#B6402C"/>
+  <rect x="930" y="220" width="568" height="696" rx="22" fill="#D9CFC2" stroke="#AD9B87" stroke-width="2"/>
+  <g font-family="IBM Plex Sans, Arial, sans-serif">
+    <text x="962" y="266" font-size="21" font-weight="700" fill="#1F2933">Camera hai bàn tay</text>
+    <rect x="1280" y="240" width="184" height="38" rx="12" fill="#BFD6CF"/>
+    <circle cx="1302" cy="259" r="6" fill="#2B7A78"/><text x="1318" y="265" font-size="13" font-weight="600" fill="#2B7A78">Đang sẵn sàng</text>
+    <rect x="962" y="298" width="504" height="230" rx="16" fill="#252A2E"/>
+    <rect x="986" y="322" width="212" height="182" rx="12" fill="#3C474C"/><rect x="1222" y="322" width="212" height="182" rx="12" fill="#3C474C"/>
+    <text x="1050" y="350" font-size="15" font-weight="600" fill="#F7F1E9">Tay trái</text><text x="1286" y="350" font-size="15" font-weight="600" fill="#F7F1E9">Tay phải</text>
+    <circle cx="1092" cy="420" r="37" fill="#BFD6CF"/><circle cx="1328" cy="420" r="37" fill="#F3E8CF"/>
+    <text x="1042" y="480" font-size="13" fill="#F7F1E9">Đã nhận diện</text><text x="1280" y="480" font-size="13" fill="#F7F1E9">Đang chờ</text>
+    <rect x="962" y="554" width="504" height="86" rx="16" fill="#F7F1E9"/>
+    <text x="990" y="585" font-size="14" font-weight="600" fill="#1F2933">Trạng thái nhận diện</text>
+    <text x="990" y="612" font-size="13" fill="#4D5960">Tay trái · Đã nhận diện</text><text x="1245" y="612" font-size="13" fill="#4D5960">Tay phải · Đang chờ</text>
+    <rect x="962" y="666" width="242" height="82" rx="16" fill="#F7F1E9"/><rect x="1222" y="666" width="244" height="82" rx="16" fill="#F7F1E9"/>
+    <text x="988" y="697" font-size="13" fill="#4D5960">Phương thức</text><text x="988" y="724" font-size="17" font-weight="600" fill="#1F2933">📷 Camera</text>
+    <text x="1248" y="697" font-size="13" fill="#4D5960">Dự phòng</text><text x="1248" y="724" font-size="17" font-weight="600" fill="#1F2933">⌨ Bàn phím</text>
+    <rect x="962" y="780" width="504" height="100" rx="16" fill="#E8E1D8" stroke="#C7BAAA" stroke-width="2"/>
+    <text x="990" y="812" font-size="14" font-weight="600" fill="#1F2933">Khu vực camera</text>
+    <text x="990" y="840" font-size="13" fill="#4D5960">Có thể mở rộng để xem tín hiệu và điểm mốc bàn tay.</text>
+    <text x="990" y="861" font-size="13" fill="#4D5960">Chi tiết cử chỉ sẽ được chốt ở bước thiết kế logic.</text>
+  </g>
+  <line x1="302" y1="932" x2="1498" y2="932" stroke="#CFC3B5" stroke-width="2"/>
+  <text x="1498" y="960" text-anchor="end" font-family="IBM Plex Sans, Arial, sans-serif" font-size="13" fill="#657176">Project · TETRIC GAME · Class · Computer Vision</text>
+</svg>
