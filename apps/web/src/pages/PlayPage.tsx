@@ -1,6 +1,12 @@
-import { useCallback, useEffect, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { CameraGate } from '../components/play/CameraGate';
+import { CameraPanel } from '../components/play/CameraPanel';
+import { HandControls } from '../cv/handControls';
+import type { ControlMode } from '../game/types';
 import { useGameLoop } from '../hooks/useGameLoop';
+import { useHandTracking } from '../hooks/useHandTracking';
 import { useKeyboardControls } from '../hooks/useKeyboardControls';
+import { usePlaySettings } from '../hooks/usePlaySettings';
 import { useSaveMatch, type SaveState } from '../hooks/useSaveMatch';
 import '../styles/play.css';
 
@@ -11,6 +17,11 @@ const KEY_GUIDE = [
   ['Space', 'Thả thẳng xuống đáy'],
   ['P', 'Tạm dừng, chơi tiếp'],
 ] as const;
+
+const MODES: readonly (readonly [ControlMode, string])[] = [
+  ['camera', 'Camera'],
+  ['keyboard', 'Bàn phím'],
+];
 
 const numberFormat = new Intl.NumberFormat('vi-VN');
 
@@ -61,19 +72,93 @@ function SaveResult({ state, onRetry }: { state: SaveState; onRetry: () => void 
   }
 }
 
+function KeyGuide() {
+  return (
+    <dl className="key-guide">
+      {KEY_GUIDE.map(([keys, action]) => (
+        <div key={keys}>
+          <dt>{keys}</dt>
+          <dd>{action}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function PlayPage() {
+  const settings = usePlaySettings();
+  const [chosenMode, setChosenMode] = useState<ControlMode | null>(null);
+  const mode = chosenMode ?? settings?.defaultControl ?? null;
+  const byCamera = mode === 'camera';
+
   const boardRef = useRef<HTMLCanvasElement>(null);
   const nextRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const overlayRef = useRef<HTMLCanvasElement>(null);
   const { engineRef, playedMsRef, hud, start: startGame, pause, resume } = useGameLoop(boardRef, nextRef);
   const { saveState, save, reset } = useSaveMatch();
-  useKeyboardControls(engineRef);
-
-  const { phase, score, level, linesCleared } = hud;
+  const { phase, score, level, linesCleared, pieceType, rotation } = hud;
   const paused = phase === 'PAUSED' || phase === 'PAUSED_HANDS_OUT';
 
+  const [cameraOn, setCameraOn] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const handControls = useRef(new HandControls());
+  /** Trận chỉ tính là chơi bằng camera nếu không lúc nào dùng bàn phím. */
+  const matchModeRef = useRef<ControlMode>('keyboard');
+
+  const { tracking, hands, retry } = useHandTracking({
+    enabled: byCamera && cameraOn,
+    threshold: settings?.gestureSensitivity ?? 0.6,
+    showOverlay: settings?.showCameraOverlay ?? true,
+    videoRef,
+    overlayRef,
+    onSnapshot: (snapshot) => {
+      if (!engineRef.current) return;
+      const remaining = handControls.current.update(engineRef.current, snapshot);
+      setCountdown(remaining === null ? null : Math.ceil(remaining / 1000));
+    },
+  });
+  const cameraReady = tracking.status === 'READY';
+
+  // Camera hỏng giữa trận thì dừng lại, không để khối tiếp tục rơi.
+  useEffect(() => {
+    if (byCamera && !cameraReady) {
+      pause();
+      setCountdown(null);
+    }
+  }, [byCamera, cameraReady, pause]);
+
+  /** Người chơi vừa dùng chuột hoặc phím, nên đợi thấy đủ hai tay rồi mới đếm ngược. */
+  const waitForHands = () => {
+    resume();
+    pause('PAUSED_HANDS_OUT');
+  };
+
   const start = () => {
+    if (byCamera && !cameraReady) return;
     reset();
     startGame();
+    matchModeRef.current = mode ?? 'keyboard';
+    handControls.current = new HandControls();
+    if (byCamera) pause('PAUSED_HANDS_OUT');
+  };
+
+  const continueGame = () => {
+    if (!byCamera) resume();
+    else if (!cameraReady) return;
+    // Đang đợi tay mà vẫn bấm Tiếp tục thì chơi luôn.
+    else if (phase === 'PAUSED_HANDS_OUT') resume();
+    else waitForHands();
+  };
+
+  const togglePause = () => (paused ? continueGame() : pause());
+  useKeyboardControls(engineRef, { movementEnabled: mode === 'keyboard', onTogglePause: togglePause });
+
+  const changeMode = (next: ControlMode) => {
+    pause();
+    setCountdown(null);
+    setChosenMode(next);
+    if (next === 'keyboard') matchModeRef.current = 'keyboard';
   };
 
   const saveResult = useCallback(() => {
@@ -84,7 +169,7 @@ export function PlayPage() {
       linesCleared: state.linesCleared,
       levelReached: state.level,
       durationSeconds: Math.round(playedMsRef.current / 1000),
-      controlMode: 'keyboard',
+      controlMode: matchModeRef.current,
     });
   }, [engineRef, playedMsRef, save]);
 
@@ -92,22 +177,108 @@ export function PlayPage() {
     if (phase === 'GAME_OVER') saveResult();
   }, [phase, saveResult]);
 
+  const cameraGate = (readyLabel: string, onReady: () => void) => (
+    <CameraGate
+      tracking={tracking}
+      hands={hands}
+      readyLabel={readyLabel}
+      onReady={onReady}
+      onTurnOn={() => setCameraOn(true)}
+      onRetry={retry}
+      onUseKeyboard={() => changeMode('keyboard')}
+    />
+  );
+
+  const renderOverlay = () => {
+    if (mode === null) return null;
+    if (phase === 'READY') {
+      return (
+        <Overlay title={byCamera ? 'Kiểm tra camera' : 'Sẵn sàng chơi?'}>
+          {byCamera ? (
+            cameraGate('Bắt đầu', start)
+          ) : (
+            <button type="button" className="primary" autoFocus onClick={start}>
+              Bắt đầu
+            </button>
+          )}
+        </Overlay>
+      );
+    }
+    if (paused && byCamera && !cameraReady) {
+      return <Overlay title="Đã tạm dừng">{cameraGate('Tiếp tục', continueGame)}</Overlay>;
+    }
+    if (phase === 'PAUSED_HANDS_OUT') {
+      return (
+        <Overlay title={playedMsRef.current === 0 ? 'Chuẩn bị' : 'Đã tạm dừng'}>
+          {countdown === null ? (
+            <>
+              <p>
+                {playedMsRef.current > 0 && !hands.leftDetected && !hands.rightDetected
+                  ? 'Không thấy hai bàn tay. '
+                  : ''}
+                Đưa cả hai tay vào khung hình để chơi.
+              </p>
+              <button type="button" onClick={continueGame}>
+                Tiếp tục
+              </button>
+            </>
+          ) : (
+            <p className="play-countdown" role="status">
+              {countdown}
+            </p>
+          )}
+        </Overlay>
+      );
+    }
+    if (phase === 'PAUSED') {
+      return (
+        <Overlay title="Đã tạm dừng">
+          <button type="button" className="primary" autoFocus onClick={continueGame}>
+            Tiếp tục
+          </button>
+        </Overlay>
+      );
+    }
+    if (phase === 'GAME_OVER') {
+      return (
+        <Overlay title="Trận đấu kết thúc">
+          <span className="play-trophy" aria-hidden="true" />
+          <p>
+            Điểm của bạn: <strong>{numberFormat.format(score)}</strong>
+          </p>
+          <SaveResult state={saveState} onRetry={saveResult} />
+          {byCamera && !cameraReady ? (
+            cameraGate('Chơi lại', start)
+          ) : (
+            <button type="button" className="primary" autoFocus onClick={start}>
+              Chơi lại
+            </button>
+          )}
+          {saveState.status === 'GUEST' && <a href="/login">Đăng nhập</a>}
+          <a href="/">Trang chủ</a>
+        </Overlay>
+      );
+    }
+    return null;
+  };
+
   return (
     <main className="play-page">
       <header className="play-heading">
         <div>
           <h1>Trận đấu mới</h1>
-          <p>Chế độ điều khiển bằng bàn phím</p>
+          <p>Chế độ điều khiển bằng {byCamera ? 'hai bàn tay' : 'bàn phím'}</p>
         </div>
         <div className="play-actions">
-          <button
-            type="button"
-            disabled={phase !== 'PLAYING' && !paused}
-            onClick={() => (paused ? resume() : pause())}
-          >
+          <button type="button" disabled={phase !== 'PLAYING' && !paused} onClick={togglePause}>
             {paused ? 'Tiếp tục' : 'Tạm dừng'}
           </button>
-          <button type="button" className="primary" disabled={phase === 'READY'} onClick={start}>
+          <button
+            type="button"
+            className="primary"
+            disabled={phase === 'READY' || (byCamera && !cameraReady)}
+            onClick={start}
+          >
             Chơi lại
           </button>
         </div>
@@ -127,49 +298,38 @@ export function PlayPage() {
             </div>
             <div className="play-board">
               <canvas ref={boardRef} role="img" aria-label="Bàn cờ Tetris 10 cột, 20 hàng" />
-              {phase === 'READY' && (
-                <Overlay title="Sẵn sàng chơi?">
-                  <button type="button" className="primary" autoFocus onClick={start}>
-                    Bắt đầu
-                  </button>
-                </Overlay>
-              )}
-              {paused && (
-                <Overlay title="Đã tạm dừng">
-                  {phase === 'PAUSED_HANDS_OUT' && <p>Không thấy hai bàn tay</p>}
-                  <button type="button" className="primary" autoFocus onClick={resume}>
-                    Tiếp tục
-                  </button>
-                </Overlay>
-              )}
-              {phase === 'GAME_OVER' && (
-                <Overlay title="Trận đấu kết thúc">
-                  <span className="play-trophy" aria-hidden="true" />
-                  <p>
-                    Điểm của bạn: <strong>{numberFormat.format(score)}</strong>
-                  </p>
-                  <SaveResult state={saveState} onRetry={saveResult} />
-                  <button type="button" className="primary" autoFocus onClick={start}>
-                    Chơi lại
-                  </button>
-                  {saveState.status === 'GUEST' && <a href="/login">Đăng nhập</a>}
-                  <a href="/">Trang chủ</a>
-                </Overlay>
-              )}
+              {renderOverlay()}
             </div>
           </div>
         </section>
 
-        <section className="play-panel play-guide" aria-label="Điều khiển bàn phím">
-          <h2>Điều khiển bàn phím</h2>
-          <dl>
-            {KEY_GUIDE.map(([keys, action]) => (
-              <div key={keys}>
-                <dt>{keys}</dt>
-                <dd>{action}</dd>
-              </div>
+        <section className="play-panel" aria-label="Điều khiển">
+          <fieldset className="mode-switch">
+            <legend>Cách điều khiển</legend>
+            {MODES.map(([value, label]) => (
+              <label key={value}>
+                <input
+                  type="radio"
+                  name="control-mode"
+                  checked={mode === value}
+                  onChange={() => changeMode(value)}
+                />
+                {label}
+              </label>
             ))}
-          </dl>
+          </fieldset>
+          {byCamera ? (
+            <CameraPanel
+              videoRef={videoRef}
+              overlayRef={overlayRef}
+              tracking={tracking}
+              hands={hands}
+              pieceType={pieceType}
+              rotation={rotation}
+            />
+          ) : (
+            <KeyGuide />
+          )}
         </section>
       </div>
     </main>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { GameEngine, type PauseReason } from '../game/engine';
 import { renderBoard, renderNext } from '../game/renderer';
-import type { GameState } from '../game/types';
+import type { GameState, PieceType, RotationIndex } from '../game/types';
 
 export type GamePhase = 'READY' | 'PLAYING' | PauseReason | 'GAME_OVER';
 
@@ -11,22 +11,36 @@ export interface GameHud {
   score: number;
   level: number;
   linesCleared: number;
+  pieceType: PieceType | null;
+  rotation: RotationIndex;
 }
 
 /** Sau khi trang bị treo, không cho game nhảy một đoạn dài. */
 const MAX_FRAME_MS = 100;
 
-const INITIAL_HUD: GameHud = { phase: 'READY', score: 0, level: 1, linesCleared: 0 };
+const INITIAL_HUD: GameHud = {
+  phase: 'READY',
+  score: 0,
+  level: 1,
+  linesCleared: 0,
+  pieceType: null,
+  rotation: 0,
+};
 
-function toHud({ status, score, level, linesCleared }: GameState): GameHud {
+function toHud({ status, score, level, linesCleared, current }: GameState): GameHud {
   const stopped = status === 'PAUSED' || status === 'PAUSED_HANDS_OUT' || status === 'GAME_OVER';
-  return { phase: stopped ? status : 'PLAYING', score, level, linesCleared };
+  return {
+    phase: stopped ? status : 'PLAYING',
+    score,
+    level,
+    linesCleared,
+    pieceType: current?.type ?? null,
+    rotation: current?.rotation ?? 0,
+  };
 }
 
 function sameHud(a: GameHud, b: GameHud): boolean {
-  return (
-    a.phase === b.phase && a.score === b.score && a.level === b.level && a.linesCleared === b.linesCleared
-  );
+  return (Object.keys(a) as (keyof GameHud)[]).every((key) => a[key] === b[key]);
 }
 
 export function useGameLoop(

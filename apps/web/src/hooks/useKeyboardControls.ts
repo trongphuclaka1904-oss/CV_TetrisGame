@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import type { GameEngine, HorizontalDirection } from '../game/engine';
 
 // Dùng `event.code` (vị trí phím) để bộ gõ tiếng Việt không ảnh hưởng.
@@ -11,8 +11,20 @@ const HORIZONTAL_KEYS: Record<string, HorizontalDirection> = {
 const FAST_DROP_KEYS = ['ArrowDown', 'KeyS'];
 const ROTATE_KEYS = ['ArrowUp', 'KeyW'];
 
+interface Options {
+  /** Ở chế độ camera, bàn phím chỉ còn phím P. */
+  movementEnabled: boolean;
+  onTogglePause: () => void;
+}
+
 /** Nối bàn phím với engine. ESC được chừa lại cho sidebar. */
-export function useKeyboardControls(engineRef: RefObject<GameEngine | null>): void {
+export function useKeyboardControls(
+  engineRef: RefObject<GameEngine | null>,
+  { movementEnabled, onTogglePause }: Options,
+): void {
+  const togglePauseRef = useRef(onTogglePause);
+  togglePauseRef.current = onTogglePause;
+
   useEffect(() => {
     /** Các phím đang giữ, phím nhấn sau cùng nằm cuối. */
     let held: string[] = [];
@@ -31,11 +43,10 @@ export function useKeyboardControls(engineRef: RefObject<GameEngine | null>): vo
       const { status } = engine.getState();
 
       if (code === 'KeyP') {
-        if (repeat) return;
-        if (status === 'PAUSED' || status === 'PAUSED_HANDS_OUT') engine.resume();
-        else engine.pause();
+        if (!repeat) togglePauseRef.current();
         return;
       }
+      if (!movementEnabled) return;
 
       // Đang giữ Space lúc trận kết thúc thì không để nó bấm luôn nút Chơi lại.
       if (code === 'Space' && repeat && spaceUsedByGame) event.preventDefault();
@@ -84,5 +95,5 @@ export function useKeyboardControls(engineRef: RefObject<GameEngine | null>): vo
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [engineRef]);
+  }, [engineRef, movementEnabled]);
 }

@@ -3,19 +3,17 @@ import { getPieceCells } from './pieces';
 import type { GameState, PieceType } from './types';
 
 /** Bàn game luôn có nền tối ở cả hai giao diện, nên một bảng màu dùng được cho cả hai. */
-const COLORS = {
-  background: '#252A2E',
-  grid: '#3C474C',
-  pieces: {
-    I: '#5FB8C2',
-    O: '#D4A843',
-    T: '#A67BC0',
-    S: '#74A862',
-    Z: '#D9583F',
-    J: '#5B8AC0',
-    L: '#DE8F4E',
-  } satisfies Record<PieceType, string>,
+export const PIECE_COLORS: Record<PieceType, string> = {
+  I: '#5FB8C2',
+  O: '#D4A843',
+  T: '#A67BC0',
+  S: '#74A862',
+  Z: '#D9583F',
+  J: '#5B8AC0',
+  L: '#DE8F4E',
 };
+const BACKGROUND = '#252A2E';
+const GRID = '#3C474C';
 
 /** Khớp số điểm ảnh của canvas với màn hình (HiDPI). Trả về context đã xóa sạch. */
 function prepare(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
@@ -27,7 +25,7 @@ function prepare(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
     canvas.height = height;
   }
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = COLORS.background;
+  ctx.fillStyle = BACKGROUND;
   ctx.fillRect(0, 0, width, height);
   return ctx;
 }
@@ -35,7 +33,7 @@ function prepare(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 function drawBlock(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, type: PieceType) {
   const gap = Math.max(1, Math.round(size * 0.05));
   const inner = size - gap * 2;
-  ctx.fillStyle = COLORS.pieces[type];
+  ctx.fillStyle = PIECE_COLORS[type];
   ctx.beginPath();
   ctx.roundRect(x + gap, y + gap, inner, inner, size * 0.12);
   ctx.fill();
@@ -51,7 +49,7 @@ export function renderBoard(canvas: HTMLCanvasElement, state: GameState | null):
   const left = Math.floor((canvas.width - size * BOARD.cols) / 2);
   const top = Math.floor((canvas.height - size * BOARD.rows) / 2);
 
-  ctx.fillStyle = COLORS.grid;
+  ctx.fillStyle = GRID;
   for (let col = 0; col <= BOARD.cols; col++) ctx.fillRect(left + col * size, top, 1, size * BOARD.rows);
   for (let row = 0; row <= BOARD.rows; row++) ctx.fillRect(left, top + row * size, size * BOARD.cols, 1);
 

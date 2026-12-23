@@ -1097,7 +1097,10 @@ CV_TetrisGamee/
 │   │   │   │   ├── types.ts          # HandDetectionSnapshot, LeftGesture, RightGesture
 │   │   │   │   ├── camera.ts         # Xin quyền getUserMedia, mirror video, xử lý lỗi
 │   │   │   │   ├── landmarker.ts     # Wrapper MediaPipe HandLandmarker (2 tay, 21 điểm mốc)
-│   │   │   │   ├── classifier.ts     # Rule-based phân loại cử chỉ + debounce/cooldown
+│   │   │   │   ├── classifier.ts     # Rule-based phân loại cử chỉ + debounce
+│   │   │   │   ├── tracker.ts       # Nối webcam → điểm mốc → cử chỉ → snapshot
+│   │   │   │   ├── handControls.ts  # Chuyển snapshot thành lệnh game: cooldown, tạm dừng khi mất tay
+│   │   │   │   ├── overlay.ts       # Vẽ điểm mốc lên khung hình
 │   │   │   │   ├── mock.ts           # Mock snapshot để dev /play & /ai-lab không cần webcam
 │   │   │   │   └── __tests__/        # Unit test Vitest cho Gesture Classifier
 │   │   │   ├── hooks/                # Custom hooks (useAuth, useTheme, useGameLoop, useHandTracking)
