@@ -1161,6 +1161,7 @@ CV_TetrisGamee/
 ├── concepts/pages/                   # 20 SVG phác thảo (10 route × light/dark)
 ├── .project-backup/                  # Backup lịch sử thiết kế
 ├── README.MD
+├── BAN_GIAO_VY.md
 ├── CODE_HANDOFF.md
 ├── PHAN_CONG.md
 ├── KICH_BAN_DEMO.md
