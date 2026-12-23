@@ -1,6 +1,6 @@
 import type { HandsView, TrackingState } from '../../hooks/useHandTracking';
 
-const ERROR_TEXT: Record<Extract<TrackingState, { status: 'ERROR' }>['error'], string> = {
+export const CAMERA_ERROR_TEXT: Record<Extract<TrackingState, { status: 'ERROR' }>['error'], string> = {
   DENIED: 'Trình duyệt đang chặn camera. Bấm biểu tượng camera hoặc ổ khóa cạnh địa chỉ web để cho phép, rồi thử lại.',
   NOT_FOUND: 'Không tìm thấy camera. Hãy cắm hoặc bật camera rồi thử lại.',
   IN_USE: 'Camera đang được ứng dụng khác dùng. Hãy đóng ứng dụng đó rồi thử lại.',
@@ -41,7 +41,7 @@ export function CameraGate({ tracking, hands, readyLabel, onReady, onTurnOn, onR
     case 'ERROR':
       return (
         <>
-          <p role="alert">{ERROR_TEXT[tracking.error]}</p>
+          <p role="alert">{CAMERA_ERROR_TEXT[tracking.error]}</p>
           <button type="button" className="primary" onClick={onRetry}>
             Thử lại
           </button>

@@ -1,0 +1,310 @@
+import { useEffect, useRef, useState } from 'react';
+import { CAMERA_ERROR_TEXT } from '../components/play/CameraGate';
+import { CameraView } from '../components/play/CameraView';
+import {
+  MEASURE_STEPS,
+  MeasureSession,
+  PREPARE_MS,
+  percent,
+  toCsv,
+  type HandSide,
+  type MeasureProgress,
+  type Measurement,
+} from '../cv/measure';
+import type { HandDetectionSnapshot, LeftGesture, RightGesture } from '../cv/types';
+import { useHandTracking } from '../hooks/useHandTracking';
+import { usePlaySettings } from '../hooks/usePlaySettings';
+import '../styles/play.css';
+import '../styles/lab.css';
+
+type Gesture = LeftGesture | RightGesture;
+
+/** [cách giơ tay, lệnh tương ứng trong game] */
+const GESTURE_TEXT: Record<Gesture, readonly [string, string]> = {
+  NONE: ['Chưa rõ cử chỉ', 'Không có lệnh'],
+  ROTATE_0: ['Mở bàn tay', 'Hướng mặc định'],
+  ROTATE_1: ['Một ngón', 'Hướng 1'],
+  ROTATE_2: ['Hai ngón', 'Hướng 2'],
+  ROTATE_3: ['Ba ngón', 'Hướng 3'],
+  LEFT: ['Mở bàn tay', 'Sang trái'],
+  RIGHT: ['Nắm tay', 'Sang phải'],
+  FAST_DROP: ['Dấu OK', 'Rơi nhanh'],
+};
+const SIDE_TEXT: Record<HandSide, string> = { left: 'Tay trái', right: 'Tay phải' };
+const CONDITIONS = ['Sáng đều', 'Ngược sáng', 'Nền phức tạp'];
+
+/** Số liệu đổi liên tục nên chỉ cập nhật màn hình khoảng 5 lần mỗi giây. */
+const REFRESH_MS = 200;
+const STORAGE_KEY = 'tetric-ai-lab-measurements';
+
+function loadMeasurements(): Measurement[] {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as Measurement[];
+  } catch {
+    return [];
+  }
+}
+
+function downloadCsv(measurements: readonly Measurement[]): void {
+  const url = URL.createObjectURL(new Blob([toCsv(measurements)], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'do-nhan-dien-tay.csv';
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function HandCard({ side, snapshot }: { side: HandSide; snapshot: HandDetectionSnapshot | null }) {
+  const hand = side === 'left' ? snapshot?.leftHand : snapshot?.rightHand;
+  const [pose, command] = GESTURE_TEXT[hand?.gesture ?? 'NONE'];
+  return (
+    <div className={`lab-card lab-hand ${side}`}>
+      <h3>{SIDE_TEXT[side]}</h3>
+      {hand?.detected ? (
+        <>
+          <p className="lab-gesture">{pose}</p>
+          <p>Lệnh trong game: {command}</p>
+          <p>Điểm mốc: {hand.landmarks.length}</p>
+          <p>Độ tin cậy: {hand.confidence.toFixed(2)}</p>
+        </>
+      ) : (
+        <p>Chưa thấy tay</p>
+      )}
+    </div>
+  );
+}
+
+export function AiLabPage() {
+  const settings = usePlaySettings();
+  const [chosenThreshold, setThreshold] = useState<number | null>(null);
+  const threshold = chosenThreshold ?? settings?.gestureSensitivity ?? 0.6;
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const overlayRef = useRef<HTMLCanvasElement>(null);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [snapshot, setSnapshot] = useState<HandDetectionSnapshot | null>(null);
+  const refreshedAt = useRef(0);
+
+  const [condition, setCondition] = useState(CONDITIONS[0]!);
+  const sessionRef = useRef<MeasureSession | null>(null);
+  const [progress, setProgress] = useState<MeasureProgress | null>(null);
+  const [measurements, setMeasurements] = useState(loadMeasurements);
+  useEffect(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(measurements)), [measurements]);
+
+  const { tracking, retry } = useHandTracking({
+    enabled: cameraOn,
+    threshold,
+    showOverlay: true,
+    videoRef,
+    overlayRef,
+    onSnapshot: (next) => {
+      const session = sessionRef.current;
+      const nextProgress = session?.update(next) ?? null;
+      if (session && !nextProgress) {
+        sessionRef.current = null;
+        setProgress(null);
+        // Đo lại cùng điều kiện thì thay kết quả cũ.
+        const [first] = session.results;
+        setMeasurements((old) => [
+          ...old.filter((item) => item.condition !== first?.condition),
+          ...session.results,
+        ]);
+      }
+      if (next.timestamp - refreshedAt.current >= REFRESH_MS) {
+        refreshedAt.current = next.timestamp;
+        setSnapshot(next);
+        setProgress(nextProgress);
+      }
+    },
+  });
+  const ready = tracking.status === 'READY';
+
+  const stopMeasuring = () => {
+    sessionRef.current = null;
+    setProgress(null);
+  };
+  useEffect(() => {
+    if (!ready) {
+      sessionRef.current = null;
+      setProgress(null);
+      setSnapshot(null);
+    }
+  }, [ready]);
+
+  const startMeasuring = () => {
+    sessionRef.current = new MeasureSession(condition);
+    setProgress({ stepIndex: 0, phase: 'PREPARE', remainingMs: PREPARE_MS });
+    // Lời nhắc nằm ngay trên khung hình ở đầu trang.
+    window.scrollTo({ top: 0 });
+  };
+
+  const step = progress && MEASURE_STEPS[progress.stepIndex];
+  const handCount = snapshot ? Number(snapshot.leftHand.detected) + Number(snapshot.rightHand.detected) : 0;
+  const knownGesture =
+    snapshot !== null && (snapshot.leftHand.gesture !== 'NONE' || snapshot.rightHand.gesture !== 'NONE');
+  const pipeline: readonly (readonly [string, boolean])[] = [
+    ['Nhận khung hình từ camera', snapshot !== null],
+    ['Tìm bàn tay và 21 điểm mốc', handCount > 0],
+    ['Phân loại cử chỉ', knownGesture],
+    ['Đổi thành lệnh game', knownGesture],
+  ];
+
+  return (
+    <main className="play-page">
+      <header className="play-heading">
+        <div>
+          <h1>AI Lab</h1>
+          <p>Xem cách máy nhận diện bàn tay. Trang này không ảnh hưởng đến trận đấu.</p>
+        </div>
+        <div className="play-actions">
+          {tracking.status === 'ERROR' ? (
+            <button type="button" className="primary" onClick={retry}>
+              Thử lại
+            </button>
+          ) : (
+            <button type="button" className={cameraOn ? undefined : 'primary'} onClick={() => setCameraOn(!cameraOn)}>
+              {cameraOn ? 'Tắt camera' : 'Bật camera'}
+            </button>
+          )}
+        </div>
+      </header>
+
+      <div className="play-layout">
+        <section className="play-panel" aria-label="Khung nhận diện">
+          {progress && step && (
+            <div className="lab-prompt" role="status">
+              <strong>
+                {progress.stepIndex + 1}/{MEASURE_STEPS.length} · {SIDE_TEXT[step.side]}: {GESTURE_TEXT[step.gesture][0]}
+              </strong>
+              <span>
+                {progress.phase === 'PREPARE' ? 'Chuẩn bị' : 'Đang ghi, giữ nguyên tay'} ·{' '}
+                {Math.ceil(progress.remainingMs / 1000)} giây
+              </span>
+            </div>
+          )}
+          <CameraView videoRef={videoRef} overlayRef={overlayRef} tracking={tracking} />
+          {tracking.status === 'ERROR' && (
+            <p className="lab-note" role="alert">
+              {CAMERA_ERROR_TEXT[tracking.error]}
+            </p>
+          )}
+          {tracking.status === 'OFF' && (
+            <p className="lab-note">Hình ảnh chỉ được xử lý trên máy bạn, không gửi đi đâu.</p>
+          )}
+          <div className="lab-hands">
+            <HandCard side="left" snapshot={snapshot} />
+            <HandCard side="right" snapshot={snapshot} />
+          </div>
+        </section>
+
+        <section className="play-panel lab-side" aria-label="Chỉ số xử lý">
+          <h2>Chỉ số xử lý</h2>
+          <dl className="play-stats lab-stats">
+            <div className="play-stat">
+              <dt>FPS</dt>
+              <dd>{snapshot ? snapshot.fps.toFixed(0) : '–'}</dd>
+            </div>
+            <div className="play-stat">
+              <dt>Độ trễ</dt>
+              <dd>{snapshot ? `${snapshot.latencyMs.toFixed(0)} ms` : '–'}</dd>
+            </div>
+          </dl>
+
+          <label className="lab-threshold">
+            <span>
+              Ngưỡng tin cậy: <strong>{threshold.toFixed(2)}</strong>
+            </span>
+            <input
+              type="range"
+              min={0.3}
+              max={0.95}
+              step={0.05}
+              value={threshold}
+              onChange={(event) => setThreshold(event.target.valueAsNumber)}
+            />
+          </label>
+          <p>Cao hơn thì ít nhận nhầm nhưng dễ mất dấu tay. Chỉ áp dụng ở trang này.</p>
+
+          <h2>Luồng nhận diện</h2>
+          <ol className="lab-pipeline">
+            {pipeline.map(([label, active]) => (
+              <li key={label} className={active ? 'active' : undefined}>
+                {label}
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      <section className="play-panel lab-measure" aria-label="Đo độ chính xác">
+        <h2>Đo độ chính xác</h2>
+        <p>
+          Làm theo 7 cử chỉ được nhắc, mỗi cử chỉ có 3 giây chuẩn bị và 4 giây ghi. Cả lượt mất khoảng 50 giây.
+        </p>
+        <div className="lab-controls">
+          <label>
+            Điều kiện:{' '}
+            <select value={condition} disabled={progress !== null} onChange={(e) => setCondition(e.target.value)}>
+              {CONDITIONS.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          {progress ? (
+            <button type="button" onClick={stopMeasuring}>
+              Dừng đo
+            </button>
+          ) : (
+            <button type="button" className="primary" disabled={!ready} onClick={startMeasuring}>
+              Bắt đầu đo
+            </button>
+          )}
+          <button type="button" disabled={measurements.length === 0} onClick={() => downloadCsv(measurements)}>
+            Tải CSV
+          </button>
+          <button
+            type="button"
+            disabled={measurements.length === 0}
+            onClick={() => {
+              if (window.confirm('Xóa toàn bộ kết quả đo?')) setMeasurements([]);
+            }}
+          >
+            Xóa kết quả
+          </button>
+        </div>
+        {!ready && <p>Bật camera để bắt đầu đo.</p>}
+
+        {measurements.length > 0 && (
+          <div className="lab-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Điều kiện</th>
+                  <th>Tay</th>
+                  <th>Cử chỉ</th>
+                  <th>Thấy tay</th>
+                  <th>Đúng cử chỉ</th>
+                  <th>FPS</th>
+                  <th>Độ trễ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {measurements.map((m) => (
+                  <tr key={`${m.condition}-${m.side}-${m.gesture}`}>
+                    <td>{m.condition}</td>
+                    <td>{SIDE_TEXT[m.side]}</td>
+                    <td>{GESTURE_TEXT[m.gesture][0]}</td>
+                    <td>{percent(m.detectedFrames, m.frames).toFixed(0)}%</td>
+                    <td>{percent(m.correctFrames, m.frames).toFixed(0)}%</td>
+                    <td>{m.fps.toFixed(0)}</td>
+                    <td>{m.latencyMs.toFixed(0)} ms</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

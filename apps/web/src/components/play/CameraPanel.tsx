@@ -2,6 +2,7 @@ import type { ReactNode, RefObject } from 'react';
 import type { LeftGesture, RightGesture } from '../../cv/types';
 import type { PieceType, RotationIndex } from '../../game/types';
 import type { HandsView, TrackingState } from '../../hooks/useHandTracking';
+import { CameraView } from './CameraView';
 import { HandIcon, type HandPose } from './HandIcon';
 import { PieceIcon } from './PieceIcon';
 
@@ -16,13 +17,6 @@ const RIGHT_ROWS: readonly { gesture: RightGesture; label: string; pose: HandPos
   { gesture: 'RIGHT', label: 'Sang phải', pose: 'FIST' },
   { gesture: 'FAST_DROP', label: 'Rơi nhanh', pose: 'OK' },
 ];
-
-const STATUS_TEXT: Record<TrackingState['status'], string> = {
-  OFF: 'Chưa bật',
-  STARTING: 'Đang mở',
-  READY: 'Sẵn sàng',
-  ERROR: 'Có lỗi',
-};
 
 function HandColumn({ title, detected, children }: { title: string; detected: boolean; children: ReactNode }) {
   return (
@@ -51,11 +45,7 @@ interface Props {
 export function CameraPanel({ videoRef, overlayRef, tracking, hands, pieceType, rotation }: Props) {
   return (
     <>
-      <div className="camera-view">
-        <video ref={videoRef} muted playsInline aria-label="Hình từ camera" />
-        <canvas ref={overlayRef} width={640} height={480} aria-hidden="true" />
-        <span className="camera-status">Camera: {STATUS_TEXT[tracking.status]}</span>
-      </div>
+      <CameraView videoRef={videoRef} overlayRef={overlayRef} tracking={tracking} />
       <div className="hand-columns">
         <HandColumn title="Tay trái" detected={hands.leftDetected}>
           {LEFT_ROWS.map((row) => (

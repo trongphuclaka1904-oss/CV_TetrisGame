@@ -524,7 +524,7 @@ Các test dưới đây là tiêu chí nghiệm thu cho giai đoạn thiết k�
 - **Then** trang trình bày quá trình nhận diện Computer Vision
 - **And** AI Lab không làm thay đổi luồng chơi chính
 
-**Trạng thái** **PENDING**
+**Trạng thái** **PASS**
 
 #### 🎨 TEST-ASSET-001 · Logo VP
 
@@ -613,7 +613,7 @@ Trạng thái PENDING
 - And trạng thái của mỗi tay có vị trí riêng
 - And camera có trạng thái sẵn sàng hoặc cần xử lý
 
-Trạng thái PENDING
+Trạng thái PASS
 
 #### 🧩 TEST-PLAY-UI-003 · Khối tiếp theo
 
@@ -623,7 +623,7 @@ Trạng thái PENDING
 - And các khối được thể hiện bằng hình ảnh dễ nhận diện
 - And người chơi không có thao tác nào để đổi hoặc bỏ qua khối
 
-Trạng thái PENDING
+Trạng thái PASS
 
 ## 🧠 Logic điều khiển hai tay
 
@@ -861,7 +861,7 @@ Trạng thái PENDING
 - And khối dừng rơi
 - And giao diện hiển thị lý do tạm dừng
 
-Trạng thái PENDING
+Trạng thái PASS
 
 #### 🔒 TEST-GESTURE-005 · Giữ nguyên cử chỉ tay trái
 
@@ -869,7 +869,7 @@ Trạng thái PENDING
 - When người chơi tiếp tục giữ một ngón qua thời gian cooldown
 - Then khối vẫn ở hướng 1
 
-Trạng thái PENDING
+Trạng thái PASS
 
 #### 🧩 TEST-QUEUE-001 · Hàng chờ chỉ để xem trước
 
@@ -880,7 +880,7 @@ Trạng thái PENDING
 - Then khối I rơi xuống ở hướng mặc định
 - And hàng chờ gồm O, S và một khối mới từ 7-bag
 
-Trạng thái PENDING
+Trạng thái PASS
 
 #### 🏁 TEST-GAMEOVER-001 · Bảng kết quả
 
@@ -1101,6 +1101,7 @@ CV_TetrisGamee/
 │   │   │   │   ├── tracker.ts       # Nối webcam → điểm mốc → cử chỉ → snapshot
 │   │   │   │   ├── handControls.ts  # Chuyển snapshot thành lệnh game: cooldown, tạm dừng khi mất tay
 │   │   │   │   ├── overlay.ts       # Vẽ điểm mốc lên khung hình
+│   │   │   │   ├── measure.ts       # Đo tỷ lệ nhận đúng cho báo cáo (AI Lab)
 │   │   │   │   ├── mock.ts           # Mock snapshot để dev /play & /ai-lab không cần webcam
 │   │   │   │   └── __tests__/        # Unit test Vitest cho Gesture Classifier
 │   │   │   ├── hooks/                # Custom hooks (useAuth, useTheme, useGameLoop, useHandTracking)
@@ -1138,6 +1139,7 @@ CV_TetrisGamee/
 ├── README.MD
 ├── CODE_HANDOFF.md
 ├── PHAN_CONG.md
+├── KICH_BAN_DEMO.md
 └── project-state.md
 ~~~
 

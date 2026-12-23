@@ -1,8 +1,9 @@
 /**
  * Khung thử nghiệm thô, thay tạm cho V-04, V-05, V-08 và V-10.
- * `/play` là trang chơi thật; mọi đường dẫn khác mở bảng điều khiển để thử.
+ * `/play` và `/ai-lab` là trang thật; mọi đường dẫn khác mở bảng điều khiển để thử.
  */
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { AiLabPage } from '../pages/AiLabPage';
 import { PlayPage } from '../pages/PlayPage';
 import {
   getLeaderboard,
@@ -55,7 +56,7 @@ function DevPanel() {
       <h1>Trang thử nghiệm</h1>
       <p>Bản tạm để thử phần game và camera. Dữ liệu là giả, chỉ lưu trong trình duyệt này.</p>
       <p>
-        <a href="/play">Vào trang Chơi</a>
+        <a href="/play">Vào trang Chơi</a> · <a href="/ai-lab">Vào AI Lab</a>
       </p>
 
       <section>
@@ -206,12 +207,14 @@ function DevPanel() {
   );
 }
 
+const PAGES: Record<string, () => JSX.Element> = { '/play': PlayPage, '/ai-lab': AiLabPage };
+
 export function DevApp() {
-  const isPlay = window.location.pathname === '/play';
+  const Page = PAGES[window.location.pathname];
   useEffect(() => {
-    if (isPlay) {
+    if (Page) {
       void getSettings().then(({ theme }) => (document.documentElement.dataset.theme = theme));
     }
-  }, [isPlay]);
-  return isPlay ? <PlayPage /> : <DevPanel />;
+  }, [Page]);
+  return Page ? <Page /> : <DevPanel />;
 }
