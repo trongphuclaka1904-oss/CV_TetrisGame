@@ -330,6 +330,7 @@ export function PlayPage() {
               videoRef={videoRef}
               overlayRef={overlayRef}
               tracking={tracking}
+              onToggleCamera={() => setCameraOn((on) => !on)}
               hands={hands}
               rightLocked={phase === 'PLAYING' && rightLocked}
               pieceType={pieceType}

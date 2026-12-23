@@ -47,6 +47,7 @@ interface Props {
   videoRef: RefObject<HTMLVideoElement>;
   overlayRef: RefObject<HTMLCanvasElement>;
   tracking: TrackingState;
+  onToggleCamera: () => void;
   hands: HandsView;
   rightLocked: boolean;
   /** Khối đang rơi; chưa có trận thì dùng khối T làm ví dụ. */
@@ -54,10 +55,25 @@ interface Props {
   slots: RotationSlots;
 }
 
-export function CameraPanel({ videoRef, overlayRef, tracking, hands, rightLocked, pieceType, slots }: Props) {
+export function CameraPanel({
+  videoRef,
+  overlayRef,
+  tracking,
+  onToggleCamera,
+  hands,
+  rightLocked,
+  pieceType,
+  slots,
+}: Props) {
   return (
     <>
       <CameraView videoRef={videoRef} overlayRef={overlayRef} tracking={tracking} />
+      {/* Lúc camera có lỗi thì bàn game đã có nút Thử lại. */}
+      {tracking.status !== 'ERROR' && (
+        <button type="button" className="camera-toggle" onClick={onToggleCamera}>
+          {tracking.status === 'OFF' ? 'Bật camera' : 'Tắt camera'}
+        </button>
+      )}
       <div className="hand-columns">
         <HandColumn title="Tay trái" detected={hands.leftDetected}>
           {LEFT_ROWS.map((row, i) => (

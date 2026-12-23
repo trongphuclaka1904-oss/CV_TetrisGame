@@ -567,6 +567,7 @@ Camera panel dự kiến gồm
 - **Tay phải** nằm trong khu vực riêng để hiển thị trạng thái điều khiển trái, phải hoặc rơi nhanh.
 - Trạng thái nhận diện riêng cho mỗi tay.
 - Phương thức hiện tại là Camera hoặc Bàn phím.
+- Nút **Tắt camera** / **Bật camera** ngay dưới khung hình, dùng được bất cứ lúc nào. Tắt giữa trận thì trận tạm dừng; bật lại rồi bấm **Tiếp tục** để chơi tiếp.
 - Khu vực mở rộng cho tín hiệu camera, điểm mốc bàn tay và thông tin xử lý.
 
 Bản phác thảo đã đưa danh sách Tay trái thẳng vào camera panel. Hai concept dùng chung bố cục này
@@ -612,6 +613,8 @@ Trạng thái PENDING
 - And vùng Tay trái hiển thị ba hàng lựa chọn xếp dọc, mỗi hàng có hình khối và biểu tượng số ngón tương ứng
 - And trạng thái của mỗi tay có vị trí riêng
 - And camera có trạng thái sẵn sàng hoặc cần xử lý
+- When người chơi bấm Tắt camera giữa trận
+- Then webcam ngừng hoạt động và trận đấu tạm dừng
 
 Trạng thái PASS
 
