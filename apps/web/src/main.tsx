@@ -1,9 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { PlayPage } from './pages/PlayPage';
+import './styles/tokens.css';
 
-// Khung tạm: router, layout và design tokens sẽ được thêm ở V-04.
+// Trang tạm để chơi thử: V-04 sẽ thay bằng router và đặt PlayPage ở /play.
+document.body.style.margin = '0';
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <h1>TETRIC GAME</h1>
+    <PlayPage />
   </StrictMode>,
 );
