@@ -1,0 +1,123 @@
+.play-page h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.lab-note {
+  margin-top: 12px !important;
+}
+
+.lab-hands {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* Chiều cao cố định để trang không giật khi tay ra vào khung hình. */
+.lab-card {
+  box-sizing: border-box;
+  min-height: 150px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+
+.lab-gesture {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.lab-side h2,
+.lab-measure h2 {
+  margin-bottom: 10px;
+  font-size: 17px;
+}
+
+.lab-stats {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.lab-threshold {
+  display: grid;
+  gap: 6px;
+}
+
+.lab-threshold input {
+  width: 100%;
+  accent-color: var(--accent-action);
+}
+
+.lab-side h2 + .lab-pipeline {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.lab-side p {
+  margin-bottom: 20px;
+}
+
+.lab-pipeline li {
+  padding: 4px 0;
+}
+
+.lab-pipeline li.active {
+  font-weight: 700;
+}
+
+.lab-pipeline li.active::after {
+  content: ' ✓';
+}
+
+.lab-measure {
+  max-width: 960px;
+  box-sizing: border-box;
+  margin: 20px auto 0;
+}
+
+.lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.lab-controls select {
+  min-height: 36px;
+  font: inherit;
+}
+
+.lab-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+
+.lab-prompt strong {
+  font-size: 24px;
+}
+
+.lab-table {
+  overflow-x: auto;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+
+.lab-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lab-table :is(th, td) {
+  padding: 6px 12px 6px 0;
+  text-align: left;
+  white-space: nowrap;
+}

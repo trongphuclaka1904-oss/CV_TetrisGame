@@ -1,0 +1,363 @@
+.play-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 24px;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font: 14px/1.5 var(--font-sans);
+}
+
+.play-page :is(h1, h2, p, dl, dd) {
+  margin: 0;
+}
+
+.play-heading,
+.play-layout {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.play-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.play-heading h1 {
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.play-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.play-page :is(button, a) {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 2px solid currentColor;
+  border-radius: 13px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: 600 14px/1.4 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.play-page button.primary {
+  border-color: var(--accent-action);
+  background: var(--accent-action);
+  color: var(--bg-surface);
+}
+
+.play-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.play-page :is(button, a):focus-visible {
+  outline: 3px solid var(--accent-cv);
+  outline-offset: 3px;
+}
+
+.play-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.play-panel {
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--bg-card);
+}
+
+.play-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px !important;
+}
+
+.play-stat {
+  padding: 8px 14px;
+  border-radius: 15px;
+  background: var(--bg-surface);
+}
+
+.play-stat dt {
+  font-size: 12px;
+}
+
+.play-stat dd {
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.play-stage {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+}
+
+.play-next {
+  flex: 0 0 104px;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+}
+
+.play-next h2 {
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.play-next canvas {
+  display: block;
+  width: 100%;
+  height: 216px;
+  border-radius: 8px;
+}
+
+/* Nằm sát bàn game để người chơi thấy mà không phải nhìn sang camera. */
+.play-unlock {
+  margin-top: 10px !important;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--accent-action);
+  color: var(--bg-surface);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Bàn 10×20 luôn vừa chiều cao màn hình. */
+.play-board {
+  position: relative;
+  flex: 0 1 min(320px, calc((100vh - 230px) / 2));
+  min-width: 160px;
+  aspect-ratio: 1 / 2;
+}
+
+.play-board canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+
+.play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  text-align: center;
+}
+
+.play-overlay h2 {
+  font-size: 21px;
+}
+
+.play-trophy {
+  width: 56px;
+  height: 56px;
+  background: var(--accent-score);
+  mask: url('/assets/icons/leaderboard.svg') center / contain no-repeat;
+}
+
+.play-countdown {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.camera-check {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.mode-switch legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.mode-switch label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.mode-switch input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent-action);
+}
+
+.key-guide > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.key-guide dt {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.key-guide dd {
+  text-align: right;
+}
+
+.camera-view {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: #252a2e;
+}
+
+/* Cùng một cách cắt hình để điểm mốc luôn khớp với video. */
+.camera-view :is(video, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.camera-view video {
+  transform: scaleX(-1);
+}
+
+.camera-status {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hand-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.hand-column h3 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.hand-status {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.hand-status.on {
+  font-weight: 700;
+}
+
+.hand-column ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hand-column li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 8px;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  font-size: 13px;
+}
+
+.hand-column li.active {
+  border-color: var(--accent-action);
+  font-weight: 700;
+}
+
+.hand-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.piece-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+}
+
+.hand-hint {
+  margin-top: 10px !important;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .play-page {
+    padding: 12px;
+  }
+
+  .play-panel {
+    padding: 12px;
+  }
+
+  .play-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .play-stage {
+    gap: 10px;
+  }
+
+  .play-next {
+    flex-basis: 84px;
+  }
+}

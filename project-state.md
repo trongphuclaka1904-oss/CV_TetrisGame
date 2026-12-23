@@ -2,7 +2,7 @@
 
 ## Current revision
 
-design-spec-v11
+ui-concepts-v12
 
 ## User-approved requirements
 
@@ -102,4 +102,15 @@ The pre-existing empty README.MD was copied there before editing and verified wi
 - design-spec-v10 replaces the right-hand gestures after playtesting: index finger tilted left/right moves, fist is fast drop, open hand stops. The OK sign is removed. Each new piece locks both hands until that hand is opened, so gestures held from the previous piece are ignored. Concept SVGs still show the old gestures.
 
 - design-spec-v11 makes the left-hand panel dynamic: one, two or three fingers pick a slot, and the falling orientation swaps places with the one in that slot. Holding the gesture does not swap again; an open left hand restores the default orientation and slots. The next-piece queue is still never affected.
+
+## Revision log
+
+### ui-concepts-v12 · 2026-12-23
+
+- **Request:** Read project Markdown and implement the application UI from `concepts/pages`, while preserving game/CV behavior and giving shared header and footer their own easy-to-find files.
+- **Changed:** Added route shell and separate layout components in `apps/web/src/app/` and `apps/web/src/components/layout/`. Added pages for home, guide, leaderboard, history, settings, profile, login, register, and not-found. Added shared responsive light/dark CSS and copied the existing 12 icon SVG assets into `apps/web/public/assets/icons/`.
+- **Preserved:** Existing `PlayPage`, `AiLabPage`, game engine, CV classifier, camera tracking, and their tests. The two game pages are wrapped by the new shared layout.
+- **Scope note:** The repository has no backend API project. The new data and auth screens continue to use the existing browser-local mock API. Registration and password authentication are therefore visual/client-side validation flows until a backend contract is available.
+- **Checkpoint:** `.project-backup/2026-12-23-ui-concepts-before/` contains verified SHA-256 copies of `main.tsx`, `tokens.css`, `play.css`, `lab.css`, `package.json`, and `package-lock.json` from before this revision.
+- **Verification:** `npm run typecheck`, `npm test` (5 files, 102 tests), and `npm run build` passed. Browser smoke checks covered the home, guide, play, AI Lab, settings, history, leaderboard, login, and register routes. Desktop/mobile guide screenshots and an axe WCAG 2 A/AA scan were reviewed. Axe reported no violations and one manual color-contrast review item for small/decorative labels.
 

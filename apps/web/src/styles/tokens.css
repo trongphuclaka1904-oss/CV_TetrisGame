@@ -1,22 +1,36 @@
 :root {
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-  --bg-page: #ECE4D9;
-  --bg-surface: #F7F1E9;
-  --bg-sidebar: #D8CDBE;
-  --bg-card: #D9CFC2;
-  --text-primary: #1F2933;
-  --accent-action: #B6402C;
-  --accent-cv: #2B7A78;
-  --accent-score: #C9952E;
+  color-scheme: light;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --bg-page: #ece4d9;
+  --bg-surface: #f7f1e9;
+  --bg-sidebar: #d8cdbe;
+  --bg-card: #d9cfc2;
+  --text-primary: #1f2933;
+  --text-secondary: #4d5960;
+  --text-muted: #68747b;
+  --border-subtle: #cfc3b5;
+  --border-strong: #b5a797;
+  --accent-action: #b6402c;
+  --accent-cv: #2b7a78;
+  --accent-score: #c9952e;
+  --focus-ring: #2b7a78;
+  --shadow-soft: 0 18px 54px rgb(55 39 24 / 8%);
 }
 
 [data-theme='dark'] {
+  color-scheme: dark;
   --bg-page: #121516;
-  --bg-surface: #1B1F21;
-  --bg-sidebar: #363C3F;
+  --bg-surface: #1b1f21;
+  --bg-sidebar: #363c3f;
   --bg-card: #303638;
-  --text-primary: #F2EFE9;
-  --accent-action: #E06B4F;
-  --accent-cv: #62A9A0;
-  --accent-score: #D4A843;
+  --text-primary: #f2efe9;
+  --text-secondary: #c1c8c7;
+  --text-muted: #a4adad;
+  --border-subtle: #42494b;
+  --border-strong: #566063;
+  --accent-action: #e06b4f;
+  --accent-cv: #62a9a0;
+  --accent-score: #d4a843;
+  --focus-ring: #8ad4c7;
+  --shadow-soft: 0 18px 54px rgb(0 0 0 / 22%);
 }

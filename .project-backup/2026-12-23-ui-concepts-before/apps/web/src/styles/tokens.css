@@ -1,0 +1,22 @@
+:root {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --bg-page: #ECE4D9;
+  --bg-surface: #F7F1E9;
+  --bg-sidebar: #D8CDBE;
+  --bg-card: #D9CFC2;
+  --text-primary: #1F2933;
+  --accent-action: #B6402C;
+  --accent-cv: #2B7A78;
+  --accent-score: #C9952E;
+}
+
+[data-theme='dark'] {
+  --bg-page: #121516;
+  --bg-surface: #1B1F21;
+  --bg-sidebar: #363C3F;
+  --bg-card: #303638;
+  --text-primary: #F2EFE9;
+  --accent-action: #E06B4F;
+  --accent-cv: #62A9A0;
+  --accent-score: #D4A843;
+}
