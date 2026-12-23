@@ -23,9 +23,9 @@ type Gesture = LeftGesture | RightGesture;
 const GESTURE_TEXT: Record<Gesture, readonly [string, string]> = {
   NONE: ['Chưa rõ cử chỉ', 'Không có lệnh'],
   ROTATE_0: ['Mở bàn tay', 'Hướng mặc định'],
-  ROTATE_1: ['Một ngón', 'Hướng 1'],
-  ROTATE_2: ['Hai ngón', 'Hướng 2'],
-  ROTATE_3: ['Ba ngón', 'Hướng 3'],
+  ROTATE_1: ['Một ngón', 'Đổi với ô 1'],
+  ROTATE_2: ['Hai ngón', 'Đổi với ô 2'],
+  ROTATE_3: ['Ba ngón', 'Đổi với ô 3'],
   LEFT: ['Ngón trỏ nghiêng trái', 'Sang trái'],
   RIGHT: ['Ngón trỏ nghiêng phải', 'Sang phải'],
   FAST_DROP: ['Nắm tay', 'Rơi nhanh'],

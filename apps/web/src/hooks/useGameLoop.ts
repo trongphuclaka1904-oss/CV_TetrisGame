@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { GameEngine, type PauseReason } from '../game/engine';
 import { renderBoard, renderNext } from '../game/renderer';
-import type { GameState, PieceType, RotationIndex } from '../game/types';
+import type { GameState, PieceType } from '../game/types';
 
 export type GamePhase = 'READY' | 'PLAYING' | PauseReason | 'GAME_OVER';
 
@@ -12,7 +12,6 @@ export interface GameHud {
   level: number;
   linesCleared: number;
   pieceType: PieceType | null;
-  rotation: RotationIndex;
 }
 
 /** Sau khi trang bị treo, không cho game nhảy một đoạn dài. */
@@ -24,7 +23,6 @@ const INITIAL_HUD: GameHud = {
   level: 1,
   linesCleared: 0,
   pieceType: null,
-  rotation: 0,
 };
 
 function toHud({ status, score, level, linesCleared, current }: GameState): GameHud {
@@ -35,7 +33,6 @@ function toHud({ status, score, level, linesCleared, current }: GameState): Game
     level,
     linesCleared,
     pieceType: current?.type ?? null,
-    rotation: current?.rotation ?? 0,
   };
 }
 

@@ -633,18 +633,18 @@ Phần này chuyển bộ phác thảo cử chỉ thành một luồng logic d�
 
 Tay trái chỉ quyết định **hướng của khối đang rơi**. Mỗi khối có hướng **Mặc định** khi xuất hiện và **ba hướng xoay chính** 1, 2, 3. Tay trái không tác động đến các khối tiếp theo.
 
-| Cử chỉ tay trái | Giá trị xoay | Ý nghĩa |
-|---|---:|---|
-| ✋ Bàn tay mở | 0 (Mặc định) | Đưa khối về hướng mặc định |
-| ☝ Một ngón | 1 | Chọn hướng xoay chính số 1 |
-| ✌ Hai ngón | 2 | Chọn hướng xoay chính số 2 |
-| 🖖 Ba ngón | 3 | Chọn hướng xoay chính số 3 |
+| Cử chỉ tay trái | Ý nghĩa |
+|---|---|
+| ✋ Bàn tay mở | Đưa khối về hướng mặc định và ba ô về ban đầu |
+| ☝ Một ngón | Đổi chỗ mặt đang rơi với mặt ở ô 1 |
+| ✌ Hai ngón | Đổi chỗ mặt đang rơi với mặt ở ô 2 |
+| 🖖 Ba ngón | Đổi chỗ mặt đang rơi với mặt ở ô 3 |
 
-Mỗi loại khối có một bảng hướng gồm Mặc định, 1, 2 và 3. Mỗi cử chỉ ứng với một **hướng cố định**, không phải lệnh xoay thêm một bước.
+Mỗi loại khối có bốn mặt: Mặc định, 1, 2 và 3. Một mặt đang rơi, ba mặt còn lại nằm trong ba ô. Mỗi cử chỉ ứng với một **ô cố định**, còn mặt nằm trong ô thay đổi theo lựa chọn của người chơi.
 
 #### Luồng đổi hướng khối đang rơi
 
-Bảng Tay trái luôn hiển thị ba hướng của khối đang rơi để người chơi hình dung và chọn.
+Bảng Tay trái luôn hiển thị ba mặt còn lại của khối đang rơi để người chơi hình dung và chọn.
 
 ~~~text
 Khi khối vừa xuất hiện
@@ -656,7 +656,13 @@ Khối tiếp theo:   I → O → S
 Người chơi giơ hai ngón
 
 Đang rơi:         T (Hướng 2)
-Bảng Tay trái:    [T hướng 1]   [T hướng 2 ✓] [T hướng 3]
+Bảng Tay trái:    [T hướng 1]   [T mặc định]  [T hướng 3]
+Khối tiếp theo:   I → O → S     (không đổi)
+
+Người chơi giơ một ngón
+
+Đang rơi:         T (Hướng 1)
+Bảng Tay trái:    [T hướng 2]   [T mặc định]  [T hướng 3]
 Khối tiếp theo:   I → O → S     (không đổi)
 
 Khối T hạ cánh và được cố định
@@ -669,10 +675,10 @@ Khối tiếp theo:   O → S → khối mới
 Quy tắc xử lý
 
 1. Khối mới luôn xuất hiện ở hướng mặc định.
-2. Khi tay trái ra cử chỉ ổn định, khối đang rơi đổi thẳng sang hướng tương ứng.
-3. Giữ nguyên hoặc lặp lại cử chỉ của hướng hiện tại thì khối không thay đổi.
+2. Khi tay trái ra cử chỉ chọn ô ổn định, khối đang rơi đổi sang mặt trong ô đó và mặt vừa rơi thế vào ô.
+3. Giữ nguyên cử chỉ thì khối không đổi tiếp. Muốn chọn lại đúng ô đó, người chơi hạ tay khoảng nửa giây rồi giơ lại, và hai mặt đổi về.
 4. Khối giữ nguyên vị trí hàng và cột khi đổi hướng, trừ khi wall kick cần dịch ngang.
-5. Nếu mọi vị trí wall kick đều vướng, khối giữ hướng cũ.
+5. Nếu mọi vị trí wall kick đều vướng, khối giữ hướng cũ và các ô không thay đổi.
 6. Khi khối mới xuất hiện, cử chỉ đang giữ từ khối trước bị bỏ qua. Người chơi mở bàn tay trái rồi mới chọn hướng cho khối mới.
 
 #### Hàng chờ Khối tiếp theo
@@ -685,14 +691,14 @@ Hàng chờ chỉ để người chơi xem trước và tính cách xếp tối 
 
 #### Panel hình dung lựa chọn tay trái
 
-Panel lựa chọn hiển thị một list dọc gồm ba hàng. Mỗi hàng vẽ khối đang rơi ở một hướng và hình cử chỉ tương ứng. Panel tách biệt với thẻ Khối tiếp theo và cập nhật khi có khối mới rơi xuống.
+Panel lựa chọn hiển thị một list dọc gồm ba hàng. Mỗi hàng là một ô, gồm hình cử chỉ và mặt đang nằm trong ô. Panel tách biệt với thẻ Khối tiếp theo, cập nhật ngay sau mỗi lần đổi mặt và khi có khối mới rơi xuống.
 
 Concept panel được đưa trực tiếp vào khu vực Tay trái của hai bản phác thảo trang Chơi
 
 - concepts/pages/play-page-concept-light-v2.svg
 - concepts/pages/play-page-concept-dark-v2.svg
 
-Khi đưa vào giao diện thật, thẻ của hướng hiện tại cần có viền nổi bật và nhãn trạng thái đã chọn. Khi khối ở hướng mặc định, không thẻ nào được tô viền.
+Khi đưa vào giao diện thật, thẻ của cử chỉ đang giơ cần có viền nổi bật. Khi tay trái mở hoặc không ra cử chỉ, không thẻ nào được tô viền.
 
 ### 2. Vai trò của tay phải
 
@@ -713,7 +719,7 @@ Tay phải chỉ điều khiển khối khi hệ thống còn nhận diện đư
 
 Hai tay có hai nhiệm vụ độc lập.
 
-- Tay trái chọn hướng mặc định, `1`, `2` hoặc `3` cho khối đang rơi (có cooldown để tránh đổi liên tục) và không tác động đến hàng chờ.
+- Tay trái đổi mặt đang rơi với ô `1`, `2`, `3` hoặc đưa khối về mặc định (có cooldown để tránh đổi liên tục) và không tác động đến hàng chờ.
 - Tay phải điều khiển chuyển động của khối đang rơi.
 - Trong lúc tay trái đổi hướng, nếu tay phải không tham gia, khối vẫn rơi tự động theo tốc độ bình thường.
 - Khi tay phải đang chỉ hướng, khối di chuyển ngang chậm và đều theo hướng đó.
@@ -734,7 +740,7 @@ Khi mỗi khung hình camera được xử lý, hệ thống đánh giá theo th
 3. Nhận diện ngón trỏ nghiêng trái hoặc phải ở tay phải (đã mở khóa)
    └─ Di chuyển ngang từ từ
 
-4. Nhận diện cử chỉ chọn hướng ở tay trái, khác hướng hiện tại (đã mở khóa, hết cooldown)
+4. Nhận diện cử chỉ chọn hướng mới ở tay trái, không phải cử chỉ đang giữ (đã mở khóa, hết cooldown)
    └─ Đổi hướng khối đang rơi, hàng chờ giữ nguyên
 
 5. Chỉ nhận diện tay trái hoặc không có lệnh tay phải
@@ -835,8 +841,11 @@ Chọn hướng 0/1/2/3   Trái / phải / rơi nhanh
 #### 🤲 TEST-GESTURE-001 · Tay trái chọn hướng
 
 - Given một khối đang rơi
-- When hệ thống nhận diện bàn tay mở, 1, 2 hoặc 3 ngón ở tay trái
-- Then khối đang rơi đổi sang hướng mặc định, 1, 2 hoặc 3 tương ứng
+- When hệ thống nhận diện 1, 2 hoặc 3 ngón ở tay trái
+- Then khối đang rơi đổi sang mặt trong ô tương ứng
+- And mặt vừa rơi hiện ra ở ô đó
+- When hệ thống nhận diện bàn tay mở
+- Then khối về hướng mặc định và ba ô về ban đầu
 - And hàng chờ Khối tiếp theo không thay đổi
 
 Trạng thái PENDING
@@ -868,9 +877,11 @@ Trạng thái PASS
 
 #### 🔒 TEST-GESTURE-005 · Giữ nguyên cử chỉ tay trái
 
-- Given khối đang rơi đã ở hướng 1
+- Given người chơi vừa giơ một ngón để đổi mặt
 - When người chơi tiếp tục giữ một ngón qua thời gian cooldown
-- Then khối vẫn ở hướng 1
+- Then khối và ba ô không đổi thêm
+- When người chơi hạ tay rồi giơ lại một ngón
+- Then khối và ô 1 đổi về như trước
 
 Trạng thái PASS
 

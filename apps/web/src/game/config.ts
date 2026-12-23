@@ -49,6 +49,8 @@ export const GESTURE = {
   /** Tay phải thôi cử chỉ đủ số frame này thì dừng lệnh, để khối không trôi thêm ô. */
   releaseFrames: 3,
   rotationCooldownMs: 600,
+  /** Tay trái phải hạ ít nhất chừng này thì giơ lại đúng số ngón cũ mới được tính là chọn lần nữa. */
+  reselectMs: 400,
   /** Thời gian không thấy cả hai tay trước khi tạm dừng. */
   handsOutMs: 800,
   resumeCountdownMs: 2000,

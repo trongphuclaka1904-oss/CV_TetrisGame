@@ -2,7 +2,7 @@
 
 ## Current revision
 
-design-spec-v10
+design-spec-v11
 
 ## User-approved requirements
 
@@ -100,4 +100,6 @@ The pre-existing empty README.MD was copied there before editing and verified wi
 - design-spec-v9 separates left-hand rotation from the next-piece queue. It replaces the earlier rule that moved the default orientation into a next-piece slot. An open left hand (ROTATE_0) returns the falling piece to its default orientation. README.MD, PHAN_CONG.md and CODE_HANDOFF.md were updated. Concept SVGs were not changed.
 
 - design-spec-v10 replaces the right-hand gestures after playtesting: index finger tilted left/right moves, fist is fast drop, open hand stops. The OK sign is removed. Each new piece locks both hands until that hand is opened, so gestures held from the previous piece are ignored. Concept SVGs still show the old gestures.
+
+- design-spec-v11 makes the left-hand panel dynamic: one, two or three fingers pick a slot, and the falling orientation swaps places with the one in that slot. Holding the gesture does not swap again; an open left hand restores the default orientation and slots. The next-piece queue is still never affected.
 

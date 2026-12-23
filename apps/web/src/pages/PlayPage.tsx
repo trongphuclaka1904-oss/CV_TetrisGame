@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CameraGate } from '../components/play/CameraGate';
 import { CameraPanel } from '../components/play/CameraPanel';
-import { HandControls, type HandLocks } from '../cv/handControls';
+import { DEFAULT_SLOTS, HandControls, type HandLocks } from '../cv/handControls';
 import type { ControlMode } from '../game/types';
 import { useGameLoop } from '../hooks/useGameLoop';
 import { useHandTracking } from '../hooks/useHandTracking';
@@ -99,12 +99,13 @@ export function PlayPage() {
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const { engineRef, playedMsRef, hud, start: startGame, pause, resume } = useGameLoop(boardRef, nextRef);
   const { saveState, save, reset } = useSaveMatch();
-  const { phase, score, level, linesCleared, pieceType, rotation } = hud;
+  const { phase, score, level, linesCleared, pieceType } = hud;
   const paused = phase === 'PAUSED' || phase === 'PAUSED_HANDS_OUT';
 
   const [cameraOn, setCameraOn] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [locks, setLocks] = useState(UNLOCKED);
+  const [slots, setSlots] = useState(DEFAULT_SLOTS);
   const handControls = useRef(new HandControls());
   /** Trận chỉ tính là chơi bằng camera nếu không lúc nào dùng bàn phím. */
   const matchModeRef = useRef<ControlMode>('keyboard');
@@ -120,6 +121,7 @@ export function PlayPage() {
       const remaining = handControls.current.update(engineRef.current, snapshot);
       setCountdown(remaining === null ? null : Math.ceil(remaining / 1000));
       setLocks(handControls.current.locks);
+      setSlots(handControls.current.slots);
     },
   });
   const cameraReady = tracking.status === 'READY';
@@ -333,7 +335,7 @@ export function PlayPage() {
               hands={hands}
               locks={phase === 'PLAYING' ? locks : UNLOCKED}
               pieceType={pieceType}
-              rotation={rotation}
+              slots={slots}
             />
           ) : (
             <KeyGuide />
