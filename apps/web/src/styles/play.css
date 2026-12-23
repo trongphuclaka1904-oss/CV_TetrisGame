@@ -130,7 +130,7 @@
 }
 
 /* Nằm sát bàn game để người chơi thấy mà không phải nhìn sang camera. */
-.play-unlock {
+.play-refist {
   margin-top: 10px !important;
   padding: 8px;
   border-radius: 8px;
@@ -139,6 +139,14 @@
   font-size: 13px;
   font-weight: 700;
   line-height: 1.35;
+  /* Hiện chậm một chút, để không nháy ở mỗi khối khi người chơi đang đổi cử chỉ. */
+  animation: play-refist 0s 0.6s both;
+}
+
+@keyframes play-refist {
+  from {
+    visibility: hidden;
+  }
 }
 
 /* Bàn 10×20 luôn vừa chiều cao màn hình. */

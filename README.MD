@@ -711,9 +711,14 @@ Tay phải dùng để điều khiển khối đang rơi.
 | Ngón trỏ nghiêng trái | Sang trái | Khối di chuyển từ từ sang trái |
 | Ngón trỏ nghiêng phải | Sang phải | Khối di chuyển từ từ sang phải |
 | Nắm tay | Rơi nhanh | Khối rơi xuống với tốc độ cao hơn |
-| Bàn tay mở | Dừng / nhận khối mới | Khối ngừng đi ngang và rơi bình thường |
+| Bàn tay mở | Dừng lại | Khối ngừng đi ngang và rơi bình thường |
 
-**Mở tay để nhận khối mới:** mỗi khi có khối mới, tay phải bị khóa và khối rơi bình thường ở hướng mặc định. Người chơi mở tay phải thì điều khiển được khối mới. Luật này chỉ dành cho tay phải, áp dụng cho cả khối đầu tiên và chỉ dùng ở chế độ camera. Giao diện nhắc khi tay phải đang bị khóa.
+**Khi khối mới xuất hiện** (chỉ áp dụng ở chế độ camera)
+
+- Khối mới luôn bắt đầu rơi bình thường ở hướng mặc định.
+- Nắm tay còn giữ từ khối trước bị bỏ qua. Muốn rơi nhanh tiếp, người chơi nới tay khoảng `0,3 giây` rồi nắm lại, hoặc làm một cử chỉ khác rồi nắm lại. Nếu vẫn nắm quá `0,6 giây`, giao diện nhắc điều này.
+- Chuyển từ nắm tay sang chỉ trái hoặc phải thì khối mới đi ngang ngay, không cần mở tay.
+- Vẫn chỉ hướng cũ thì khối mới chờ `400 ms` rồi mới đi tiếp hướng đó.
 
 Tay phải chỉ điều khiển khối khi hệ thống còn nhận diện được cử chỉ ổn định. Tốc độ ngang chính xác và tốc độ rơi nhanh sẽ chốt sau khi thử nghiệm thực tế.
 
@@ -736,10 +741,10 @@ Khi mỗi khung hình camera được xử lý, hệ thống đánh giá theo th
 1. Không nhận diện cả hai tay (ổn định ≥ 800 ms)
    └─ Tạm dừng trận đấu (PAUSED_HANDS_OUT)
 
-2. Nhận diện nắm tay ở tay phải (đã mở khóa)
+2. Nhận diện nắm tay ở tay phải (không tính cú nắm còn giữ từ khối trước)
    └─ Rơi nhanh
 
-3. Nhận diện ngón trỏ nghiêng trái hoặc phải ở tay phải (đã mở khóa)
+3. Nhận diện ngón trỏ nghiêng trái hoặc phải ở tay phải
    └─ Di chuyển ngang từ từ
 
 4. Nhận diện cử chỉ chọn hướng mới ở tay trái, không phải cử chỉ đang giữ (hết cooldown)
@@ -852,7 +857,7 @@ Trạng thái PENDING
 
 #### 👉 TEST-GESTURE-002 · Tay phải di chuyển ngang
 
-- Given tay phải đã mở khóa và hệ thống nhận diện ngón trỏ nghiêng trái hoặc phải
+- Given hệ thống nhận diện ngón trỏ nghiêng trái hoặc phải ở tay phải
 - Then khối di chuyển từ từ theo hướng tương ứng
 - When tay phải mở ra hoặc không còn được nhận diện
 - Then chuyển động ngang dừng lại và khối tiếp tục rơi bình thường
@@ -861,7 +866,7 @@ Trạng thái PENDING
 
 #### 👌 TEST-GESTURE-003 · Tay phải rơi nhanh
 
-- Given tay phải đã mở khóa và hệ thống nhận diện nắm tay ở tay phải
+- Given người chơi vừa nắm tay phải trong lúc khối hiện tại đang rơi
 - Then khối chuyển sang trạng thái rơi nhanh
 
 Trạng thái PENDING
@@ -885,14 +890,15 @@ Trạng thái PASS
 
 Trạng thái PASS
 
-#### 🔓 TEST-GESTURE-006 · Mở tay để nhận khối mới
+#### 🔓 TEST-GESTURE-006 · Nắm tay không dính sang khối mới
 
 - Given người chơi đang nắm tay phải và khối hiện tại vừa hạ cánh
 - When khối mới xuất hiện và tay phải vẫn nắm
-- Then khối mới rơi bình thường và giao diện nhắc mở tay phải
-- When người chơi mở tay phải rồi nắm lại
+- Then khối mới rơi bình thường và giao diện nhắc nới tay rồi nắm lại
+- When người chơi chuyển sang chỉ trái hoặc phải
+- Then khối mới đi ngang ngay, không cần mở tay
+- When người chơi nắm tay lại
 - Then khối mới rơi nhanh
-- And tay trái không cần mở ra vẫn đổi được mặt của khối mới
 
 Trạng thái PENDING
 
@@ -1124,7 +1130,7 @@ CV_TetrisGamee/
 │   │   │   │   ├── landmarker.ts     # Wrapper MediaPipe HandLandmarker (2 tay, 21 điểm mốc)
 │   │   │   │   ├── classifier.ts     # Rule-based phân loại cử chỉ + debounce
 │   │   │   │   ├── tracker.ts       # Nối webcam → điểm mốc → cử chỉ → snapshot
-│   │   │   │   ├── handControls.ts  # Chuyển snapshot thành lệnh game: khóa tay phải khi có khối mới, cooldown, tạm dừng khi mất tay
+│   │   │   │   ├── handControls.ts  # Chuyển snapshot thành lệnh game: bỏ qua lệnh còn giữ từ khối trước, cooldown, tạm dừng khi mất tay
 │   │   │   │   ├── overlay.ts       # Vẽ điểm mốc lên khung hình
 │   │   │   │   ├── measure.ts       # Đo tỷ lệ nhận đúng cho báo cáo (AI Lab)
 │   │   │   │   ├── mock.ts           # Mock snapshot để dev /play & /ai-lab không cần webcam

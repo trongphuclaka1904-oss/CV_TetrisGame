@@ -26,43 +26,78 @@ function setup() {
 
 describe('điều khiển bằng hai tay', () => {
   const open = { left: 'NONE', right: 'STOP' } as const;
+  const right = (gesture: RightGesture) => ({ left: 'NONE', right: gesture }) as const;
+  /** Vừa rơi nhanh một khối và vẫn đang nắm tay khi khối mới xuất hiện. */
+  function fistAcrossPieces() {
+    const game = setup();
+    game.hold(open, FRAME);
+    game.hold(right('FAST_DROP'), FRAME);
+    expect(game.state().status).toBe('FAST_DROP');
+    game.engine.hardDrop();
+    game.hold(right('FAST_DROP'), FRAME);
+    return game;
+  }
 
-  it('tay phải bị bỏ qua cho đến khi mở ra, tay trái dùng được ngay', () => {
-    const { hold, state } = setup();
-    hold({ left: 'NONE', right: 'FAST_DROP' }, 1000);
-    hold({ left: 'ROTATE_2', right: 'FAST_DROP' }, 1000);
+  it('vẫn nắm tay từ khối trước thì khối mới rơi bình thường, tay trái vẫn dùng được', () => {
+    const { controls, hold, state } = fistAcrossPieces();
+    hold({ left: 'ROTATE_2', right: 'FAST_DROP' }, 3000);
     expect(state()).toMatchObject({ status: 'FALLING_NORMAL', current: { rotation: 2 } });
-    hold({ left: 'ROTATE_2', right: 'STOP' }, FRAME);
-    hold({ left: 'ROTATE_2', right: 'FAST_DROP' }, FRAME);
-    expect(state()).toMatchObject({ status: 'FAST_DROP', current: { rotation: 2 } });
+    expect(controls.fistIgnored).toBe(true);
   });
 
-  it('khối mới rơi bình thường dù vẫn nắm tay từ khối trước', () => {
-    const { controls, engine, hold, state } = setup();
+  it('từ nắm tay chuyển sang chỉ hướng thì đi ngang ngay, rồi nắm lại thì rơi nhanh', () => {
+    const { controls, hold, state } = fistAcrossPieces();
+    hold(right('LEFT'), FRAME);
+    expect(state().status).toBe('MOVING_LEFT');
+    expect(controls.fistIgnored).toBe(false);
+    hold(right('FAST_DROP'), FRAME);
+    expect(state().status).toBe('FAST_DROP');
+  });
+
+  it('nới tay đủ lâu rồi nắm lại thì rơi nhanh, mất dấu chốc lát thì không', () => {
+    const { hold, state } = fistAcrossPieces();
+    hold(right('NONE'), 150);
+    hold(right('FAST_DROP'), 500);
+    expect(state().status).toBe('FALLING_NORMAL');
+    hold({ left: 'NONE', right: null }, 250);
+    hold(right('FAST_DROP'), FRAME);
+    expect(state().status).toBe('FAST_DROP');
+  });
+
+  it('mất dấu nắm tay đúng lúc khối mới xuất hiện thì khối vẫn không rơi nhanh', () => {
+    const { engine, hold, state } = setup();
     hold(open, FRAME);
-    hold({ left: 'ROTATE_1', right: 'FAST_DROP' }, FRAME);
-    expect(state()).toMatchObject({ status: 'FAST_DROP', current: { rotation: 1 } });
+    hold(right('FAST_DROP'), FRAME);
+    hold(right('NONE'), FRAME);
     engine.hardDrop();
-    hold({ left: 'ROTATE_1', right: 'FAST_DROP' }, 3000);
-    expect(state()).toMatchObject({ status: 'FALLING_NORMAL', current: { rotation: 0 } });
-    expect(controls.rightLocked).toBe(true);
+    hold(right('NONE'), FRAME);
+    hold(right('FAST_DROP'), 1000);
+    expect(state().status).toBe('FALLING_NORMAL');
   });
 
-  it('mất dấu tay hoặc cử chỉ không rõ không mở khóa', () => {
-    const { controls, hold } = setup();
-    hold({ left: 'NONE', right: null }, 500);
-    hold({ left: null, right: 'LEFT' }, 500);
-    expect(controls.rightLocked).toBe(true);
-  });
-
-  it('tay đang mở sẵn khi khối mới xuất hiện thì ra lệnh được ngay', () => {
-    const { controls, engine, hold, state } = setup();
+  it('không nắm tay lúc khối mới xuất hiện thì nắm là rơi nhanh ngay', () => {
+    const { engine, hold, state } = setup();
     hold(open, FRAME);
     engine.hardDrop();
+    hold(right('NONE'), FRAME);
+    hold(right('FAST_DROP'), FRAME);
+    expect(state().status).toBe('FAST_DROP');
+  });
+
+  it('vẫn chỉ hướng cũ thì khối mới chờ 400 ms rồi đi tiếp, đổi hướng thì đi ngay', () => {
+    const { engine, hold, state } = setup();
     hold(open, FRAME);
-    expect(controls.rightLocked).toBe(false);
-    hold({ left: 'NONE', right: 'RIGHT' }, FRAME);
-    expect(state().status).toBe('MOVING_RIGHT');
+    hold(right('RIGHT'), 200);
+    engine.hardDrop();
+    const start = state().current!.col;
+    hold(right('RIGHT'), 400);
+    expect(state()).toMatchObject({ status: 'FALLING_NORMAL', current: { col: start } });
+    hold(right('RIGHT'), FRAME);
+    expect(state()).toMatchObject({ status: 'MOVING_RIGHT', current: { col: start + 1 } });
+    engine.hardDrop();
+    hold(right('RIGHT'), FRAME);
+    hold(right('LEFT'), FRAME);
+    expect(state().status).toBe('MOVING_LEFT');
   });
 
   it('mở tay phải thì dừng đi ngang', () => {
@@ -90,7 +125,7 @@ describe('điều khiển bằng hai tay', () => {
 
 describe('đổi chỗ mặt đang rơi với mặt trong ô', () => {
   const left = (gesture: LeftGesture) => ({ left: gesture, right: 'NONE' }) as const;
-  /** Trận vừa bắt đầu, kèm hàm đọc mặt đang rơi và ba ô. Tay phải vẫn khóa suốt. */
+  /** Trận vừa bắt đầu, kèm hàm đọc mặt đang rơi và ba ô. */
   function started() {
     const game = setup();
     game.hold(left('NONE'), FRAME);

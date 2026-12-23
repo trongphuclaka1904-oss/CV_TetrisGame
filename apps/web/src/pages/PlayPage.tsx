@@ -102,7 +102,7 @@ export function PlayPage() {
 
   const [cameraOn, setCameraOn] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
-  const [rightLocked, setRightLocked] = useState(false);
+  const [fistIgnored, setFistIgnored] = useState(false);
   const [slots, setSlots] = useState(DEFAULT_SLOTS);
   const handControls = useRef(new HandControls());
   /** Trận chỉ tính là chơi bằng camera nếu không lúc nào dùng bàn phím. */
@@ -118,7 +118,7 @@ export function PlayPage() {
       if (!engineRef.current) return;
       const remaining = handControls.current.update(engineRef.current, snapshot);
       setCountdown(remaining === null ? null : Math.ceil(remaining / 1000));
-      setRightLocked(handControls.current.rightLocked);
+      setFistIgnored(handControls.current.fistIgnored);
       setSlots(handControls.current.slots);
     },
   });
@@ -299,8 +299,8 @@ export function PlayPage() {
             <div className="play-next">
               <h2>Khối tiếp theo</h2>
               <canvas ref={nextRef} role="img" aria-label="Ba khối tiếp theo" />
-              {byCamera && phase === 'PLAYING' && rightLocked && (
-                <p className="play-unlock">Mở tay phải để điều khiển khối mới</p>
+              {byCamera && phase === 'PLAYING' && fistIgnored && (
+                <p className="play-refist">Nới tay phải rồi nắm lại để rơi nhanh</p>
               )}
             </div>
             <div className="play-board">
@@ -332,7 +332,7 @@ export function PlayPage() {
               tracking={tracking}
               onToggleCamera={() => setCameraOn((on) => !on)}
               hands={hands}
-              rightLocked={phase === 'PLAYING' && rightLocked}
+              fistIgnored={phase === 'PLAYING' && fistIgnored}
               pieceType={pieceType}
               slots={slots}
             />

@@ -18,7 +18,7 @@ Cần Node 22.12 trở lên (hoặc 24, 26). Nếu `main` chưa có phần này 
 cd apps/web
 npm install
 npm run dev      # mở địa chỉ hiện ra, thường là http://localhost:5173
-npm test         # 102 test
+npm test         # unit test
 npm run build    # kiểm tra kiểu và build
 ~~~
 
@@ -100,7 +100,8 @@ SVG `guide-page` và `play-page` vẫn vẽ bộ cử chỉ cũ. Dấu OK đã b
 | Phải | Nắm tay | Rơi nhanh |
 | Phải | Mở bàn tay | Dừng đi ngang, rơi bình thường |
 
-- **Mở tay phải để nhận khối mới:** mỗi khi có khối mới, tay phải phải mở ra một lần thì mới ra lệnh được. Tay trái không cần mở; mở tay trái không có tác dụng gì.
+- **Khối mới và tay phải:** cú nắm tay còn giữ từ khối trước bị bỏ qua. Muốn khối mới cũng rơi nhanh thì nới tay rồi nắm lại. Chỉ trái, chỉ phải dùng được ngay, không cần mở tay trước.
+- **Mở bàn tay trái:** không có tác dụng gì.
 - **Khối mới và tay trái:** ba ô về ban đầu, số ngón đang giữ từ khối trước bị bỏ qua. Đổi số ngón là chọn được ngay.
 - **Giữ nguyên số ngón tay trái:** khối chỉ đổi một lần. Muốn đổi về bằng đúng số ngón đó thì hạ tay khoảng nửa giây rồi giơ lại.
 - **Mất cả hai tay từ 0,8 giây:** trận tự tạm dừng. Đưa hai tay trở lại thì đếm ngược 2 giây rồi chơi tiếp.

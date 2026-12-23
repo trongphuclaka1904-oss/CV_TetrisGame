@@ -28,7 +28,7 @@ const GESTURE_TEXT: Record<Gesture, readonly [string, string]> = {
   LEFT: ['Ngón trỏ nghiêng trái', 'Sang trái'],
   RIGHT: ['Ngón trỏ nghiêng phải', 'Sang phải'],
   FAST_DROP: ['Nắm tay', 'Rơi nhanh'],
-  STOP: ['Mở bàn tay', 'Dừng, nhận khối mới'],
+  STOP: ['Mở bàn tay', 'Dừng lại'],
 };
 const SIDE_TEXT: Record<HandSide, string> = { left: 'Tay trái', right: 'Tay phải' };
 const CONDITIONS = ['Sáng đều', 'Ngược sáng', 'Nền phức tạp'];

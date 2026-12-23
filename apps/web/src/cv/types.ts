@@ -3,7 +3,7 @@ export type LeftGesture = 'NONE' | 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3';
 
 /**
  * Tay phải điều khiển chuyển động của khối đang rơi.
- * STOP là bàn tay mở: dừng lệnh đang có và nhận quyền điều khiển khối mới.
+ * STOP là bàn tay mở: dừng lệnh đang có.
  */
 export type RightGesture = 'NONE' | 'LEFT' | 'RIGHT' | 'FAST_DROP' | 'STOP';
 

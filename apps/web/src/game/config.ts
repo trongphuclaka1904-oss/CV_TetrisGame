@@ -51,6 +51,10 @@ export const GESTURE = {
   rotationCooldownMs: 600,
   /** Tay trái phải hạ ít nhất chừng này thì giơ lại đúng số ngón cũ mới được tính là chọn lần nữa. */
   reselectMs: 400,
+  /** Tay phải nới ra ít nhất chừng này (cộng `releaseFrames`, tổng khoảng 0,3 giây) thì nắm lại mới tính là lệnh mới. */
+  fistReleaseMs: 200,
+  /** Vẫn chỉ sang bên từ khối trước thì khối mới chờ chừng này rồi mới đi ngang. */
+  carriedMoveDelayMs: 400,
   /** Thời gian không thấy cả hai tay trước khi tạm dừng. */
   handsOutMs: 800,
   resumeCountdownMs: 2000,

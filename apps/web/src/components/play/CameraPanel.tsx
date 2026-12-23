@@ -18,24 +18,24 @@ const RIGHT_ROWS: readonly { gesture: RightGesture; label: string; pose: HandPos
   { gesture: 'LEFT', label: 'Sang trái', pose: 'ONE', tilt: -45 },
   { gesture: 'RIGHT', label: 'Sang phải', pose: 'ONE', tilt: 45 },
   { gesture: 'FAST_DROP', label: 'Rơi nhanh', pose: 'FIST' },
-  { gesture: 'STOP', label: 'Dừng, nhận khối mới', pose: 'OPEN' },
+  { gesture: 'STOP', label: 'Dừng lại', pose: 'OPEN' },
 ];
 
 interface ColumnProps {
   title: string;
   detected: boolean;
-  /** Tay đang chờ mở ra để nhận khối mới. */
-  locked?: boolean;
+  /** Lời nhắc thay cho chữ "Đã thấy". */
+  notice?: string | false;
   children: ReactNode;
 }
 
-function HandColumn({ title, detected, locked = false, children }: ColumnProps) {
+function HandColumn({ title, detected, notice, children }: ColumnProps) {
   return (
     <div className="hand-column">
       <h3>
         {title}
         <span className={detected ? 'hand-status on' : 'hand-status'}>
-          {!detected ? 'Chưa thấy' : locked ? 'Hãy mở tay' : 'Đã thấy'}
+          {!detected ? 'Chưa thấy' : notice || 'Đã thấy'}
         </span>
       </h3>
       <ul>{children}</ul>
@@ -49,7 +49,8 @@ interface Props {
   tracking: TrackingState;
   onToggleCamera: () => void;
   hands: HandsView;
-  rightLocked: boolean;
+  /** Đang bỏ qua cú nắm tay còn giữ từ khối trước. */
+  fistIgnored: boolean;
   /** Khối đang rơi; chưa có trận thì dùng khối T làm ví dụ. */
   pieceType: PieceType | null;
   slots: RotationSlots;
@@ -61,7 +62,7 @@ export function CameraPanel({
   tracking,
   onToggleCamera,
   hands,
-  rightLocked,
+  fistIgnored,
   pieceType,
   slots,
 }: Props) {
@@ -84,9 +85,9 @@ export function CameraPanel({
             </li>
           ))}
         </HandColumn>
-        <HandColumn title="Tay phải" detected={hands.rightDetected} locked={rightLocked}>
+        <HandColumn title="Tay phải" detected={hands.rightDetected} notice={fistIgnored && 'Hãy nới tay'}>
           {RIGHT_ROWS.map((row) => (
-            <li key={row.gesture} className={!rightLocked && hands.right === row.gesture ? 'active' : undefined}>
+            <li key={row.gesture} className={!fistIgnored && hands.right === row.gesture ? 'active' : undefined}>
               <HandIcon pose={row.pose} tilt={row.tilt} />
               <span>{row.label}</span>
             </li>
@@ -94,7 +95,7 @@ export function CameraPanel({
         </HandColumn>
       </div>
       <p className="hand-hint">
-        Mỗi khi có khối mới, mở tay phải rồi mới ra lệnh. Giơ ngón tay trái để đổi mặt đang rơi với mặt trong ô đó.
+        Giơ ngón tay trái để đổi mặt đang rơi với mặt trong ô đó. Muốn khối mới cũng rơi nhanh, nới tay phải rồi nắm lại.
       </p>
     </>
   );
