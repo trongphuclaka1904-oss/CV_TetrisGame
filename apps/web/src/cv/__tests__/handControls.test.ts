@@ -21,20 +21,64 @@ function setup() {
     return countdown;
   };
   const state = () => engine.getState();
-  return { engine, hold, state };
+  return { controls, engine, hold, state };
 }
 
 describe('điều khiển bằng hai tay', () => {
-  it('tay trái chọn hướng sau cooldown của khối mới', () => {
+  const open = { left: 'ROTATE_0', right: 'STOP' } as const;
+
+  it('bỏ qua cử chỉ đang giữ cho đến khi mở tay, hai tay tính riêng', () => {
     const { hold, state } = setup();
-    hold({ left: 'ROTATE_2', right: 'NONE' }, 600);
-    expect(state().current!.rotation).toBe(0);
-    hold({ left: 'ROTATE_2', right: 'NONE' }, FRAME);
-    expect(state().current!.rotation).toBe(2);
+    hold({ left: 'ROTATE_2', right: 'FAST_DROP' }, 2000);
+    expect(state()).toMatchObject({ status: 'FALLING_NORMAL', current: { rotation: 0 } });
+    hold({ left: 'ROTATE_2', right: 'STOP' }, FRAME);
+    hold({ left: 'ROTATE_2', right: 'FAST_DROP' }, FRAME);
+    expect(state()).toMatchObject({ status: 'FAST_DROP', current: { rotation: 0 } });
+    hold({ left: 'ROTATE_0', right: 'FAST_DROP' }, FRAME);
+    hold({ left: 'ROTATE_2', right: 'FAST_DROP' }, FRAME);
+    expect(state()).toMatchObject({ status: 'FAST_DROP', current: { rotation: 2 } });
+  });
+
+  it('khối mới rơi bình thường dù vẫn nắm tay từ khối trước', () => {
+    const { controls, engine, hold, state } = setup();
+    hold(open, FRAME);
+    hold({ left: 'ROTATE_1', right: 'FAST_DROP' }, FRAME);
+    expect(state()).toMatchObject({ status: 'FAST_DROP', current: { rotation: 1 } });
+    engine.hardDrop();
+    hold({ left: 'ROTATE_1', right: 'FAST_DROP' }, 3000);
+    expect(state()).toMatchObject({ status: 'FALLING_NORMAL', current: { rotation: 0 } });
+    expect(controls.locks).toEqual({ left: true, right: true });
+  });
+
+  it('mất dấu tay hoặc cử chỉ không rõ không mở khóa', () => {
+    const { controls, hold } = setup();
+    hold({ left: 'NONE', right: null }, 500);
+    hold({ left: null, right: 'LEFT' }, 500);
+    expect(controls.locks).toEqual({ left: true, right: true });
+  });
+
+  it('tay đang mở sẵn khi khối mới xuất hiện thì ra lệnh được ngay', () => {
+    const { controls, engine, hold, state } = setup();
+    hold(open, FRAME);
+    engine.hardDrop();
+    hold(open, FRAME);
+    expect(controls.locks).toEqual({ left: false, right: false });
+    hold({ left: 'ROTATE_0', right: 'RIGHT' }, FRAME);
+    expect(state().status).toBe('MOVING_RIGHT');
+  });
+
+  it('mở tay phải thì dừng đi ngang', () => {
+    const { hold, state } = setup();
+    hold(open, FRAME);
+    hold({ left: 'ROTATE_0', right: 'LEFT' }, FRAME);
+    expect(state().status).toBe('MOVING_LEFT');
+    hold(open, FRAME);
+    expect(state().status).toBe('FALLING_NORMAL');
   });
 
   it('hai lần đổi hướng cách nhau ít nhất 600 ms, giữ nguyên thì không lật', () => {
     const { hold, state } = setup();
+    hold(open, FRAME);
     hold({ left: 'ROTATE_1', right: 'NONE' }, 3000);
     expect(state().current!.rotation).toBe(1);
     hold({ left: 'ROTATE_3', right: 'NONE' }, FRAME);
@@ -43,28 +87,6 @@ describe('điều khiển bằng hai tay', () => {
     expect(state().current!.rotation).toBe(3);
     hold({ left: 'ROTATE_0', right: 'NONE' }, 2 * FRAME);
     expect(state().current!.rotation).toBe(0);
-  });
-
-  it('khối mới bắt đầu ở mặc định rồi mới theo cử chỉ đang giữ', () => {
-    const { engine, hold, state } = setup();
-    hold({ left: 'ROTATE_1', right: 'NONE' }, 1000);
-    engine.hardDrop();
-    hold({ left: 'ROTATE_1', right: 'NONE' }, 500);
-    expect(state().current!.rotation).toBe(0);
-    hold({ left: 'ROTATE_1', right: 'NONE' }, 200);
-    expect(state().current!.rotation).toBe(1);
-  });
-
-  it('tay phải điều khiển chuyển động, đồng thời với tay trái', () => {
-    const { hold, state } = setup();
-    hold({ left: 'ROTATE_1', right: 'LEFT' }, 700);
-    expect(state()).toMatchObject({ status: 'MOVING_LEFT', current: { rotation: 1 } });
-    hold({ left: null, right: 'RIGHT' }, FRAME);
-    expect(state().status).toBe('MOVING_RIGHT');
-    hold({ left: null, right: 'FAST_DROP' }, FRAME);
-    expect(state().status).toBe('FAST_DROP');
-    hold({ left: 'ROTATE_1', right: null }, 2000);
-    expect(state().status).toBe('FALLING_NORMAL');
   });
 });
 
@@ -76,6 +98,7 @@ describe('đi ngang bằng tay', () => {
     const stabilizer = new GestureStabilizer<RightGesture>('NONE', GESTURE.stableFrames, GESTURE.releaseFrames);
     const start = engine.getState().current!.col;
     const frame = 1000 / 30;
+    controls.update(engine, createMockSnapshot({ left: 'NONE', right: 'STOP' }));
     for (let now = 0; now < heldMs + 700; now += frame) {
       const right = stabilizer.update(now < heldMs ? 'LEFT' : 'NONE');
       controls.update(engine, createMockSnapshot({ left: 'NONE', right }, { timestamp: now }));

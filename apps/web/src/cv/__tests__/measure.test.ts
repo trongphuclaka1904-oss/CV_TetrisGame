@@ -25,13 +25,13 @@ const correctPose = (index: number): MockHands => {
   } as MockHands;
 };
 
-it('đo đủ 7 cử chỉ theo thứ tự và chỉ tính lúc ghi', () => {
+it('đo đủ mọi cử chỉ theo thứ tự và chỉ tính lúc ghi', () => {
   const { results, phases, duration } = run((index, elapsed) =>
     elapsed < PREPARE_MS ? { left: null, right: null } : correctPose(index),
   );
   expect(results.map(({ side, gesture }) => ({ side, gesture }))).toEqual(MEASURE_STEPS);
-  expect(duration).toBe(STEP_MS * 7);
-  expect(new Set(phases).size).toBe(14);
+  expect(duration).toBe(STEP_MS * MEASURE_STEPS.length);
+  expect(new Set(phases).size).toBe(MEASURE_STEPS.length * 2);
   for (const result of results) {
     expect(result).toMatchObject({ frames: 80, detectedFrames: 80, correctFrames: 80, latencyMs: 20 });
     expect(result.fps).toBeCloseTo(20);

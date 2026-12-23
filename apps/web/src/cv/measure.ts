@@ -32,6 +32,7 @@ export const MEASURE_STEPS: readonly MeasureStep[] = [
   { side: 'right', gesture: 'LEFT' },
   { side: 'right', gesture: 'RIGHT' },
   { side: 'right', gesture: 'FAST_DROP' },
+  { side: 'right', gesture: 'STOP' },
 ];
 
 /** Thời gian để đổi tay, sau đó mới bắt đầu tính. */

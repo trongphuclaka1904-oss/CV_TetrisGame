@@ -18,7 +18,7 @@ it('kịch bản có đủ mọi cử chỉ và các trường hợp mất tay',
     new Set([null, 'NONE', 'ROTATE_0', 'ROTATE_1', 'ROTATE_2', 'ROTATE_3']),
   );
   expect(new Set(MOCK_SCENARIO.map((step) => step.right))).toEqual(
-    new Set([null, 'NONE', 'LEFT', 'RIGHT', 'FAST_DROP']),
+    new Set([null, 'NONE', 'LEFT', 'RIGHT', 'FAST_DROP', 'STOP']),
   );
   expect(MOCK_SCENARIO.some((step) => step.left === null && step.right === null)).toBe(true);
 });
@@ -41,14 +41,15 @@ it('hình dạng tay khớp với cử chỉ', () => {
   expect(left('ROTATE_3')).toEqual([true, true, true, false]);
   expect(left('ROTATE_0')).toEqual([true, true, true, true]);
 
-  const right = (gesture: 'LEFT' | 'RIGHT' | 'FAST_DROP') =>
+  const right = (gesture: 'LEFT' | 'RIGHT' | 'FAST_DROP' | 'STOP') =>
     createMockSnapshot({ left: null, right: gesture }).rightHand.landmarks;
-  expect(extendedFingers(right('LEFT'))).toEqual([true, true, true, true]);
-  expect(extendedFingers(right('RIGHT'))).toEqual([false, false, false, false]);
-  const ok = right('FAST_DROP');
-  expect(extendedFingers(ok).slice(1)).toEqual([true, true, true]);
-  // Khoảng cách cái–trỏ so với cổ tay–gốc ngón giữa, ngưỡng 0.35 trong README.MD.
-  expect(distance(ok[4]!, ok[8]!) / distance(ok[0]!, ok[9]!)).toBeLessThan(0.35);
+  expect(extendedFingers(right('STOP'))).toEqual([true, true, true, true]);
+  expect(extendedFingers(right('FAST_DROP'))).toEqual([false, false, false, false]);
+  for (const [gesture, sign] of [['LEFT', -1], ['RIGHT', 1]] as const) {
+    const points = right(gesture);
+    expect(extendedFingers(points)).toEqual([true, false, false, false]);
+    expect(Math.sign(points[8]!.x - points[5]!.x)).toBe(sign);
+  }
 });
 
 it('mất tay thì snapshot rỗng', () => {
@@ -59,8 +60,8 @@ it('mất tay thì snapshot rỗng', () => {
 it('chuyển bước đúng thời điểm và lặp lại', () => {
   const total = MOCK_SCENARIO.reduce((sum, step) => sum + step.durationMs, 0);
   expect(mockSnapshotAt(999).leftHand.gesture).toBe('NONE');
-  expect(mockSnapshotAt(1000).leftHand.gesture).toBe('ROTATE_1');
-  expect(mockSnapshotAt(total + 1000).leftHand.gesture).toBe('ROTATE_1');
+  expect(mockSnapshotAt(1000).leftHand.gesture).toBe('ROTATE_0');
+  expect(mockSnapshotAt(total + 1000).leftHand.gesture).toBe('ROTATE_0');
 });
 
 it('phát liên tục cho đến khi dừng', () => {

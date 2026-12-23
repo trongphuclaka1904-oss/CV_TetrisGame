@@ -5,7 +5,9 @@ import { createMockSnapshot } from '../mock';
 import type { LeftGesture, Point3D, RightGesture } from '../types';
 
 const LEFT: LeftGesture[] = ['ROTATE_0', 'ROTATE_1', 'ROTATE_2', 'ROTATE_3', 'NONE'];
-const RIGHT: RightGesture[] = ['LEFT', 'RIGHT', 'FAST_DROP', 'NONE'];
+const RIGHT: RightGesture[] = ['LEFT', 'RIGHT', 'FAST_DROP', 'STOP', 'NONE'];
+/** Các cử chỉ tay phải không phụ thuộc hướng của bàn tay. */
+const RIGHT_ANY_ANGLE: RightGesture[] = ['FAST_DROP', 'STOP', 'NONE'];
 
 const leftPoints = (gesture: LeftGesture) =>
   createMockSnapshot({ left: gesture, right: null }).leftHand.landmarks;
@@ -38,7 +40,7 @@ describe('phân loại cử chỉ', () => {
     for (const gesture of LEFT) {
       expect(classifyLeft(transform(leftPoints(gesture), degrees, scale))).toBe(gesture);
     }
-    for (const gesture of RIGHT) {
+    for (const gesture of RIGHT_ANY_ANGLE) {
       expect(classifyRight(transform(rightPoints(gesture), degrees, scale))).toBe(gesture);
     }
   });
@@ -48,7 +50,33 @@ describe('phân loại cử chỉ', () => {
     const squash = (points: Point3D[]) =>
       transform(points, 80, 1).map((point) => ({ ...point, x: point.x / aspect }));
     for (const gesture of LEFT) expect(classifyLeft(squash(leftPoints(gesture)), aspect)).toBe(gesture);
-    for (const gesture of RIGHT) expect(classifyRight(squash(rightPoints(gesture)), aspect)).toBe(gesture);
+    for (const gesture of RIGHT_ANY_ANGLE) expect(classifyRight(squash(rightPoints(gesture)), aspect)).toBe(gesture);
+  });
+});
+
+describe('hướng ngón trỏ tay phải', () => {
+  // Mock RIGHT đã nghiêng: xoay thêm để ngón trỏ nằm đúng góc cần thử.
+  const base = rightPoints('RIGHT');
+  const baseTilt = (Math.atan2(base[8]!.x - base[5]!.x, base[5]!.y - base[8]!.y) * 180) / Math.PI;
+  const pointing = (degrees: number, aspect = 1) =>
+    transform(base, degrees - baseTilt, 1).map((point) => ({ ...point, x: point.x / aspect }));
+
+  it.each([
+    [-90, 'LEFT'],
+    [-25, 'LEFT'],
+    [-15, 'NONE'],
+    [0, 'NONE'],
+    [15, 'NONE'],
+    [25, 'RIGHT'],
+    [90, 'RIGHT'],
+    [170, 'NONE'],
+  ] as const)('nghiêng %i° là %s', (degrees, gesture) => {
+    expect(classifyRight(pointing(degrees))).toBe(gesture);
+    expect(classifyRight(pointing(degrees, 16 / 9), 16 / 9)).toBe(gesture);
+  });
+
+  it('nghiêng tay không ảnh hưởng tay trái giơ một ngón', () => {
+    for (const degrees of [-60, 0, 60]) expect(classifyLeft(pointing(degrees))).toBe('ROTATE_1');
   });
 });
 

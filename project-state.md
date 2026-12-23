@@ -2,7 +2,7 @@
 
 ## Current revision
 
-design-spec-v9
+design-spec-v10
 
 ## User-approved requirements
 
@@ -98,4 +98,6 @@ The pre-existing empty README.MD was copied there before editing and verified wi
 - Verification for design-spec-v8: concepts/pages contains 20 SVG files covering 10 routes. All 20 files load successfully as XML, and every file listed in README.MD exists.
 
 - design-spec-v9 separates left-hand rotation from the next-piece queue. It replaces the earlier rule that moved the default orientation into a next-piece slot. An open left hand (ROTATE_0) returns the falling piece to its default orientation. README.MD, PHAN_CONG.md and CODE_HANDOFF.md were updated. Concept SVGs were not changed.
+
+- design-spec-v10 replaces the right-hand gestures after playtesting: index finger tilted left/right moves, fist is fast drop, open hand stops. The OK sign is removed. Each new piece locks both hands until that hand is opened, so gestures held from the previous piece are ignored. Concept SVGs still show the old gestures.
 

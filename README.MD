@@ -673,7 +673,7 @@ Quy tắc xử lý
 3. Giữ nguyên hoặc lặp lại cử chỉ của hướng hiện tại thì khối không thay đổi.
 4. Khối giữ nguyên vị trí hàng và cột khi đổi hướng, trừ khi wall kick cần dịch ngang.
 5. Nếu mọi vị trí wall kick đều vướng, khối giữ hướng cũ.
-6. Nếu tay trái vẫn giữ cử chỉ khi khối mới xuất hiện, hướng đó áp dụng cho khối mới sau khi hết cooldown.
+6. Khi khối mới xuất hiện, cử chỉ đang giữ từ khối trước bị bỏ qua. Người chơi mở bàn tay trái rồi mới chọn hướng cho khối mới.
 
 #### Hàng chờ Khối tiếp theo
 
@@ -700,9 +700,12 @@ Tay phải dùng để điều khiển khối đang rơi.
 
 | Cử chỉ tay phải | Lệnh | Phản hồi giao diện |
 |---|---|---|
-| Bàn tay mở | Sang trái | Khối di chuyển từ từ sang trái |
-| Nắm tay | Sang phải | Khối di chuyển từ từ sang phải |
-| Dấu OK | Rơi nhanh | Khối rơi xuống với tốc độ cao hơn |
+| Ngón trỏ nghiêng trái | Sang trái | Khối di chuyển từ từ sang trái |
+| Ngón trỏ nghiêng phải | Sang phải | Khối di chuyển từ từ sang phải |
+| Nắm tay | Rơi nhanh | Khối rơi xuống với tốc độ cao hơn |
+| Bàn tay mở | Dừng / nhận khối mới | Khối ngừng đi ngang và rơi bình thường |
+
+**Mở tay để nhận khối mới:** mỗi khi có khối mới, cả hai tay bị khóa và khối rơi bình thường ở hướng mặc định. Tay nào mở ra thì tay đó điều khiển được khối mới; hai tay tính riêng. Luật này áp dụng cho cả khối đầu tiên và chỉ dùng ở chế độ camera. Giao diện nhắc khi tay phải đang bị khóa.
 
 Tay phải chỉ điều khiển khối khi hệ thống còn nhận diện được cử chỉ ổn định. Tốc độ ngang chính xác và tốc độ rơi nhanh sẽ chốt sau khi thử nghiệm thực tế.
 
@@ -725,13 +728,13 @@ Khi mỗi khung hình camera được xử lý, hệ thống đánh giá theo th
 1. Không nhận diện cả hai tay (ổn định ≥ 800 ms)
    └─ Tạm dừng trận đấu (PAUSED_HANDS_OUT)
 
-2. Nhận diện dấu OK ở tay phải
+2. Nhận diện nắm tay ở tay phải (đã mở khóa)
    └─ Rơi nhanh
 
-3. Nhận diện bàn tay mở hoặc nắm tay ở tay phải
+3. Nhận diện ngón trỏ nghiêng trái hoặc phải ở tay phải (đã mở khóa)
    └─ Di chuyển ngang từ từ
 
-4. Nhận diện cử chỉ chọn hướng ở tay trái, khác hướng hiện tại (hết cooldown)
+4. Nhận diện cử chỉ chọn hướng ở tay trái, khác hướng hiện tại (đã mở khóa, hết cooldown)
    └─ Đổi hướng khối đang rơi, hàng chờ giữ nguyên
 
 5. Chỉ nhận diện tay trái hoặc không có lệnh tay phải
@@ -745,9 +748,9 @@ Nếu tay trái và tay phải cùng xuất hiện, cả hai lệnh được x�
 | Trạng thái | Tay trái | Tay phải | Chuyển động khối |
 |---|---|---|---|
 | FALLING_NORMAL | Có thể đổi hướng khối đang rơi | Không có lệnh | Rơi bình thường |
-| MOVING_LEFT | Có thể đổi hướng khối đang rơi | Bàn tay mở | Rơi và đi trái từ từ |
-| MOVING_RIGHT | Có thể đổi hướng khối đang rơi | Nắm tay | Rơi và đi phải từ từ |
-| FAST_DROP | Có thể đổi hướng khối đang rơi | Dấu OK | Rơi nhanh |
+| MOVING_LEFT | Có thể đổi hướng khối đang rơi | Ngón trỏ nghiêng trái | Rơi và đi trái từ từ |
+| MOVING_RIGHT | Có thể đổi hướng khối đang rơi | Ngón trỏ nghiêng phải | Rơi và đi phải từ từ |
+| FAST_DROP | Có thể đổi hướng khối đang rơi | Nắm tay | Rơi nhanh |
 | PAUSED | Không nhận lệnh | Không nhận lệnh | Dừng toàn bộ do người chơi bấm nút hoặc phím `P` |
 | PAUSED_HANDS_OUT | Không nhận diện | Không nhận diện | Dừng toàn bộ |
 | GAME_OVER | Không nhận lệnh mới | Không nhận lệnh mới | Hiện bảng kết quả |
@@ -840,16 +843,16 @@ Trạng thái PENDING
 
 #### 👉 TEST-GESTURE-002 · Tay phải di chuyển ngang
 
-- Given hệ thống nhận diện bàn tay mở hoặc nắm tay ở tay phải
+- Given tay phải đã mở khóa và hệ thống nhận diện ngón trỏ nghiêng trái hoặc phải
 - Then khối di chuyển từ từ theo hướng tương ứng
-- When tay phải không còn được nhận diện
+- When tay phải mở ra hoặc không còn được nhận diện
 - Then chuyển động ngang dừng lại và khối tiếp tục rơi bình thường
 
 Trạng thái PENDING
 
 #### 👌 TEST-GESTURE-003 · Tay phải rơi nhanh
 
-- Given hệ thống nhận diện dấu OK ở tay phải
+- Given tay phải đã mở khóa và hệ thống nhận diện nắm tay ở tay phải
 - Then khối chuyển sang trạng thái rơi nhanh
 
 Trạng thái PENDING
@@ -870,6 +873,16 @@ Trạng thái PASS
 - Then khối vẫn ở hướng 1
 
 Trạng thái PASS
+
+#### 🔓 TEST-GESTURE-006 · Mở tay để nhận khối mới
+
+- Given người chơi đang nắm tay phải và khối hiện tại vừa hạ cánh
+- When khối mới xuất hiện và tay phải vẫn nắm
+- Then khối mới rơi bình thường và giao diện nhắc mở tay phải
+- When người chơi mở tay phải rồi nắm lại
+- Then khối mới rơi nhanh
+
+Trạng thái PENDING
 
 #### 🧩 TEST-QUEUE-001 · Hàng chờ chỉ để xem trước
 
@@ -999,12 +1012,12 @@ Quy ước chung:
 - **Định nghĩa cử chỉ hình học (từ 21 điểm mốc MediaPipe):**
   - Trạng thái từng ngón (duỗi/gập) dựa vào khoảng cách từ đầu ngón (`TIP`) đến cổ tay (`WRIST`) so với khớp giữa (`PIP`).
   - **Tay trái:** `1` ngón duỗi (chỉ trỏ) → hướng `1`; `2` ngón duỗi (trỏ + giữa) → hướng `2`; `3` ngón duỗi (trỏ + giữa + áp út) → hướng `3`; `5` ngón duỗi (bàn tay mở) → hướng mặc định (`ROTATE_0`).
-  - **Tay phải:** `5` ngón duỗi (bàn tay mở) → `MOVING_LEFT`; `0` ngón duỗi (nắm tay) → `MOVING_RIGHT`; đầu ngón cái chạm đầu ngón trỏ (khoảng cách chuẩn hóa `< 0.35`, 3 ngón còn lại duỗi) → `FAST_DROP` (dấu OK).
+  - **Tay phải:** chỉ ngón trỏ duỗi và nghiêng khỏi phương thẳng đứng `20°–110°` → `MOVING_LEFT` hoặc `MOVING_RIGHT` theo hướng nghiêng trong gương (dưới `20°` là không có lệnh); `0` ngón duỗi (nắm tay) → `FAST_DROP`; `5` ngón duỗi (bàn tay mở) → `STOP`.
 - **Output chuẩn gửi sang Game Engine & `/ai-lab`:**
 
 ~~~ts
 export type LeftGesture = 'NONE' | 'ROTATE_0' | 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3';
-export type RightGesture = 'NONE' | 'LEFT' | 'RIGHT' | 'FAST_DROP';
+export type RightGesture = 'NONE' | 'LEFT' | 'RIGHT' | 'FAST_DROP' | 'STOP';
 
 export interface HandDetectionSnapshot {
   timestamp: number;
@@ -1099,7 +1112,7 @@ CV_TetrisGamee/
 │   │   │   │   ├── landmarker.ts     # Wrapper MediaPipe HandLandmarker (2 tay, 21 điểm mốc)
 │   │   │   │   ├── classifier.ts     # Rule-based phân loại cử chỉ + debounce
 │   │   │   │   ├── tracker.ts       # Nối webcam → điểm mốc → cử chỉ → snapshot
-│   │   │   │   ├── handControls.ts  # Chuyển snapshot thành lệnh game: cooldown, tạm dừng khi mất tay
+│   │   │   │   ├── handControls.ts  # Chuyển snapshot thành lệnh game: khóa tay khi có khối mới, cooldown, tạm dừng khi mất tay
 │   │   │   │   ├── overlay.ts       # Vẽ điểm mốc lên khung hình
 │   │   │   │   ├── measure.ts       # Đo tỷ lệ nhận đúng cho báo cáo (AI Lab)
 │   │   │   │   ├── mock.ts           # Mock snapshot để dev /play & /ai-lab không cần webcam

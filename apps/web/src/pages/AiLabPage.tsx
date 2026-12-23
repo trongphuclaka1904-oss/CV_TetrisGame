@@ -26,16 +26,18 @@ const GESTURE_TEXT: Record<Gesture, readonly [string, string]> = {
   ROTATE_1: ['Một ngón', 'Hướng 1'],
   ROTATE_2: ['Hai ngón', 'Hướng 2'],
   ROTATE_3: ['Ba ngón', 'Hướng 3'],
-  LEFT: ['Mở bàn tay', 'Sang trái'],
-  RIGHT: ['Nắm tay', 'Sang phải'],
-  FAST_DROP: ['Dấu OK', 'Rơi nhanh'],
+  LEFT: ['Ngón trỏ nghiêng trái', 'Sang trái'],
+  RIGHT: ['Ngón trỏ nghiêng phải', 'Sang phải'],
+  FAST_DROP: ['Nắm tay', 'Rơi nhanh'],
+  STOP: ['Mở bàn tay', 'Dừng, nhận khối mới'],
 };
 const SIDE_TEXT: Record<HandSide, string> = { left: 'Tay trái', right: 'Tay phải' };
 const CONDITIONS = ['Sáng đều', 'Ngược sáng', 'Nền phức tạp'];
 
 /** Số liệu đổi liên tục nên chỉ cập nhật màn hình khoảng 5 lần mỗi giây. */
 const REFRESH_MS = 200;
-const STORAGE_KEY = 'tetric-ai-lab-measurements';
+/** Đổi tên khóa khi bộ cử chỉ thay đổi, để không trộn với kết quả đo cũ. */
+const STORAGE_KEY = 'tetric-ai-lab-measurements-v2';
 
 function loadMeasurements(): Measurement[] {
   try {
@@ -239,7 +241,8 @@ export function AiLabPage() {
       <section className="play-panel lab-measure" aria-label="Đo độ chính xác">
         <h2>Đo độ chính xác</h2>
         <p>
-          Làm theo 7 cử chỉ được nhắc, mỗi cử chỉ có 3 giây chuẩn bị và 4 giây ghi. Cả lượt mất khoảng 50 giây.
+          Làm theo {MEASURE_STEPS.length} cử chỉ được nhắc, mỗi cử chỉ có 3 giây chuẩn bị và 4 giây ghi. Cả lượt mất
+          khoảng 1 phút.
         </p>
         <div className="lab-controls">
           <label>

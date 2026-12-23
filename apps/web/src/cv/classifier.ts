@@ -4,8 +4,8 @@ import type { LeftGesture, Point3D, RightGesture } from './types';
 const WRIST = 0;
 const THUMB_IP = 3;
 const THUMB_TIP = 4;
+const INDEX_MCP = 5;
 const INDEX_TIP = 8;
-const MIDDLE_MCP = 9;
 const PINKY_MCP = 17;
 /** Cặp [khớp giữa, đầu ngón] của trỏ, giữa, áp út, út. */
 const FINGERS = [
@@ -17,14 +17,16 @@ const FINGERS = [
 
 /** Đầu ngón phải xa cổ tay hơn khớp giữa ít nhất 10% mới tính là duỗi. */
 const EXTENDED_RATIO = 1.1;
-/** Khoảng cách ngón cái và ngón trỏ so với chiều dài lòng bàn tay. */
-const PINCH_RATIO = 0.35;
+/** Ngón trỏ nghiêng khỏi phương thẳng đứng trong khoảng này (độ) thì tính là chỉ sang bên. */
+const MIN_TILT = 20;
+const MAX_TILT = 110;
 
 interface HandShape {
   thumb: boolean;
   /** Các ngón trỏ, giữa, áp út, út đang duỗi, dạng `1100`. */
   fingers: string;
-  pinch: boolean;
+  /** Góc nghiêng của ngón trỏ: 0 là thẳng đứng, âm là sang trái, dương là sang phải. */
+  indexTilt: number;
 }
 
 /** `aspect` là rộng/cao của khung hình, vì x và y được chuẩn hóa theo hai cạnh khác nhau. */
@@ -37,7 +39,13 @@ function describe(points: readonly Point3D[], aspect: number): HandShape {
     fingers: FINGERS.map(([pip, tip]) =>
       distance(tip, WRIST) > distance(pip, WRIST) * EXTENDED_RATIO ? '1' : '0',
     ).join(''),
-    pinch: distance(THUMB_TIP, INDEX_TIP) < distance(WRIST, MIDDLE_MCP) * PINCH_RATIO,
+    indexTilt:
+      (Math.atan2(
+        (points[INDEX_TIP]!.x - points[INDEX_MCP]!.x) * aspect,
+        points[INDEX_MCP]!.y - points[INDEX_TIP]!.y,
+      ) *
+        180) /
+      Math.PI,
   };
 }
 
@@ -51,10 +59,12 @@ export function classifyLeft(points: readonly Point3D[], aspect = 1): LeftGestur
 }
 
 export function classifyRight(points: readonly Point3D[], aspect = 1): RightGesture {
-  const { thumb, fingers, pinch } = describe(points, aspect);
-  if (pinch && fingers.endsWith('111')) return 'FAST_DROP';
-  if (fingers === '0000') return 'RIGHT';
-  return fingers === '1111' && thumb ? 'LEFT' : 'NONE';
+  const { thumb, fingers, indexTilt } = describe(points, aspect);
+  if (fingers === '0000') return 'FAST_DROP';
+  if (fingers === '1111' && thumb) return 'STOP';
+  const tilt = Math.abs(indexTilt);
+  if (fingers !== '1000' || tilt < MIN_TILT || tilt > MAX_TILT) return 'NONE';
+  return indexTilt < 0 ? 'LEFT' : 'RIGHT';
 }
 
 /**
