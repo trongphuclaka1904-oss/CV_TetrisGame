@@ -2,7 +2,7 @@
 
 ## Current revision
 
-design-spec-v8
+design-spec-v9
 
 ## User-approved requirements
 
@@ -17,6 +17,8 @@ design-spec-v8
 - PostgreSQL stores project data.
 - user_id is the relational identifier for history and scores.
 - AI Lab is a separate presentation page.
+- The left hand only sets the orientation of the falling piece.
+- The next-piece queue is preview-only and advances only after the current piece lands. Players cannot swap or skip pieces.
 
 ## Files changed
 
@@ -94,4 +96,6 @@ The pre-existing empty README.MD was copied there before editing and verified wi
 - Moved the complete concept set into concepts/pages and updated README.MD with the final route-to-file table for all 10 routes, including light and dark SVG variants.
 - Backup checkpoint for this revision: D:\máy học\CV_TetrisGame\.project-backup\2026-12-21-before-design-spec\revisions\readme-pages-v1.
 - Verification for design-spec-v8: concepts/pages contains 20 SVG files covering 10 routes. All 20 files load successfully as XML, and every file listed in README.MD exists.
+
+- design-spec-v9 separates left-hand rotation from the next-piece queue. It replaces the earlier rule that moved the default orientation into a next-piece slot. An open left hand (ROTATE_0) returns the falling piece to its default orientation. README.MD, PHAN_CONG.md and CODE_HANDOFF.md were updated. Concept SVGs were not changed.
 

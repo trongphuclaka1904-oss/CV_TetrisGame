@@ -554,7 +554,7 @@ Concept đã tạo
 - 🧾 Header hiển thị tên trang, trạng thái camera, nút đổi giao diện và tài khoản.
 - 🧱 Khu vực bàn game là vùng nội dung chính.
 - 🏆 Ba thẻ thông tin hiển thị điểm, cấp độ và số dòng.
-- 🧩 Khối tiếp theo nằm trong một thẻ dọc bên trái bàn game.
+- 🧩 Khối tiếp theo nằm trong một thẻ dọc bên trái bàn game, hiển thị 3 khối sắp rơi và chỉ để xem trước.
 - 📷 Khu vực camera nằm bên phải và chia thành tay trái, tay phải.
 - 🟢 Trạng thái camera hiển thị rõ camera đang sẵn sàng hay cần xử lý.
 - ⏸️ Có nút Tạm dừng và Chơi lại trên đầu vùng chơi.
@@ -563,7 +563,7 @@ Concept đã tạo
 
 Camera panel dự kiến gồm
 
-- **Tay trái** hiển thị thành một danh sách dọc gồm đúng ba hàng. Mỗi hàng có hình dạng khối và biểu tượng một, hai hoặc ba ngón tay để người chơi hình dung lựa chọn 1, 2 hoặc 3.
+- **Tay trái** hiển thị thành một danh sách dọc gồm đúng ba hàng. Mỗi hàng vẽ **khối đang rơi** ở hướng 1, 2 hoặc 3 kèm biểu tượng số ngón tay tương ứng.
 - **Tay phải** nằm trong khu vực riêng để hiển thị trạng thái điều khiển trái, phải hoặc rơi nhanh.
 - Trạng thái nhận diện riêng cho mỗi tay.
 - Phương thức hiện tại là Camera hoặc Bàn phím.
@@ -592,7 +592,6 @@ Các nhãn như **Đã nhận diện** và **Đang chờ** chỉ là trạng th�
 - Ngưỡng confidence và số frame ổn định trước khi phát lệnh.
 - Bàn game có bao nhiêu cột và hàng trên giao diện.
 - Hiển thị camera trực tiếp hay chỉ hiển thị trạng thái nhận diện.
-- Số lượng khối trong hàng Khối tiếp theo.
 - Tốc độ rơi, tốc độ di chuyển ngang và thời gian chờ khi mất cả hai tay.
 - Cách phản hồi khi camera mất tín hiệu hoặc quyền camera bị từ chối.
 
@@ -620,7 +619,9 @@ Trạng thái PENDING
 
 - Given người chơi đang ở trang Chơi
 - Then khu vực Khối tiếp theo nằm gần bàn game
+- And khu vực này hiển thị đúng 3 khối sắp rơi theo thứ tự, ở hướng mặc định
 - And các khối được thể hiện bằng hình ảnh dễ nhận diện
+- And người chơi không có thao tác nào để đổi hoặc bỏ qua khối
 
 Trạng thái PENDING
 
@@ -630,53 +631,68 @@ Phần này chuyển bộ phác thảo cử chỉ thành một luồng logic d�
 
 ### 1. Vai trò của tay trái
 
-Tay trái dùng để chọn một trong **ba giá trị xoay chính** của khối. Trạng thái **Mặc định** chỉ là hướng ban đầu khi khối xuất hiện, không tính là giá trị xoay thứ tư.
+Tay trái chỉ quyết định **hướng của khối đang rơi**. Mỗi khối có hướng **Mặc định** khi xuất hiện và **ba hướng xoay chính** 1, 2, 3. Tay trái không tác động đến các khối tiếp theo.
 
 | Cử chỉ tay trái | Giá trị xoay | Ý nghĩa |
 |---|---:|---|
-| ✋ Mặc định | Trạng thái ban đầu | Khối xuất hiện theo hướng mặc định |
+| ✋ Bàn tay mở | 0 (Mặc định) | Đưa khối về hướng mặc định |
 | ☝ Một ngón | 1 | Chọn hướng xoay chính số 1 |
 | ✌ Hai ngón | 2 | Chọn hướng xoay chính số 2 |
 | 🖖 Ba ngón | 3 | Chọn hướng xoay chính số 3 |
 
-Mỗi loại khối có một bảng hướng gồm Mặc định, 1, 2 và 3 theo bộ dữ liệu. Người chơi chỉ chọn ba hướng có giá trị 1, 2 hoặc 3.
+Mỗi loại khối có một bảng hướng gồm Mặc định, 1, 2 và 3. Mỗi cử chỉ ứng với một **hướng cố định**, không phải lệnh xoay thêm một bước.
 
-#### Luồng thay thế khối
+#### Luồng đổi hướng khối đang rơi
 
-Khi khối mặc định xuất hiện, hệ thống hiển thị ba thẻ hướng để người chơi hình dung và chọn bằng tay trái.
+Bảng Tay trái luôn hiển thị ba hướng của khối đang rơi để người chơi hình dung và chọn.
 
 ~~~text
-Trước khi chọn
+Khi khối vừa xuất hiện
 
-[Đang rơi: Mặc định]   [Khối 1]   [Khối 2]   [Khối 3]
+Đang rơi:         T (Mặc định)
+Bảng Tay trái:    [T hướng 1]   [T hướng 2]   [T hướng 3]
+Khối tiếp theo:   I → O → S
 
-Người chơi chọn hướng 1
+Người chơi giơ hai ngón
 
-[Đang rơi: Hướng 1]    [Mặc định] [Khối 2]   [Khối 3]
-                         └─ hướng mặc định được đưa vào vị trí Khối 1
+Đang rơi:         T (Hướng 2)
+Bảng Tay trái:    [T hướng 1]   [T hướng 2 ✓] [T hướng 3]
+Khối tiếp theo:   I → O → S     (không đổi)
+
+Khối T hạ cánh và được cố định
+
+Đang rơi:         I (Mặc định)
+Bảng Tay trái:    [I hướng 1]   [I hướng 2]   [I hướng 3]
+Khối tiếp theo:   O → S → khối mới
 ~~~
 
 Quy tắc xử lý
 
-1. Khối mặc định xuất hiện trong vùng chơi.
-2. Tay trái nhận diện một ngón, hai ngón hoặc ba ngón.
-3. Hệ thống lấy hướng 1, 2 hoặc 3 tương ứng của đúng loại khối đó.
-4. Khối đang hiển thị đổi sang hướng người chơi đã chọn.
-5. Hướng mặc định được đưa vào vị trí khối tiếp theo tương ứng với lựa chọn.
-6. Các khối phía sau dịch chuyển theo hàng chờ đã cập nhật.
+1. Khối mới luôn xuất hiện ở hướng mặc định.
+2. Khi tay trái ra cử chỉ ổn định, khối đang rơi đổi thẳng sang hướng tương ứng.
+3. Giữ nguyên hoặc lặp lại cử chỉ của hướng hiện tại thì khối không thay đổi.
+4. Khối giữ nguyên vị trí hàng và cột khi đổi hướng, trừ khi wall kick cần dịch ngang.
+5. Nếu mọi vị trí wall kick đều vướng, khối giữ hướng cũ.
+6. Nếu tay trái vẫn giữ cử chỉ khi khối mới xuất hiện, hướng đó áp dụng cho khối mới sau khi hết cooldown.
 
-Ví dụ, khi người chơi chọn 1, khối đang rơi trở thành hướng 1 và khối mặc định được đưa vào vị trí Khối 1. Cách xử lý tương tự áp dụng cho lựa chọn 2 hoặc 3.
+#### Hàng chờ Khối tiếp theo
+
+Hàng chờ chỉ để người chơi xem trước và tính cách xếp tối ưu điểm.
+
+1. Hàng chờ gồm 3 khối lấy theo thứ tự từ bộ sinh 7-bag, vẽ ở hướng mặc định.
+2. Hàng chờ chỉ thay đổi khi khối hiện tại đã hạ cánh và được cố định: khối đầu hàng rơi xuống, các khối sau dồn lên và một khối mới được thêm vào cuối.
+3. Người chơi không thể đổi, giữ lại hoặc bỏ qua khối, dù dùng camera hay bàn phím.
 
 #### Panel hình dung lựa chọn tay trái
 
-Panel lựa chọn phải hiển thị một list dọc gồm ba hàng trực quan. Mỗi hàng có hình dạng khối, số hướng ngầm định qua vị trí và hình cử chỉ tương ứng.
+Panel lựa chọn hiển thị một list dọc gồm ba hàng. Mỗi hàng vẽ khối đang rơi ở một hướng và hình cử chỉ tương ứng. Panel tách biệt với thẻ Khối tiếp theo và cập nhật khi có khối mới rơi xuống.
 
 Concept panel được đưa trực tiếp vào khu vực Tay trái của hai bản phác thảo trang Chơi
 
 - concepts/pages/play-page-concept-light-v2.svg
 - concepts/pages/play-page-concept-dark-v2.svg
 
-Khi đưa vào giao diện thật, thẻ đang được chọn cần có viền nổi bật và nhãn trạng thái đã chọn.
+Khi đưa vào giao diện thật, thẻ của hướng hiện tại cần có viền nổi bật và nhãn trạng thái đã chọn. Khi khối ở hướng mặc định, không thẻ nào được tô viền.
 
 ### 2. Vai trò của tay phải
 
@@ -694,12 +710,12 @@ Tay phải chỉ điều khiển khối khi hệ thống còn nhận diện đư
 
 Hai tay có hai nhiệm vụ độc lập.
 
-- Tay trái chọn hướng xoay `1`, `2` hoặc `3` cho khối đang rơi và đưa hướng mặc định vào vị trí `Khối 1/2/3` tương ứng (có cooldown để tránh đổi liên tục).
+- Tay trái chọn hướng mặc định, `1`, `2` hoặc `3` cho khối đang rơi (có cooldown để tránh đổi liên tục) và không tác động đến hàng chờ.
 - Tay phải điều khiển chuyển động của khối đang rơi.
 - Trong lúc tay trái đổi hướng, nếu tay phải không tham gia, khối vẫn rơi tự động theo tốc độ bình thường.
 - Khi tay phải đang chỉ hướng, khối di chuyển ngang chậm và đều theo hướng đó.
 - Khi hệ thống không còn nhận diện tay phải, chuyển động ngang dừng lại. Khối tiếp tục rơi theo tốc độ bình thường.
-- Việc đổi hướng của tay trái không được làm mất trạng thái rơi (vị trí hàng/cột) của khối hiện tại.
+- Việc đổi hướng của tay trái không được làm mất trạng thái rơi của khối hiện tại. Vị trí cột chỉ thay đổi khi cần wall kick.
 
 ### 4. Thứ tự ưu tiên của trạng thái
 
@@ -715,8 +731,8 @@ Khi mỗi khung hình camera được xử lý, hệ thống đánh giá theo th
 3. Nhận diện bàn tay mở hoặc nắm tay ở tay phải
    └─ Di chuyển ngang từ từ
 
-4. Nhận diện cử chỉ 1, 2 hoặc 3 ở tay trái (hết cooldown)
-   └─ Đổi hướng khối đang rơi & đưa hướng mặc định vào vị trí Khối 1/2/3 tương ứng
+4. Nhận diện cử chỉ chọn hướng ở tay trái, khác hướng hiện tại (hết cooldown)
+   └─ Đổi hướng khối đang rơi, hàng chờ giữ nguyên
 
 5. Chỉ nhận diện tay trái hoặc không có lệnh tay phải
    └─ Khối rơi bình thường, không di chuyển ngang
@@ -728,10 +744,10 @@ Nếu tay trái và tay phải cùng xuất hiện, cả hai lệnh được x�
 
 | Trạng thái | Tay trái | Tay phải | Chuyển động khối |
 |---|---|---|---|
-| FALLING_NORMAL | Có thể chọn hướng kế tiếp | Không có lệnh | Rơi bình thường |
-| MOVING_LEFT | Có thể chọn hướng kế tiếp | Bàn tay mở | Rơi và đi trái từ từ |
-| MOVING_RIGHT | Có thể chọn hướng kế tiếp | Nắm tay | Rơi và đi phải từ từ |
-| FAST_DROP | Có thể chọn hướng kế tiếp | Dấu OK | Rơi nhanh |
+| FALLING_NORMAL | Có thể đổi hướng khối đang rơi | Không có lệnh | Rơi bình thường |
+| MOVING_LEFT | Có thể đổi hướng khối đang rơi | Bàn tay mở | Rơi và đi trái từ từ |
+| MOVING_RIGHT | Có thể đổi hướng khối đang rơi | Nắm tay | Rơi và đi phải từ từ |
+| FAST_DROP | Có thể đổi hướng khối đang rơi | Dấu OK | Rơi nhanh |
 | PAUSED_HANDS_OUT | Không nhận diện | Không nhận diện | Dừng toàn bộ |
 | GAME_OVER | Không nhận lệnh mới | Không nhận lệnh mới | Hiện bảng kết quả |
 
@@ -788,7 +804,7 @@ Tạm dừng   Phân loại từng tay
        │                 │
     Tay trái          Tay phải
        │                 │
-Chọn hướng 1/2/3     Trái / phải / rơi nhanh
+Chọn hướng 0/1/2/3   Trái / phải / rơi nhanh
        │                 │
        └────────┬────────┘
                 ▼
@@ -814,10 +830,10 @@ Chọn hướng 1/2/3     Trái / phải / rơi nhanh
 
 #### 🤲 TEST-GESTURE-001 · Tay trái chọn hướng
 
-- Given hệ thống nhận diện cử chỉ 1, 2 hoặc 3 ở tay trái
-- Then hệ thống lưu rotation_index tương ứng
-- Then khối đang rơi đổi sang hướng đã chọn
-- And khối mặc định được đưa vào vị trí Khối tiếp theo tương ứng
+- Given một khối đang rơi
+- When hệ thống nhận diện bàn tay mở, 1, 2 hoặc 3 ngón ở tay trái
+- Then khối đang rơi đổi sang hướng mặc định, 1, 2 hoặc 3 tương ứng
+- And hàng chờ Khối tiếp theo không thay đổi
 
 Trạng thái PENDING
 
@@ -843,6 +859,25 @@ Trạng thái PENDING
 - Then trận đấu chuyển sang PAUSED_HANDS_OUT
 - And khối dừng rơi
 - And giao diện hiển thị lý do tạm dừng
+
+Trạng thái PENDING
+
+#### 🔒 TEST-GESTURE-005 · Giữ nguyên cử chỉ tay trái
+
+- Given khối đang rơi đã ở hướng 1
+- When người chơi tiếp tục giữ một ngón qua thời gian cooldown
+- Then khối vẫn ở hướng 1
+
+Trạng thái PENDING
+
+#### 🧩 TEST-QUEUE-001 · Hàng chờ chỉ để xem trước
+
+- Given khối T đang rơi và hàng chờ là I, O, S
+- When người chơi đổi hướng, di chuyển hoặc cho khối rơi nhanh nhưng khối chưa hạ cánh
+- Then hàng chờ vẫn là I, O, S
+- When khối T hạ cánh và được cố định
+- Then khối I rơi xuống ở hướng mặc định
+- And hàng chờ gồm O, S và một khối mới từ 7-bag
 
 Trạng thái PENDING
 
@@ -962,12 +997,12 @@ Quy ước chung:
 - **Lật gương camera (mirror):** khung hình hiển thị được lật ngang để tự nhiên như soi gương. Bộ nhận diện phải quy đổi `handedness` theo góc nhìn thực tế của người chơi (tay trái nằm nửa trái, tay phải nằm nửa phải).
 - **Định nghĩa cử chỉ hình học (từ 21 điểm mốc MediaPipe):**
   - Trạng thái từng ngón (duỗi/gập) dựa vào khoảng cách từ đầu ngón (`TIP`) đến cổ tay (`WRIST`) so với khớp giữa (`PIP`).
-  - **Tay trái:** `1` ngón duỗi (chỉ trỏ) → hướng `1`; `2` ngón duỗi (trỏ + giữa) → hướng `2`; `3` ngón duỗi (trỏ + giữa + áp út) → hướng `3`.
+  - **Tay trái:** `1` ngón duỗi (chỉ trỏ) → hướng `1`; `2` ngón duỗi (trỏ + giữa) → hướng `2`; `3` ngón duỗi (trỏ + giữa + áp út) → hướng `3`; `5` ngón duỗi (bàn tay mở) → hướng mặc định (`ROTATE_0`).
   - **Tay phải:** `5` ngón duỗi (bàn tay mở) → `MOVING_LEFT`; `0` ngón duỗi (nắm tay) → `MOVING_RIGHT`; đầu ngón cái chạm đầu ngón trỏ (khoảng cách chuẩn hóa `< 0.35`, 3 ngón còn lại duỗi) → `FAST_DROP` (dấu OK).
 - **Output chuẩn gửi sang Game Engine & `/ai-lab`:**
 
 ~~~ts
-export type LeftGesture = 'NONE' | 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3';
+export type LeftGesture = 'NONE' | 'ROTATE_0' | 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3';
 export type RightGesture = 'NONE' | 'LEFT' | 'RIGHT' | 'FAST_DROP';
 
 export interface HandDetectionSnapshot {
@@ -985,12 +1020,12 @@ export interface HandDetectionSnapshot {
 
 - **Bàn cờ:** `10` cột × `20` hàng, `7` khối chuẩn (`I, O, T, S, Z, J, L`), bộ sinh khối **7-bag randomizer**.
 - **Hệ xoay:** mỗi khối có `4` trạng thái (`Default/0`, `1`, `2`, `3`); có *wall kick* đơn giản (thử dịch `±1`, `±2` cột nếu chạm tường/khối).
-- **Hàng chờ:** `3` vị trí `Khối 1`, `Khối 2`, `Khối 3`.
+- **Hàng chờ:** `3` khối tiếp theo từ 7-bag, chỉ để xem trước; chỉ dịch chuyển sau khi khối hiện tại được cố định. Không có hold, swap hoặc skip.
 - **Tốc độ & level:** tăng 1 level mỗi `10` dòng xóa được; rơi thường `max(120, 800 - (level - 1) * 65)` ms/ô; `FAST_DROP` `60 ms/ô`; ngang `200 ms/bước`.
 - **Tính điểm:** `1` dòng = `100 × level`, `2` dòng = `300 × level`, `3` dòng = `500 × level`, `4` dòng = `800 × level`; cộng `+1` điểm/ô khi `FAST_DROP`.
 - **Phím dự phòng (keyboard mode):**
   - `←` / `A`: sang trái · `→` / `D`: sang phải
-  - `↑` / `W`: xoay khối kế tiếp · `↓` / `S`: rơi nhanh
+  - `↑` / `W`: xoay khối đang rơi theo vòng `0 → 1 → 2 → 3 → 0` · `↓` / `S`: rơi nhanh
   - `Space`: thả rơi ngay (hard drop)
   - `P`: tạm dừng / tiếp tục (tránh trùng phím `ESC` dùng để thu gọn sidebar)
 
@@ -1054,8 +1089,8 @@ CV_TetrisGamee/
 │   │   │   │   ├── types.ts          # Kiểu Board, Piece, GameState, RotationIndex
 │   │   │   │   ├── config.ts         # Kích thước 10×20, tốc độ, điểm, debounce/cooldown
 │   │   │   │   ├── pieces.ts         # 7 khối Tetromino & 4 hướng xoay (Default, 1, 2, 3)
-│   │   │   │   ├── engine.ts         # Vòng lặp logic, va chạm, wall kick, swap tay trái, tính điểm
-│   │   │   │   ├── renderer.ts       # Canvas 2D renderer cho bàn game & 3 slot Next
+│   │   │   │   ├── engine.ts         # Vòng lặp logic, va chạm, wall kick, đổi hướng, hàng chờ, tính điểm
+│   │   │   │   ├── renderer.ts       # Canvas 2D renderer cho bàn game & 3 khối tiếp theo
 │   │   │   │   └── __tests__/        # Unit test Vitest cho Game Engine
 │   │   │   ├── cv/                   # Computer Vision client-side (thuần TS)
 │   │   │   │   ├── types.ts          # HandDetectionSnapshot, LeftGesture, RightGesture

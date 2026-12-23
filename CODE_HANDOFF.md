@@ -31,7 +31,7 @@ Tài liệu này dành cho người triển khai frontend và backend. Các file
 
 ### Hướng dẫn
 
-Giải thích luồng bắt đầu, ba lựa chọn tay trái, ba cử chỉ tay phải, trạng thái mất hai tay và bàn phím dự phòng.
+Giải thích luồng bắt đầu, ba hướng xoay của tay trái và bàn tay trái mở để về hướng mặc định, hàng chờ khối tiếp theo chỉ để xem trước, ba cử chỉ tay phải, trạng thái mất hai tay và bàn phím dự phòng.
 
 ### Bảng xếp hạng
 
