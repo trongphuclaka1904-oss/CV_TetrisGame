@@ -22,7 +22,6 @@ type Gesture = LeftGesture | RightGesture;
 /** [cách giơ tay, lệnh tương ứng trong game] */
 const GESTURE_TEXT: Record<Gesture, readonly [string, string]> = {
   NONE: ['Chưa rõ cử chỉ', 'Không có lệnh'],
-  ROTATE_0: ['Mở bàn tay', 'Hướng mặc định'],
   ROTATE_1: ['Một ngón', 'Đổi với ô 1'],
   ROTATE_2: ['Hai ngón', 'Đổi với ô 2'],
   ROTATE_3: ['Ba ngón', 'Đổi với ô 3'],
@@ -41,7 +40,9 @@ const STORAGE_KEY = 'tetric-ai-lab-measurements-v2';
 
 function loadMeasurements(): Measurement[] {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as Measurement[];
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as Measurement[];
+    // Bỏ kết quả của cử chỉ không còn dùng.
+    return saved.filter(({ gesture }) => gesture in GESTURE_TEXT);
   } catch {
     return [];
   }
@@ -242,7 +243,7 @@ export function AiLabPage() {
         <h2>Đo độ chính xác</h2>
         <p>
           Làm theo {MEASURE_STEPS.length} cử chỉ được nhắc, mỗi cử chỉ có 3 giây chuẩn bị và 4 giây ghi. Cả lượt mất
-          khoảng 1 phút.
+          khoảng 50 giây.
         </p>
         <div className="lab-controls">
           <label>

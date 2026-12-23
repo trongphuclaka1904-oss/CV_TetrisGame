@@ -31,7 +31,7 @@ Tài liệu này dành cho người triển khai frontend và backend. Các file
 
 ### Hướng dẫn
 
-Giải thích luồng bắt đầu, ba ô của tay trái (mặt đang rơi đổi chỗ với mặt trong ô được chọn) và bàn tay trái mở để về hướng mặc định, hàng chờ khối tiếp theo chỉ để xem trước, bốn cử chỉ tay phải (ngón trỏ nghiêng trái/phải, nắm tay để rơi nhanh, mở tay để dừng), luật mở tay để nhận khối mới, trạng thái mất hai tay và bàn phím dự phòng.
+Giải thích luồng bắt đầu, ba ô của tay trái (mặt đang rơi đổi chỗ với mặt trong ô được chọn), hàng chờ khối tiếp theo chỉ để xem trước, bốn cử chỉ tay phải (ngón trỏ nghiêng trái/phải, nắm tay để rơi nhanh, mở tay để dừng), luật mở tay phải để nhận khối mới, trạng thái mất hai tay và bàn phím dự phòng.
 
 ### Bảng xếp hạng
 

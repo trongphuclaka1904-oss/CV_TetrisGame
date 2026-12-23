@@ -25,7 +25,6 @@ export interface MeasureProgress {
 }
 
 export const MEASURE_STEPS: readonly MeasureStep[] = [
-  { side: 'left', gesture: 'ROTATE_0' },
   { side: 'left', gesture: 'ROTATE_1' },
   { side: 'left', gesture: 'ROTATE_2' },
   { side: 'left', gesture: 'ROTATE_3' },

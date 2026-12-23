@@ -1,5 +1,5 @@
-/** Tay trái chọn hướng khối: ROTATE_0 là bàn tay mở, đưa khối về hướng mặc định. */
-export type LeftGesture = 'NONE' | 'ROTATE_0' | 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3';
+/** Tay trái chọn ô một, hai hoặc ba ngón. Bàn tay mở không phải là lệnh. */
+export type LeftGesture = 'NONE' | 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3';
 
 /**
  * Tay phải điều khiển chuyển động của khối đang rơi.

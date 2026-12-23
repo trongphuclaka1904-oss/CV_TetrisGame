@@ -51,11 +51,10 @@ function describe(points: readonly Point3D[], aspect: number): HandShape {
 
 /** Với 1, 2, 3 ngón thì bỏ qua ngón cái, vì nhiều người không gập hẳn ngón này. */
 export function classifyLeft(points: readonly Point3D[], aspect = 1): LeftGesture {
-  const { thumb, fingers } = describe(points, aspect);
+  const { fingers } = describe(points, aspect);
   if (fingers === '1000') return 'ROTATE_1';
   if (fingers === '1100') return 'ROTATE_2';
-  if (fingers === '1110') return 'ROTATE_3';
-  return fingers === '1111' && thumb ? 'ROTATE_0' : 'NONE';
+  return fingers === '1110' ? 'ROTATE_3' : 'NONE';
 }
 
 export function classifyRight(points: readonly Point3D[], aspect = 1): RightGesture {

@@ -95,13 +95,13 @@ SVG `guide-page` và `play-page` vẫn vẽ bộ cử chỉ cũ. Dấu OK đã b
 | Tay | Cử chỉ | Tác dụng |
 |---|---|---|
 | Trái | Một, hai hoặc ba ngón | Đổi chỗ mặt đang rơi với mặt trong ô 1, 2 hoặc 3 |
-| Trái | Mở bàn tay | Đưa khối và ba ô về như lúc khối xuất hiện |
 | Phải | Ngón trỏ nghiêng trái | Sang trái |
 | Phải | Ngón trỏ nghiêng phải | Sang phải |
 | Phải | Nắm tay | Rơi nhanh |
 | Phải | Mở bàn tay | Dừng đi ngang, rơi bình thường |
 
-- **Mở tay để nhận khối mới:** mỗi khi có khối mới, cử chỉ đang giữ bị bỏ qua. Tay nào mở ra thì tay đó điều khiển được khối mới.
+- **Mở tay phải để nhận khối mới:** mỗi khi có khối mới, tay phải phải mở ra một lần thì mới ra lệnh được. Tay trái không cần mở; mở tay trái không có tác dụng gì.
+- **Khối mới và tay trái:** ba ô về ban đầu, số ngón đang giữ từ khối trước bị bỏ qua. Đổi số ngón là chọn được ngay.
 - **Giữ nguyên số ngón tay trái:** khối chỉ đổi một lần. Muốn đổi về bằng đúng số ngón đó thì hạ tay khoảng nửa giây rồi giơ lại.
 - **Mất cả hai tay từ 0,8 giây:** trận tự tạm dừng. Đưa hai tay trở lại thì đếm ngược 2 giây rồi chơi tiếp.
 - **Khối tiếp theo:** chỉ để xem trước, không đổi hay bỏ qua được.

@@ -25,16 +25,14 @@ function setup() {
 }
 
 describe('điều khiển bằng hai tay', () => {
-  const open = { left: 'ROTATE_0', right: 'STOP' } as const;
+  const open = { left: 'NONE', right: 'STOP' } as const;
 
-  it('bỏ qua cử chỉ đang giữ cho đến khi mở tay, hai tay tính riêng', () => {
+  it('tay phải bị bỏ qua cho đến khi mở ra, tay trái dùng được ngay', () => {
     const { hold, state } = setup();
-    hold({ left: 'ROTATE_2', right: 'FAST_DROP' }, 2000);
-    expect(state()).toMatchObject({ status: 'FALLING_NORMAL', current: { rotation: 0 } });
+    hold({ left: 'NONE', right: 'FAST_DROP' }, 1000);
+    hold({ left: 'ROTATE_2', right: 'FAST_DROP' }, 1000);
+    expect(state()).toMatchObject({ status: 'FALLING_NORMAL', current: { rotation: 2 } });
     hold({ left: 'ROTATE_2', right: 'STOP' }, FRAME);
-    hold({ left: 'ROTATE_2', right: 'FAST_DROP' }, FRAME);
-    expect(state()).toMatchObject({ status: 'FAST_DROP', current: { rotation: 0 } });
-    hold({ left: 'ROTATE_0', right: 'FAST_DROP' }, FRAME);
     hold({ left: 'ROTATE_2', right: 'FAST_DROP' }, FRAME);
     expect(state()).toMatchObject({ status: 'FAST_DROP', current: { rotation: 2 } });
   });
@@ -47,14 +45,14 @@ describe('điều khiển bằng hai tay', () => {
     engine.hardDrop();
     hold({ left: 'ROTATE_1', right: 'FAST_DROP' }, 3000);
     expect(state()).toMatchObject({ status: 'FALLING_NORMAL', current: { rotation: 0 } });
-    expect(controls.locks).toEqual({ left: true, right: true });
+    expect(controls.rightLocked).toBe(true);
   });
 
   it('mất dấu tay hoặc cử chỉ không rõ không mở khóa', () => {
     const { controls, hold } = setup();
     hold({ left: 'NONE', right: null }, 500);
     hold({ left: null, right: 'LEFT' }, 500);
-    expect(controls.locks).toEqual({ left: true, right: true });
+    expect(controls.rightLocked).toBe(true);
   });
 
   it('tay đang mở sẵn khi khối mới xuất hiện thì ra lệnh được ngay', () => {
@@ -62,15 +60,15 @@ describe('điều khiển bằng hai tay', () => {
     hold(open, FRAME);
     engine.hardDrop();
     hold(open, FRAME);
-    expect(controls.locks).toEqual({ left: false, right: false });
-    hold({ left: 'ROTATE_0', right: 'RIGHT' }, FRAME);
+    expect(controls.rightLocked).toBe(false);
+    hold({ left: 'NONE', right: 'RIGHT' }, FRAME);
     expect(state().status).toBe('MOVING_RIGHT');
   });
 
   it('mở tay phải thì dừng đi ngang', () => {
     const { hold, state } = setup();
     hold(open, FRAME);
-    hold({ left: 'ROTATE_0', right: 'LEFT' }, FRAME);
+    hold({ left: 'NONE', right: 'LEFT' }, FRAME);
     expect(state().status).toBe('MOVING_LEFT');
     hold(open, FRAME);
     expect(state().status).toBe('FALLING_NORMAL');
@@ -83,24 +81,24 @@ describe('điều khiển bằng hai tay', () => {
     expect(state().current!.rotation).toBe(1);
     hold({ left: 'ROTATE_3', right: 'NONE' }, FRAME);
     expect(state().current!.rotation).toBe(3);
-    hold({ left: 'ROTATE_0', right: 'NONE' }, 550);
+    hold({ left: 'ROTATE_2', right: 'NONE' }, 550);
     expect(state().current!.rotation).toBe(3);
-    hold({ left: 'ROTATE_0', right: 'NONE' }, 2 * FRAME);
-    expect(state().current!.rotation).toBe(0);
+    hold({ left: 'ROTATE_2', right: 'NONE' }, 2 * FRAME);
+    expect(state().current!.rotation).toBe(2);
   });
 });
 
 describe('đổi chỗ mặt đang rơi với mặt trong ô', () => {
   const left = (gesture: LeftGesture) => ({ left: gesture, right: 'NONE' }) as const;
-  /** Khối đã mở khóa, kèm hàm đọc mặt đang rơi và ba ô. */
-  function unlocked() {
+  /** Trận vừa bắt đầu, kèm hàm đọc mặt đang rơi và ba ô. Tay phải vẫn khóa suốt. */
+  function started() {
     const game = setup();
-    game.hold(left('ROTATE_0'), FRAME);
+    game.hold(left('NONE'), FRAME);
     return { ...game, faces: () => [game.state().current!.rotation, ...game.controls.slots] };
   }
 
   it('mặt cũ thế vào ô vừa chọn, giữ nguyên thì không lật lại', () => {
-    const { hold, faces } = unlocked();
+    const { hold, faces } = started();
     expect(faces()).toEqual([0, 1, 2, 3]);
     hold(left('ROTATE_2'), 3000);
     expect(faces()).toEqual([2, 1, 0, 3]);
@@ -111,7 +109,7 @@ describe('đổi chỗ mặt đang rơi với mặt trong ô', () => {
   });
 
   it('hạ tay rồi giơ lại cùng số ngón thì đổi về, mất dấu chốc lát thì không', () => {
-    const { hold, faces } = unlocked();
+    const { hold, faces } = started();
     hold(left('ROTATE_1'), 1000);
     hold(left('NONE'), 300);
     hold(left('ROTATE_1'), 1000);
@@ -121,24 +119,29 @@ describe('đổi chỗ mặt đang rơi với mặt trong ô', () => {
     expect(faces()).toEqual([0, 1, 2, 3]);
   });
 
-  it('mở tay đưa cả khối và ba ô về ban đầu', () => {
-    const { hold, faces } = unlocked();
-    hold(left('ROTATE_2'), 1000);
-    hold(left('ROTATE_1'), 1000);
-    hold(left('ROTATE_0'), FRAME);
-    expect(faces()).toEqual([0, 1, 2, 3]);
-  });
-
-  it('khối mới có ba ô ban đầu', () => {
-    const { engine, hold, faces } = unlocked();
+  it('khối mới có ba ô ban đầu và đổi được ngay khi đổi số ngón', () => {
+    const { engine, hold, faces } = started();
     hold(left('ROTATE_3'), 1000);
     engine.hardDrop();
-    hold(left('ROTATE_3'), FRAME);
+    hold(left('ROTATE_3'), 1000);
+    expect(faces()).toEqual([0, 1, 2, 3]);
+    hold(left('ROTATE_1'), FRAME);
+    expect(faces()).toEqual([1, 0, 2, 3]);
+  });
+
+  it('khối trước bị vướng nên chưa đổi thì cũng không áp dụng sang khối mới', () => {
+    const { engine, hold, faces } = started();
+    const rotateTo = engine.rotateTo.bind(engine);
+    engine.rotateTo = () => false;
+    hold(left('ROTATE_1'), 1000);
+    engine.rotateTo = rotateTo;
+    engine.hardDrop();
+    hold(left('ROTATE_1'), 1000);
     expect(faces()).toEqual([0, 1, 2, 3]);
   });
 
   it('đưa tay trở lại sau khi mất tay không làm khối lật', () => {
-    const { hold, state, faces } = unlocked();
+    const { hold, state, faces } = started();
     hold(left('ROTATE_1'), 1000);
     hold({ left: null, right: null }, 2000);
     expect(state().status).toBe('PAUSED_HANDS_OUT');
@@ -148,14 +151,14 @@ describe('đổi chỗ mặt đang rơi với mặt trong ô', () => {
   });
 
   it('bị vướng thì các ô giữ nguyên', () => {
-    const { engine, hold, faces } = unlocked();
+    const { engine, hold, faces } = started();
     engine.rotateTo = () => false;
     hold(left('ROTATE_1'), 1000);
     expect(faces()).toEqual([0, 1, 2, 3]);
   });
 
   it('xoay bằng bàn phím thì các ô vẫn khớp', () => {
-    const { engine, hold, faces } = unlocked();
+    const { engine, hold, faces } = started();
     engine.rotateNext();
     hold(left('NONE'), FRAME);
     expect(faces()).toEqual([1, 0, 2, 3]);

@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
-import type { HandLocks, RotationSlots } from '../../cv/handControls';
+import type { RotationSlots } from '../../cv/handControls';
 import type { LeftGesture, RightGesture } from '../../cv/types';
 import type { PieceType } from '../../game/types';
 import type { HandsView, TrackingState } from '../../hooks/useHandTracking';
@@ -24,11 +24,12 @@ const RIGHT_ROWS: readonly { gesture: RightGesture; label: string; pose: HandPos
 interface ColumnProps {
   title: string;
   detected: boolean;
-  locked: boolean;
+  /** Tay đang chờ mở ra để nhận khối mới. */
+  locked?: boolean;
   children: ReactNode;
 }
 
-function HandColumn({ title, detected, locked, children }: ColumnProps) {
+function HandColumn({ title, detected, locked = false, children }: ColumnProps) {
   return (
     <div className="hand-column">
       <h3>
@@ -47,30 +48,29 @@ interface Props {
   overlayRef: RefObject<HTMLCanvasElement>;
   tracking: TrackingState;
   hands: HandsView;
-  /** Tay đang chờ mở ra để nhận khối mới. */
-  locks: HandLocks;
+  rightLocked: boolean;
   /** Khối đang rơi; chưa có trận thì dùng khối T làm ví dụ. */
   pieceType: PieceType | null;
   slots: RotationSlots;
 }
 
-export function CameraPanel({ videoRef, overlayRef, tracking, hands, locks, pieceType, slots }: Props) {
+export function CameraPanel({ videoRef, overlayRef, tracking, hands, rightLocked, pieceType, slots }: Props) {
   return (
     <>
       <CameraView videoRef={videoRef} overlayRef={overlayRef} tracking={tracking} />
       <div className="hand-columns">
-        <HandColumn title="Tay trái" detected={hands.leftDetected} locked={locks.left}>
+        <HandColumn title="Tay trái" detected={hands.leftDetected}>
           {LEFT_ROWS.map((row, i) => (
-            <li key={row.gesture} className={!locks.left && hands.left === row.gesture ? 'active' : undefined}>
+            <li key={row.gesture} className={hands.left === row.gesture ? 'active' : undefined}>
               <HandIcon pose={row.pose} mirrored />
               <span>{row.label}</span>
               <PieceIcon type={pieceType ?? 'T'} rotation={slots[i]!} />
             </li>
           ))}
         </HandColumn>
-        <HandColumn title="Tay phải" detected={hands.rightDetected} locked={locks.right}>
+        <HandColumn title="Tay phải" detected={hands.rightDetected} locked={rightLocked}>
           {RIGHT_ROWS.map((row) => (
-            <li key={row.gesture} className={!locks.right && hands.right === row.gesture ? 'active' : undefined}>
+            <li key={row.gesture} className={!rightLocked && hands.right === row.gesture ? 'active' : undefined}>
               <HandIcon pose={row.pose} tilt={row.tilt} />
               <span>{row.label}</span>
             </li>
@@ -78,8 +78,7 @@ export function CameraPanel({ videoRef, overlayRef, tracking, hands, locks, piec
         </HandColumn>
       </div>
       <p className="hand-hint">
-        Mỗi khi có khối mới, mở bàn tay rồi mới ra lệnh. Giơ ngón tay trái để đổi mặt đang rơi với mặt trong ô đó; mở
-        tay trái để về như ban đầu.
+        Mỗi khi có khối mới, mở tay phải rồi mới ra lệnh. Giơ ngón tay trái để đổi mặt đang rơi với mặt trong ô đó.
       </p>
     </>
   );

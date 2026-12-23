@@ -15,7 +15,7 @@ function extendedFingers(points: Point3D[]): boolean[] {
 
 it('kịch bản có đủ mọi cử chỉ và các trường hợp mất tay', () => {
   expect(new Set(MOCK_SCENARIO.map((step) => step.left))).toEqual(
-    new Set([null, 'NONE', 'ROTATE_0', 'ROTATE_1', 'ROTATE_2', 'ROTATE_3']),
+    new Set([null, 'NONE', 'ROTATE_1', 'ROTATE_2', 'ROTATE_3']),
   );
   expect(new Set(MOCK_SCENARIO.map((step) => step.right))).toEqual(
     new Set([null, 'NONE', 'LEFT', 'RIGHT', 'FAST_DROP', 'STOP']),
@@ -34,12 +34,11 @@ it('mỗi tay có 21 điểm trong khung hình và nằm đúng nửa của mìn
 });
 
 it('hình dạng tay khớp với cử chỉ', () => {
-  const left = (gesture: 'ROTATE_0' | 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3') =>
+  const left = (gesture: 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3') =>
     extendedFingers(createMockSnapshot({ left: gesture, right: null }).leftHand.landmarks);
   expect(left('ROTATE_1')).toEqual([true, false, false, false]);
   expect(left('ROTATE_2')).toEqual([true, true, false, false]);
   expect(left('ROTATE_3')).toEqual([true, true, true, false]);
-  expect(left('ROTATE_0')).toEqual([true, true, true, true]);
 
   const right = (gesture: 'LEFT' | 'RIGHT' | 'FAST_DROP' | 'STOP') =>
     createMockSnapshot({ left: null, right: gesture }).rightHand.landmarks;
@@ -59,9 +58,9 @@ it('mất tay thì snapshot rỗng', () => {
 
 it('chuyển bước đúng thời điểm và lặp lại', () => {
   const total = MOCK_SCENARIO.reduce((sum, step) => sum + step.durationMs, 0);
-  expect(mockSnapshotAt(999).leftHand.gesture).toBe('NONE');
-  expect(mockSnapshotAt(1000).leftHand.gesture).toBe('ROTATE_0');
-  expect(mockSnapshotAt(total + 1000).leftHand.gesture).toBe('ROTATE_0');
+  expect(mockSnapshotAt(999).rightHand.gesture).toBe('NONE');
+  expect(mockSnapshotAt(1000).rightHand.gesture).toBe('STOP');
+  expect(mockSnapshotAt(total + 1000).rightHand.gesture).toBe('STOP');
 });
 
 it('phát liên tục cho đến khi dừng', () => {
