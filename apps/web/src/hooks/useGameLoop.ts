@@ -34,6 +34,8 @@ export function useGameLoop(
   nextRef: RefObject<HTMLCanvasElement>,
 ) {
   const engineRef = useRef<GameEngine | null>(null);
+  /** Thời gian chơi thực tế của trận, không tính lúc tạm dừng. */
+  const playedMsRef = useRef(0);
   const [hud, setHud] = useState(INITIAL_HUD);
 
   useEffect(() => {
@@ -43,7 +45,11 @@ export function useGameLoop(
 
     const loop = (time: number) => {
       const engine = engineRef.current;
-      engine?.tick(Math.min(Math.max(0, time - lastTime), MAX_FRAME_MS));
+      const elapsed = Math.min(Math.max(0, time - lastTime), MAX_FRAME_MS);
+      if (engine && toHud(engine.getState()).phase === 'PLAYING') {
+        playedMsRef.current += elapsed;
+        engine.tick(elapsed);
+      }
       lastTime = time;
 
       const state = engine?.getState() ?? null;
@@ -74,9 +80,10 @@ export function useGameLoop(
   /** Bắt đầu trận mới, dùng cho cả nút Bắt đầu và Chơi lại. */
   const start = useCallback(() => {
     engineRef.current = new GameEngine();
+    playedMsRef.current = 0;
   }, []);
   const pause = useCallback((reason?: PauseReason) => engineRef.current?.pause(reason), []);
   const resume = useCallback(() => engineRef.current?.resume(), []);
 
-  return { engineRef, hud, start, pause, resume };
+  return { engineRef, playedMsRef, hud, start, pause, resume };
 }

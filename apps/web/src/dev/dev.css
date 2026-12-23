@@ -1,0 +1,35 @@
+.dev-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 24px max(24px, calc((100vw - 720px) / 2));
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font: 14px/1.6 var(--font-sans);
+}
+
+.dev-page section {
+  overflow-x: auto;
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--bg-surface);
+}
+
+.dev-page h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.dev-page section > label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.dev-page a {
+  color: var(--accent-action);
+  font-weight: 600;
+}
+
+.dev-page :is(th, td) {
+  padding: 4px 16px 4px 0;
+  text-align: left;
+}

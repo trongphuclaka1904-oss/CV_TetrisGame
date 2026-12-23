@@ -1,6 +1,7 @@
-import { useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { useGameLoop } from '../hooks/useGameLoop';
 import { useKeyboardControls } from '../hooks/useKeyboardControls';
+import { useSaveMatch, type SaveState } from '../hooks/useSaveMatch';
 import '../styles/play.css';
 
 const KEY_GUIDE = [
@@ -31,14 +32,65 @@ function Overlay({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+function SaveResult({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
+  switch (state.status) {
+    case 'IDLE':
+    case 'SAVING':
+      return <p role="status">Đang lưu điểm…</p>;
+    case 'GUEST':
+      return (
+        <p role="status">
+          Bạn chưa đăng nhập nên trận này không được lưu. Đăng nhập để lưu các trận sau.
+        </p>
+      );
+    case 'ERROR':
+      return (
+        <>
+          <p role="alert">Chưa lưu được điểm.</p>
+          <button type="button" onClick={onRetry}>
+            Lưu lại
+          </button>
+        </>
+      );
+    case 'SAVED':
+      return (
+        <p role="status">
+          Đã lưu. Thứ hạng: <strong>{state.rank === null ? 'chưa có' : `#${state.rank}`}</strong>
+        </p>
+      );
+  }
+}
+
 export function PlayPage() {
   const boardRef = useRef<HTMLCanvasElement>(null);
   const nextRef = useRef<HTMLCanvasElement>(null);
-  const { engineRef, hud, start, pause, resume } = useGameLoop(boardRef, nextRef);
+  const { engineRef, playedMsRef, hud, start: startGame, pause, resume } = useGameLoop(boardRef, nextRef);
+  const { saveState, save, reset } = useSaveMatch();
   useKeyboardControls(engineRef);
 
   const { phase, score, level, linesCleared } = hud;
   const paused = phase === 'PAUSED' || phase === 'PAUSED_HANDS_OUT';
+
+  const start = () => {
+    reset();
+    startGame();
+  };
+
+  const saveResult = useCallback(() => {
+    const state = engineRef.current?.getState();
+    if (!state) return;
+    void save({
+      score: state.score,
+      linesCleared: state.linesCleared,
+      levelReached: state.level,
+      durationSeconds: Math.round(playedMsRef.current / 1000),
+      controlMode: 'keyboard',
+    });
+  }, [engineRef, playedMsRef, save]);
+
+  useEffect(() => {
+    if (phase === 'GAME_OVER') saveResult();
+  }, [phase, saveResult]);
 
   return (
     <main className="play-page">
@@ -96,13 +148,11 @@ export function PlayPage() {
                   <p>
                     Điểm của bạn: <strong>{numberFormat.format(score)}</strong>
                   </p>
-                  {/* Thứ hạng thật được nối ở P-07 khi có API lưu điểm. */}
-                  <p>
-                    Thứ hạng: <strong>—</strong>
-                  </p>
+                  <SaveResult state={saveState} onRetry={saveResult} />
                   <button type="button" className="primary" autoFocus onClick={start}>
                     Chơi lại
                   </button>
+                  {saveState.status === 'GUEST' && <a href="/login">Đăng nhập</a>}
                   <a href="/">Trang chủ</a>
                 </Overlay>
               )}
