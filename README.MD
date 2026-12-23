@@ -748,6 +748,7 @@ Nếu tay trái và tay phải cùng xuất hiện, cả hai lệnh được x�
 | MOVING_LEFT | Có thể đổi hướng khối đang rơi | Bàn tay mở | Rơi và đi trái từ từ |
 | MOVING_RIGHT | Có thể đổi hướng khối đang rơi | Nắm tay | Rơi và đi phải từ từ |
 | FAST_DROP | Có thể đổi hướng khối đang rơi | Dấu OK | Rơi nhanh |
+| PAUSED | Không nhận lệnh | Không nhận lệnh | Dừng toàn bộ do người chơi bấm nút hoặc phím `P` |
 | PAUSED_HANDS_OUT | Không nhận diện | Không nhận diện | Dừng toàn bộ |
 | GAME_OVER | Không nhận lệnh mới | Không nhận lệnh mới | Hiện bảng kết quả |
 

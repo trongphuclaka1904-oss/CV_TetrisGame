@@ -1,0 +1,19 @@
+# Biến môi trường
+.env
+.env.*
+!.env.example
+
+# Thư viện và kết quả build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Dữ liệu PostgreSQL local
+pgdata/
+postgres-data/
+
+# Log và file hệ thống
+*.log
+.DS_Store
+Thumbs.db
