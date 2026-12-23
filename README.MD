@@ -694,20 +694,20 @@ Tay phải chỉ điều khiển khối khi hệ thống còn nhận diện đư
 
 Hai tay có hai nhiệm vụ độc lập.
 
-- Tay trái cập nhật hướng cho khối kế tiếp.
+- Tay trái chọn hướng xoay `1`, `2` hoặc `3` cho khối đang rơi và đưa hướng mặc định vào vị trí `Khối 1/2/3` tương ứng (có cooldown để tránh đổi liên tục).
 - Tay phải điều khiển chuyển động của khối đang rơi.
 - Trong lúc tay trái đổi hướng, nếu tay phải không tham gia, khối vẫn rơi tự động theo tốc độ bình thường.
 - Khi tay phải đang chỉ hướng, khối di chuyển ngang chậm và đều theo hướng đó.
 - Khi hệ thống không còn nhận diện tay phải, chuyển động ngang dừng lại. Khối tiếp tục rơi theo tốc độ bình thường.
-- Việc đổi hướng của tay trái không được làm mất trạng thái rơi của khối hiện tại.
+- Việc đổi hướng của tay trái không được làm mất trạng thái rơi (vị trí hàng/cột) của khối hiện tại.
 
 ### 4. Thứ tự ưu tiên của trạng thái
 
 Khi mỗi khung hình camera được xử lý, hệ thống đánh giá theo thứ tự sau.
 
 ~~~text
-1. Không nhận diện cả hai tay
-   └─ Tạm dừng trận đấu
+1. Không nhận diện cả hai tay (ổn định ≥ 800 ms)
+   └─ Tạm dừng trận đấu (PAUSED_HANDS_OUT)
 
 2. Nhận diện dấu OK ở tay phải
    └─ Rơi nhanh
@@ -715,8 +715,8 @@ Khi mỗi khung hình camera được xử lý, hệ thống đánh giá theo th
 3. Nhận diện bàn tay mở hoặc nắm tay ở tay phải
    └─ Di chuyển ngang từ từ
 
-4. Nhận diện cử chỉ 1, 2 hoặc 3 ở tay trái
-   └─ Cập nhật hướng của khối kế tiếp
+4. Nhận diện cử chỉ 1, 2 hoặc 3 ở tay trái (hết cooldown)
+   └─ Đổi hướng khối đang rơi & đưa hướng mặc định vào vị trí Khối 1/2/3 tương ứng
 
 5. Chỉ nhận diện tay trái hoặc không có lệnh tay phải
    └─ Khối rơi bình thường, không di chuyển ngang
@@ -788,7 +788,7 @@ Tạm dừng   Phân loại từng tay
        │                 │
     Tay trái          Tay phải
        │                 │
-Chọn hướng kế tiếp   Trái / phải / rơi nhanh
+Chọn hướng 1/2/3     Trái / phải / rơi nhanh
        │                 │
        └────────┬────────┘
                 ▼
@@ -798,17 +798,17 @@ Chọn hướng kế tiếp   Trái / phải / rơi nhanh
         Kiểm tra GAME_OVER
 ~~~
 
-### 9. Những thông số vẫn để mở
+### 9. Thông số vận hành đã chốt (mặc định, cấu hình được)
 
-- Model và bộ dữ liệu nhận diện bàn tay.
-- Ngưỡng confidence để xác nhận một cử chỉ.
-- Số frame ổn định cần có trước khi phát lệnh.
-- Tốc độ rơi bình thường.
-- Tốc độ rơi nhanh.
-- Tốc độ di chuyển ngang.
-- Thời gian chờ trước khi chuyển sang PAUSED_HANDS_OUT.
-- Cách xử lý khi hai cử chỉ liên tiếp bị nhận diện nhầm.
-- Quy tắc xếp hạng sau khi GAME_OVER.
+- **Model nhận diện bàn tay:** MediaPipe HandLandmarker (`@mediapipe/tasks-vision`), tối đa 2 bàn tay, 21 điểm mốc/bàn tay + bộ phân loại cử chỉ hình học (rule-based).
+- **Ngưỡng confidence mặc định:** `minHandDetectionConfidence = 0.6`, `minTrackingConfidence = 0.6`.
+- **Số frame ổn định (debounce):** `6 frame` liên tiếp (~200 ms ở 30 FPS) trước khi phát lệnh.
+- **Cooldown tay trái:** `600 ms` giữa hai lần đổi hướng.
+- **Tốc độ rơi thường:** `800 ms/ô` ở Level 1, giảm `65 ms` mỗi level (tối thiểu `120 ms/ô`).
+- **Tốc độ rơi nhanh (`FAST_DROP`):** `60 ms/ô`.
+- **Tốc độ di chuyển ngang:** bước đầu ngay lập tức, lặp lại mỗi `200 ms`.
+- **Thời gian chờ trước `PAUSED_HANDS_OUT`:** `800 ms` không thấy cả 2 tay; thoát bằng cách thấy lại 2 tay (đếm ngược 2 giây) hoặc bấm nút **Tiếp tục**.
+- **Quy tắc xếp hạng sau `GAME_OVER`:** xếp theo điểm cao nhất của mỗi `user_id`; bằng điểm ưu tiên `duration_seconds` ngắn hơn, rồi `played_at` sớm hơn.
 
 ### 🧪 Test logic dự kiến
 
@@ -856,14 +856,274 @@ Trạng thái PENDING
 
 Trạng thái PENDING
 
-## 📌 Những điểm chưa chốt
+## 🛠️ Phương án kỹ thuật & kế hoạch đã chốt
 
-- 🤲 Bộ cử chỉ cụ thể cho từng thao tác trong game
-- 🎯 Quy tắc tính điểm
-- 🏆 Cách xếp hạng người chơi
-- 🧱 Chi tiết giao diện từng trang
-- 🛠️ Công nghệ frontend và backend
-- 🗄️ Cấu trúc bảng PostgreSQL chi tiết
+Phần này chốt đầy đủ công nghệ, dữ liệu, API, luật game, cấu trúc repo và quy ước nhóm để **2 thành viên có thể bắt tay triển khai song song ngay**.
+
+### 1. Kiến trúc & Tech Stack
+
+| Tầng | Lựa chọn đã chốt | Lý do chọn |
+|---|---|---|
+| **Frontend** | **React 18 + Vite + TypeScript** + `react-router-dom` | Nhẹ, nhanh, cùng ngôn ngữ TypeScript với backend, không tốn chi phí SSR |
+| **Styling** | **CSS Variables (Design Tokens)** | Khớp 1-1 với bảng màu Light/Dark, dễ duy trì, không phụ thuộc UI kit nặng |
+| **Game Render** | **HTML5 Canvas 2D** | Mượt ở 60 FPS, tách biệt hoàn toàn logic game khỏi React re-render |
+| **Computer Vision** | **`@mediapipe/tasks-vision` (HandLandmarker)** chạy **client-side** (WebGL/WASM) + rule-based classifier (TypeScript) | Độ trễ thấp (30+ FPS), không stream video lên server, dễ giải thích khi bảo vệ môn CV và chỉnh ngưỡng trực tiếp ở `/ai-lab` |
+| **Backend** | **Node.js + Express + TypeScript** + **Zod** | Phổ biến, dễ học, dùng chung type/contract với frontend |
+| **ORM & Migration** | **Prisma ORM** | Type-safe, migration & seed PostgreSQL gọn gàng |
+| **Xác thực** | **JWT lưu trong `HttpOnly` cookie** (`SameSite=Lax`) + mã hóa mật khẩu **`bcrypt` (cost 12)** | An toàn hơn `localStorage`, đăng xuất đơn giản bằng xóa cookie |
+| **Database** | **PostgreSQL 16** (chạy local bằng **Docker Compose**) | Đúng yêu cầu dự án, đồng nhất môi trường giữa 2 thành viên |
+| **Kiểm thử** | **Vitest** (logic Tetris & gesture classifier) + **Postman/Bruno** (API) | Test nhanh logic lõi trước khi nối UI/camera |
+
+~~~text
+[ Trình duyệt người dùng ]
+  ├── React UI (10 route, Light/Dark, SVG icons)
+  ├── Game Engine (Canvas 2D, 10×20, 7-bag)
+  └── CV Pipeline (Webcam → MediaPipe HandLandmarker → Gesture Classifier)
+          │
+          │ HTTPS / JSON + HttpOnly Cookie
+          ▼
+[ Backend Express + TypeScript ]
+  ├── Auth / Profile / Settings
+  ├── Matches / History / Leaderboard
+  └── Prisma ORM
+          │
+          ▼
+[ PostgreSQL 16 (Docker Compose) ]
+~~~
+
+> **Lưu ý:** Python/OpenCV không bắt buộc cho runtime web; nếu nhóm cần vẽ biểu đồ hoặc đánh giá độ chính xác cử chỉ trong báo cáo môn học thì có thể dùng script Python riêng đọc dữ liệu log xuất từ `/ai-lab`.
+
+### 2. Thiết kế Database Schema (PostgreSQL)
+
+~~~sql
+-- 1. Người dùng
+CREATE TABLE users (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  username      VARCHAR(32) NOT NULL UNIQUE,      -- duy nhất toàn hệ thống
+  password_hash TEXT NOT NULL,                    -- bcrypt hash, không lưu plaintext
+  display_name  VARCHAR(50) NOT NULL,             -- có thể trùng
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 2. Lịch sử trận đấu & điểm số
+CREATE TABLE game_matches (
+  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id          UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  score            INTEGER NOT NULL CHECK (score >= 0),
+  lines_cleared    INTEGER NOT NULL DEFAULT 0 CHECK (lines_cleared >= 0),
+  level_reached    INTEGER NOT NULL DEFAULT 1 CHECK (level_reached >= 1),
+  duration_seconds INTEGER NOT NULL CHECK (duration_seconds >= 0),
+  control_mode     VARCHAR(16) NOT NULL CHECK (control_mode IN ('camera', 'keyboard')),
+  played_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_matches_leaderboard ON game_matches (played_at DESC, score DESC);
+CREATE INDEX idx_matches_user_history ON game_matches (user_id, played_at DESC);
+
+-- 3. Cài đặt người dùng
+CREATE TABLE user_settings (
+  user_id              UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  default_control      VARCHAR(16) NOT NULL DEFAULT 'camera' CHECK (default_control IN ('camera', 'keyboard')),
+  gesture_sensitivity  DECIMAL(3,2) NOT NULL DEFAULT 0.60 CHECK (gesture_sensitivity BETWEEN 0.30 AND 0.95),
+  show_camera_overlay  BOOLEAN NOT NULL DEFAULT TRUE,
+  theme                VARCHAR(8) NOT NULL DEFAULT 'light' CHECK (theme IN ('light', 'dark')),
+  reduced_motion       BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+~~~
+
+- **Seed data:** tạo sẵn 5–8 tài khoản mẫu và ~20 trận đấu để kiểm thử `/leaderboard` (`week`, `month`, `all`) và `/history`.
+
+### 3. Đặc tả API Contract (REST JSON)
+
+| Nhóm | Method & Route | Auth | Mô tả |
+|---|---|---|---|
+| **Health** | `GET /api/health` | Không | Kiểm tra server & kết nối DB |
+| **Auth** | `POST /api/auth/register` | Không | `{ username, password, displayName }` → `201` (trả `409` nếu trùng `username`) |
+| **Auth** | `POST /api/auth/login` | Không | `{ username, password }` → set `HttpOnly` cookie, trả thông tin user |
+| **Auth** | `POST /api/auth/logout` | Có | Xóa cookie phiên đăng nhập |
+| **Auth** | `GET /api/auth/me` | Có | Lấy thông tin user đang đăng nhập (`401` nếu chưa đăng nhập) |
+| **Profile** | `GET /api/profile` | Có | Thông tin tài khoản + tổng trận, điểm cao nhất, thứ hạng hiện tại |
+| **Profile** | `PATCH /api/profile` | Có | Đổi `displayName` |
+| **Settings** | `GET /api/settings` | Có | Lấy cấu hình trong `user_settings` |
+| **Settings** | `PATCH /api/settings` | Có | Cập nhật `defaultControl`, `gestureSensitivity`, `showCameraOverlay`, `theme`, `reducedMotion` |
+| **Matches** | `POST /api/matches` | Có | Lưu trận đấu `{ score, linesCleared, levelReached, durationSeconds, controlMode }` |
+| **History** | `GET /api/matches/me?page=1&limit=20` | Có | Thống kê cá nhân + danh sách trận gần đây (phân trang) |
+| **Leaderboard** | `GET /api/leaderboard?range=week\|month\|all&limit=50` | Không | Top người chơi theo điểm cao nhất trong khoảng thời gian |
+
+Quy ước chung:
+- Mọi lỗi trả dạng `{ error: { code: string, message: string } }`.
+- Mã HTTP chuẩn: `200`, `201`, `400` (dữ liệu sai), `401` (chưa đăng nhập), `409` (trùng `username`), `500` (lỗi hệ thống).
+- Chưa đăng nhập vẫn chơi được ở `/play`, nhưng không gọi `POST /api/matches` (hiển thị nhắc đăng nhập để lưu điểm).
+
+### 4. Đặc tả kỹ thuật Computer Vision
+
+- **Lật gương camera (mirror):** khung hình hiển thị được lật ngang để tự nhiên như soi gương. Bộ nhận diện phải quy đổi `handedness` theo góc nhìn thực tế của người chơi (tay trái nằm nửa trái, tay phải nằm nửa phải).
+- **Định nghĩa cử chỉ hình học (từ 21 điểm mốc MediaPipe):**
+  - Trạng thái từng ngón (duỗi/gập) dựa vào khoảng cách từ đầu ngón (`TIP`) đến cổ tay (`WRIST`) so với khớp giữa (`PIP`).
+  - **Tay trái:** `1` ngón duỗi (chỉ trỏ) → hướng `1`; `2` ngón duỗi (trỏ + giữa) → hướng `2`; `3` ngón duỗi (trỏ + giữa + áp út) → hướng `3`.
+  - **Tay phải:** `5` ngón duỗi (bàn tay mở) → `MOVING_LEFT`; `0` ngón duỗi (nắm tay) → `MOVING_RIGHT`; đầu ngón cái chạm đầu ngón trỏ (khoảng cách chuẩn hóa `< 0.35`, 3 ngón còn lại duỗi) → `FAST_DROP` (dấu OK).
+- **Output chuẩn gửi sang Game Engine & `/ai-lab`:**
+
+~~~ts
+export type LeftGesture = 'NONE' | 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3';
+export type RightGesture = 'NONE' | 'LEFT' | 'RIGHT' | 'FAST_DROP';
+
+export interface HandDetectionSnapshot {
+  timestamp: number;
+  leftHand: { detected: boolean; gesture: LeftGesture; confidence: number; landmarks: Point3D[] };
+  rightHand: { detected: boolean; gesture: RightGesture; confidence: number; landmarks: Point3D[] };
+  fps: number;
+  latencyMs: number;
+}
+~~~
+
+- **Hiển thị ở `/play`:** khung video nhỏ đã lật gương kèm overlay landmark đơn giản (có tùy chọn tắt trong `/settings`).
+
+### 5. Thông số Game Engine & Bàn phím dự phòng
+
+- **Bàn cờ:** `10` cột × `20` hàng, `7` khối chuẩn (`I, O, T, S, Z, J, L`), bộ sinh khối **7-bag randomizer**.
+- **Hệ xoay:** mỗi khối có `4` trạng thái (`Default/0`, `1`, `2`, `3`); có *wall kick* đơn giản (thử dịch `±1`, `±2` cột nếu chạm tường/khối).
+- **Hàng chờ:** `3` vị trí `Khối 1`, `Khối 2`, `Khối 3`.
+- **Tốc độ & level:** tăng 1 level mỗi `10` dòng xóa được; rơi thường `max(120, 800 - (level - 1) * 65)` ms/ô; `FAST_DROP` `60 ms/ô`; ngang `200 ms/bước`.
+- **Tính điểm:** `1` dòng = `100 × level`, `2` dòng = `300 × level`, `3` dòng = `500 × level`, `4` dòng = `800 × level`; cộng `+1` điểm/ô khi `FAST_DROP`.
+- **Phím dự phòng (keyboard mode):**
+  - `←` / `A`: sang trái · `→` / `D`: sang phải
+  - `↑` / `W`: xoay khối kế tiếp · `↓` / `S`: rơi nhanh
+  - `Space`: thả rơi ngay (hard drop)
+  - `P`: tạm dừng / tiếp tục (tránh trùng phím `ESC` dùng để thu gọn sidebar)
+
+### 6. Design Tokens (CSS Variables)
+
+~~~css
+:root {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --bg-page: #ECE4D9;
+  --bg-surface: #F7F1E9;
+  --bg-sidebar: #D8CDBE;
+  --bg-card: #D9CFC2;
+  --text-primary: #1F2933;
+  --accent-action: #B6402C;
+  --accent-cv: #2B7A78;
+  --accent-score: #C9952E;
+}
+
+[data-theme='dark'] {
+  --bg-page: #121516;
+  --bg-surface: #1B1F21;
+  --bg-sidebar: #363C3F;
+  --bg-card: #303638;
+  --text-primary: #F2EFE9;
+  --accent-action: #E06B4F;
+  --accent-cv: #62A9A0;
+  --accent-score: #D4A843;
+}
+~~~
+
+### 7. Quy định kiến trúc thư mục & Quy ước Git nhóm
+
+Cấu trúc monorepo được chốt chi tiết đến cấp `src/` để hai thành viên đặt file thống nhất và không giẫm chân nhau:
+
+~~~text
+CV_TetrisGamee/
+├── docker-compose.yml                # PostgreSQL 16 local
+├── .env.example                      # Mẫu biến môi trường (không commit .env thật)
+├── .gitignore                        # Loại trừ .env, node_modules, dist, volume DB
+├── apps/
+│   ├── web/                          # Frontend: React 18 + Vite + TS (UI, Game, CV)
+│   │   ├── public/
+│   │   │   └── assets/               # Bản phục vụ tĩnh cho logo/icon/models nếu cần
+│   │   ├── src/
+│   │   │   ├── app/                  # Router, providers (AuthContext, ThemeContext)
+│   │   │   ├── components/
+│   │   │   │   ├── layout/           # Shell dùng chung: Header, Sidebar, Footer, AppLayout
+│   │   │   │   └── ui/               # Component tái sử dụng: Button, Card, Modal, StateView, Icon
+│   │   │   ├── pages/                # 10 trang ứng với 10 route
+│   │   │   │   ├── HomePage.tsx      # /
+│   │   │   │   ├── PlayPage.tsx      # /play
+│   │   │   │   ├── GuidePage.tsx     # /guide
+│   │   │   │   ├── LeaderboardPage.tsx # /leaderboard
+│   │   │   │   ├── HistoryPage.tsx   # /history
+│   │   │   │   ├── AiLabPage.tsx     # /ai-lab
+│   │   │   │   ├── SettingsPage.tsx  # /settings
+│   │   │   │   ├── ProfilePage.tsx   # /profile
+│   │   │   │   ├── LoginPage.tsx     # /login
+│   │   │   │   └── RegisterPage.tsx  # /register
+│   │   │   ├── game/                 # Lõi Tetris (thuần TS + Canvas renderer, không dính React)
+│   │   │   │   ├── types.ts          # Kiểu Board, Piece, GameState, RotationIndex
+│   │   │   │   ├── config.ts         # Kích thước 10×20, tốc độ, điểm, debounce/cooldown
+│   │   │   │   ├── pieces.ts         # 7 khối Tetromino & 4 hướng xoay (Default, 1, 2, 3)
+│   │   │   │   ├── engine.ts         # Vòng lặp logic, va chạm, wall kick, swap tay trái, tính điểm
+│   │   │   │   ├── renderer.ts       # Canvas 2D renderer cho bàn game & 3 slot Next
+│   │   │   │   └── __tests__/        # Unit test Vitest cho Game Engine
+│   │   │   ├── cv/                   # Computer Vision client-side (thuần TS)
+│   │   │   │   ├── types.ts          # HandDetectionSnapshot, LeftGesture, RightGesture
+│   │   │   │   ├── camera.ts         # Xin quyền getUserMedia, mirror video, xử lý lỗi
+│   │   │   │   ├── landmarker.ts     # Wrapper MediaPipe HandLandmarker (2 tay, 21 điểm mốc)
+│   │   │   │   ├── classifier.ts     # Rule-based phân loại cử chỉ + debounce/cooldown
+│   │   │   │   ├── mock.ts           # Mock snapshot để dev /play & /ai-lab không cần webcam
+│   │   │   │   └── __tests__/        # Unit test Vitest cho Gesture Classifier
+│   │   │   ├── hooks/                # Custom hooks (useAuth, useTheme, useGameLoop, useHandTracking)
+│   │   │   ├── services/             # Giao tiếp backend (api.ts dùng chung)
+│   │   │   ├── styles/               # tokens.css (Light/Dark), global.css, layout.css
+│   │   │   ├── types/                # Shared frontend types (User, Match, Settings, API error)
+│   │   │   └── main.tsx              # Entry point React
+│   │   ├── index.html
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   └── vite.config.ts
+│   └── api/                          # Backend: Express + TypeScript + Prisma + Zod
+│       ├── prisma/
+│       │   ├── schema.prisma         # 3 bảng: users, game_matches, user_settings
+│       │   ├── migrations/           # Lịch sử migration PostgreSQL
+│       │   └── seed.ts               # Dữ liệu mẫu (5–8 user, ~20 trận)
+│       ├── src/
+│       │   ├── config/               # env.ts (validate biến môi trường), prisma.ts
+│       │   ├── middlewares/          # auth.ts (verify HttpOnly JWT), errorHandler.ts, validate.ts
+│       │   ├── modules/              # Chia theo feature (routes, controller, service, schema)
+│       │   │   ├── auth/             # register, login, logout, me
+│       │   │   ├── profile/          # GET/PATCH /api/profile
+│       │   │   ├── settings/         # GET/PATCH /api/settings
+│       │   │   ├── matches/          # POST /api/matches, GET /api/matches/me
+│       │   │   └── leaderboard/      # GET /api/leaderboard
+│       │   ├── utils/                # password.ts (bcrypt), jwt.ts
+│       │   ├── app.ts                # Khởi tạo Express, CORS, cookie-parser, gắn routes
+│       │   └── server.ts             # Entry point listen port
+│       ├── .env.example
+│       ├── package.json
+│       └── tsconfig.json
+├── assets/                           # Nguồn gốc thiết kế: logo, 12 SVG icon, header/footer SVG
+├── concepts/pages/                   # 20 SVG phác thảo (10 route × light/dark)
+├── .project-backup/                  # Backup lịch sử thiết kế
+├── README.MD
+├── CODE_HANDOFF.md
+├── PHAN_CONG.md
+└── project-state.md
+~~~
+
+**Quy tắc đặt file & ranh giới module:**
+
+- **Tách biệt logic và UI:** `apps/web/src/game/` và `apps/web/src/cv/` là TypeScript thuần, **không import React/component**; UI ở `pages/` kết nối qua `hooks/`.
+- **Quy ước đặt tên:** Component/Page dùng `PascalCase.tsx`; hook dùng `useCamelCase.ts`; service/logic/module dùng `camelCase.ts`; test đặt trong `__tests__/*.test.ts`.
+- **Backend theo module (`apps/api/src/modules/<feature>/`):** mỗi module gồm `*.routes.ts`, `*.controller.ts`, `*.service.ts`, `*.schema.ts` (Zod) — không viết logic SQL/Prisma trực tiếp trong route.
+- **Một nguồn dữ liệu duy nhất cho icon/design:** không copy mã màu rời rạc vào từng file CSS/TSX — luôn dùng CSS variable từ `src/styles/tokens.css`.
+- **Ranh giới tránh conflict Git:** Vỹ phụ trách `apps/api/`, `styles/`, `components/`, `services/`, và 8 trang dữ liệu/tài khoản; Phúc phụ trách `game/`, `cv/`, `PlayPage.tsx`, `AiLabPage.tsx`.
+
+**Quy ước Git nhóm:**
+
+- **Nhánh Git:** `main` luôn chạy ổn định; mỗi tính năng tạo nhánh riêng (`feat/<ten-viec>`, `fix/<ten-loi>`), tạo Pull Request và review chéo trước khi merge vào `main`.
+- **Không commit:** `.env`, `node_modules/`, `dist/`, dữ liệu volume PostgreSQL local.
+- **Quy ước commit:** ngắn gọn, rõ mục tiêu (ví dụ: `feat(api): add register and login endpoints`).
+
+### 8. Milestones triển khai (2 thành viên làm song song)
+
+| Giai đoạn | Mục tiêu | Đầu ra đạt chuẩn (Done) |
+|---|---|---|
+| **M1 · Nền móng** | Khởi tạo repo, Docker PostgreSQL, shared shell & auth | Chạy được DB + API auth + 10 route shell Light/Dark giống SVG |
+| **M2 · Game & Dữ liệu** | Tetris Canvas (bàn phím) + lưu điểm + lịch sử + leaderboard | Chơi trọn trận bằng bàn phím, lưu DB theo `user_id`, xem xếp hạng |
+| **M3 · Computer Vision** | Tích hợp MediaPipe 2 tay vào `/play` & xây `/ai-lab` | Điều khiển được 2 tay mượt, `PAUSED_HANDS_OUT` hoạt động, chỉnh ngưỡng ở `/ai-lab` |
+| **M4 · Hoàn thiện** | Settings, Profile, states lỗi/rỗng, test & diễn tập demo | Đạt toàn bộ acceptance test chính, sẵn sàng fallback bàn phím khi thuyết trình |
 
 ---
 
@@ -956,7 +1216,7 @@ CV_TetrisGame/
     └── 📦 2026-12-21-before-design-spec/
 ~~~
 
-> 🚀 Đây là bản đặc tả giao diện và yêu cầu ban đầu. Chưa có chức năng game nào được triển khai.
+> ✅ Tài liệu đã chốt đầy đủ phương án thiết kế, công nghệ, schema PostgreSQL, API contract, thông số CV/game và quy ước nhóm. Sẵn sàng chuyển sang giai đoạn phân công và triển khai code.
 
 
 
