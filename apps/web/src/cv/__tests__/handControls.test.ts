@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { GESTURE } from '../../game/config';
 import { GameEngine } from '../../game/engine';
+import { GestureStabilizer } from '../classifier';
 import { HandControls } from '../handControls';
 import { createMockSnapshot, type MockHands } from '../mock';
+import type { RightGesture } from '../types';
 
 const FRAME = 50;
 
@@ -63,6 +66,31 @@ describe('điều khiển bằng hai tay', () => {
     hold({ left: 'ROTATE_1', right: null }, 2000);
     expect(state().status).toBe('FALLING_NORMAL');
   });
+});
+
+describe('đi ngang bằng tay', () => {
+  /** Giơ tay sang trái trong `heldMs` ở 30 FPS, trả về số ô khối đã đi. */
+  const cellsMoved = (heldMs: number) => {
+    const engine = new GameEngine({ nextPiece: () => 'O' });
+    const controls = new HandControls();
+    const stabilizer = new GestureStabilizer<RightGesture>('NONE', GESTURE.stableFrames, GESTURE.releaseFrames);
+    const start = engine.getState().current!.col;
+    const frame = 1000 / 30;
+    for (let now = 0; now < heldMs + 700; now += frame) {
+      const right = stabilizer.update(now < heldMs ? 'LEFT' : 'NONE');
+      controls.update(engine, createMockSnapshot({ left: 'NONE', right }, { timestamp: now }));
+      engine.tick(frame);
+    }
+    return start - engine.getState().current!.col;
+  };
+
+  it.each([
+    [150, 0],
+    [250, 1],
+    [450, 1],
+    [650, 2],
+    [950, 3],
+  ])('giữ %i ms thì đi %i ô', (heldMs, cells) => expect(cellsMoved(heldMs)).toBe(cells));
 });
 
 describe('mất cả hai tay', () => {

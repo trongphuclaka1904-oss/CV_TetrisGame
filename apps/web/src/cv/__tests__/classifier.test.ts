@@ -71,6 +71,18 @@ describe('ổn định cử chỉ', () => {
   });
 });
 
+it('bỏ cử chỉ sớm sau 3 frame nhưng vẫn cần 6 frame để nhận cử chỉ mới', () => {
+  const stabilizer = new GestureStabilizer<RightGesture>('NONE', 6, 3);
+  for (let i = 0; i < 6; i++) stabilizer.update('LEFT');
+  expect([stabilizer.update('RIGHT'), stabilizer.update('RIGHT'), stabilizer.update('LEFT')]).toEqual([
+    'LEFT',
+    'LEFT',
+    'LEFT',
+  ]);
+  const output = Array.from({ length: 6 }, () => stabilizer.update('RIGHT'));
+  expect(output).toEqual(['LEFT', 'LEFT', 'NONE', 'NONE', 'NONE', 'RIGHT']);
+});
+
 describe('chia tay trái, tay phải', () => {
   const hand = (x: number) => Array.from({ length: 21 }, () => ({ x, y: 0.5, z: 0, visibility: 1 }));
   const label = (categoryName: string, score = 0.9) => [{ categoryName, score, index: 0, displayName: '' }];

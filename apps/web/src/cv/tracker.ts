@@ -10,7 +10,11 @@ const SMOOTHING = 0.1;
 /** Nối các bước: khung hình → điểm mốc → cử chỉ ổn định → snapshot. */
 export class HandTracker {
   private readonly left = new GestureStabilizer<LeftGesture>('NONE', GESTURE.stableFrames);
-  private readonly right = new GestureStabilizer<RightGesture>('NONE', GESTURE.stableFrames);
+  private readonly right = new GestureStabilizer<RightGesture>(
+    'NONE',
+    GESTURE.stableFrames,
+    GESTURE.releaseFrames,
+  );
   private lastVideoTime = -1;
   private lastTimestamp = 0;
   private fps = 0;

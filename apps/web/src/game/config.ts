@@ -21,6 +21,20 @@ export const SPEED = {
   horizontalRepeatMs: 200,
 } as const;
 
+/** Nhịp đi ngang: thời gian chờ trước ô thứ hai, rồi thời gian mỗi ô sau đó. */
+export interface HorizontalTiming {
+  readonly delayMs: number;
+  readonly repeatMs: number;
+}
+
+export const KEYBOARD_TIMING: HorizontalTiming = {
+  delayMs: SPEED.horizontalRepeatMs,
+  repeatMs: SPEED.horizontalRepeatMs,
+};
+
+/** Điều khiển bằng tay chậm hơn, để ra dấu nhanh thì khối đi đúng một ô. */
+export const HAND_TIMING: HorizontalTiming = { delayMs: 400, repeatMs: 300 };
+
 export const LINES_PER_LEVEL = 10;
 
 export const SCORE = {
@@ -32,6 +46,8 @@ export const SCORE = {
 export const GESTURE = {
   /** Số frame liên tiếp cần giữ cử chỉ trước khi phát lệnh. */
   stableFrames: 6,
+  /** Tay phải thôi cử chỉ đủ số frame này thì dừng lệnh, để khối không trôi thêm ô. */
+  releaseFrames: 3,
   rotationCooldownMs: 600,
   /** Thời gian không thấy cả hai tay trước khi tạm dừng. */
   handsOutMs: 800,

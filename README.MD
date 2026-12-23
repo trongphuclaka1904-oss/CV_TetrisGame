@@ -819,11 +819,11 @@ Chọn hướng 0/1/2/3   Trái / phải / rơi nhanh
 
 - **Model nhận diện bàn tay:** MediaPipe HandLandmarker (`@mediapipe/tasks-vision`), tối đa 2 bàn tay, 21 điểm mốc/bàn tay + bộ phân loại cử chỉ hình học (rule-based).
 - **Ngưỡng confidence mặc định:** `minHandDetectionConfidence = 0.6`, `minTrackingConfidence = 0.6`.
-- **Số frame ổn định (debounce):** `6 frame` liên tiếp (~200 ms ở 30 FPS) trước khi phát lệnh.
+- **Số frame ổn định (debounce):** `6 frame` liên tiếp (~200 ms ở 30 FPS) trước khi phát lệnh. Tay phải thôi cử chỉ `3 frame` là dừng lệnh.
 - **Cooldown tay trái:** `600 ms` giữa hai lần đổi hướng.
 - **Tốc độ rơi thường:** `800 ms/ô` ở Level 1, giảm `65 ms` mỗi level (tối thiểu `120 ms/ô`).
 - **Tốc độ rơi nhanh (`FAST_DROP`):** `60 ms/ô`.
-- **Tốc độ di chuyển ngang:** bước đầu ngay lập tức, lặp lại mỗi `200 ms`.
+- **Tốc độ di chuyển ngang:** bước đầu ngay lập tức. Camera: chờ `400 ms` rồi lặp mỗi `300 ms`; bàn phím: lặp mỗi `200 ms`.
 - **Thời gian chờ trước `PAUSED_HANDS_OUT`:** `800 ms` không thấy cả 2 tay; thoát bằng cách thấy lại 2 tay (đếm ngược 2 giây) hoặc bấm nút **Tiếp tục**.
 - **Quy tắc xếp hạng sau `GAME_OVER`:** xếp theo điểm cao nhất của mỗi `user_id`; bằng điểm ưu tiên `duration_seconds` ngắn hơn, rồi `played_at` sớm hơn.
 
@@ -1022,7 +1022,7 @@ export interface HandDetectionSnapshot {
 - **Bàn cờ:** `10` cột × `20` hàng, `7` khối chuẩn (`I, O, T, S, Z, J, L`), bộ sinh khối **7-bag randomizer**.
 - **Hệ xoay:** mỗi khối có `4` trạng thái (`Default/0`, `1`, `2`, `3`); có *wall kick* đơn giản (thử dịch `±1`, `±2` cột nếu chạm tường/khối).
 - **Hàng chờ:** `3` khối tiếp theo từ 7-bag, chỉ để xem trước; chỉ dịch chuyển sau khi khối hiện tại được cố định. Không có hold, swap hoặc skip.
-- **Tốc độ & level:** tăng 1 level mỗi `10` dòng xóa được; rơi thường `max(120, 800 - (level - 1) * 65)` ms/ô; `FAST_DROP` `60 ms/ô`; ngang `200 ms/bước`.
+- **Tốc độ & level:** tăng 1 level mỗi `10` dòng xóa được; rơi thường `max(120, 800 - (level - 1) * 65)` ms/ô; `FAST_DROP` `60 ms/ô`; ngang `300 ms/bước` với camera, `200 ms/bước` với bàn phím.
 - **Tính điểm:** `1` dòng = `100 × level`, `2` dòng = `300 × level`, `3` dòng = `500 × level`, `4` dòng = `800 × level`; cộng `+1` điểm/ô khi `FAST_DROP`.
 - **Phím dự phòng (keyboard mode):**
   - `←` / `A`: sang trái · `→` / `D`: sang phải

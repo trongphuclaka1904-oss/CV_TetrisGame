@@ -1,4 +1,4 @@
-import { GESTURE } from '../game/config';
+import { GESTURE, HAND_TIMING } from '../game/config';
 import type { GameEngine } from '../game/engine';
 import type { PieceType, RotationIndex } from '../game/types';
 import type { HandDetectionSnapshot, LeftGesture } from './types';
@@ -56,7 +56,7 @@ export class HandControls {
     }
 
     const { gesture } = rightHand;
-    engine.setHorizontal(gesture === 'LEFT' || gesture === 'RIGHT' ? gesture : null);
+    engine.setHorizontal(gesture === 'LEFT' || gesture === 'RIGHT' ? gesture : null, HAND_TIMING);
     engine.setFastDrop(gesture === 'FAST_DROP');
     return null;
   }

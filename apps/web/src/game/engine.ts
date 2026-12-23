@@ -1,11 +1,13 @@
 import {
   BOARD,
+  KEYBOARD_TIMING,
   LINES_PER_LEVEL,
   NEXT_QUEUE_SIZE,
   SCORE,
   SPEED,
   WALL_KICK_OFFSETS,
   fallIntervalMs,
+  type HorizontalTiming,
 } from './config';
 import { PIECE_TYPES, getPieceCells, getPieceSize } from './pieces';
 import type { Board, GameState, GameStatus, Piece, PieceType, RotationIndex } from './types';
@@ -73,7 +75,9 @@ export class GameEngine {
   private horizontal: HorizontalDirection | null = null;
   private fastDrop = false;
   private fallTimer = 0;
-  private moveTimer = 0;
+  /** Thời gian còn lại đến bước ngang kế tiếp. */
+  private untilMove = 0;
+  private timing = KEYBOARD_TIMING;
 
   constructor(options: GameEngineOptions = {}) {
     this.nextPiece = options.nextPiece ?? createSevenBag();
@@ -95,10 +99,11 @@ export class GameEngine {
   }
 
   /** Bắt đầu đi ngang (bước đầu ngay lập tức) hoặc dừng lại khi truyền `null`. */
-  setHorizontal(direction: HorizontalDirection | null): void {
+  setHorizontal(direction: HorizontalDirection | null, timing: HorizontalTiming = KEYBOARD_TIMING): void {
     if (!isPlaying(this.state.status) || direction === this.horizontal) return;
     this.horizontal = direction;
-    this.moveTimer = 0;
+    this.timing = timing;
+    this.untilMove = timing.delayMs;
     if (direction) this.moveOnce(direction);
     this.refreshStatus();
   }
@@ -144,7 +149,6 @@ export class GameEngine {
     if (!isPlaying(this.state.status)) return;
     this.horizontal = null;
     this.fastDrop = false;
-    this.moveTimer = 0;
     this.update({ status: reason });
   }
 
@@ -161,15 +165,15 @@ export class GameEngine {
     while (remaining > 0 && isPlaying(this.state.status)) {
       const fallInterval = this.fastDrop ? SPEED.fastDropMs : fallIntervalMs(this.state.level);
       const untilFall = Math.max(0, fallInterval - this.fallTimer);
-      const untilMove = this.horizontal ? SPEED.horizontalRepeatMs - this.moveTimer : Infinity;
+      const untilMove = this.horizontal ? this.untilMove : Infinity;
       const step = Math.min(remaining, untilFall, untilMove);
 
       remaining -= step;
       this.fallTimer += step;
       if (this.horizontal) {
-        this.moveTimer += step;
+        this.untilMove -= step;
         if (step === untilMove) {
-          this.moveTimer = 0;
+          this.untilMove = this.timing.repeatMs;
           this.moveOnce(this.horizontal);
         }
       }

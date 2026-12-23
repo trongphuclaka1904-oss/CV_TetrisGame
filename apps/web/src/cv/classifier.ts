@@ -57,15 +57,20 @@ export function classifyRight(points: readonly Point3D[], aspect = 1): RightGest
   return fingers === '1111' && thumb ? 'LEFT' : 'NONE';
 }
 
-/** Chỉ đổi cử chỉ khi giá trị mới lặp lại đủ số frame liên tiếp. */
+/**
+ * Chỉ đổi cử chỉ khi giá trị mới lặp lại đủ số frame liên tiếp.
+ * Nếu có `releaseFrames`, cử chỉ cũ bị bỏ sớm hơn: về `initial` ngay khi thôi giữ đủ số frame đó.
+ */
 export class GestureStabilizer<G extends string> {
   private stable: G;
   private candidate: G;
   private count = 0;
+  private awayCount = 0;
 
   constructor(
-    initial: G,
+    private readonly initial: G,
     private readonly requiredFrames: number,
+    private readonly releaseFrames = Infinity,
   ) {
     this.stable = initial;
     this.candidate = initial;
@@ -74,7 +79,13 @@ export class GestureStabilizer<G extends string> {
   update(raw: G): G {
     this.count = raw === this.candidate ? this.count + 1 : 1;
     this.candidate = raw;
-    if (this.count >= this.requiredFrames) this.stable = raw;
+    this.awayCount = raw === this.stable ? 0 : this.awayCount + 1;
+    if (this.count >= this.requiredFrames) {
+      this.stable = raw;
+      this.awayCount = 0;
+    } else if (this.awayCount >= this.releaseFrames) {
+      this.stable = this.initial;
+    }
     return this.stable;
   }
 }
