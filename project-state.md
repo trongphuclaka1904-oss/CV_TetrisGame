@@ -2,7 +2,7 @@
 
 ## Current revision
 
-ui-concepts-v12
+ui-concepts-v12 · design-spec-v13
 
 ## User-approved requirements
 
@@ -102,6 +102,10 @@ The pre-existing empty README.MD was copied there before editing and verified wi
 - design-spec-v10 replaces the right-hand gestures after playtesting: index finger tilted left/right moves, fist is fast drop, open hand stops. The OK sign is removed. Each new piece locks both hands until that hand is opened, so gestures held from the previous piece are ignored. Concept SVGs still show the old gestures.
 
 - design-spec-v11 makes the left-hand panel dynamic: one, two or three fingers pick a slot, and the falling orientation swaps places with the one in that slot. Holding the gesture does not swap again; an open left hand restores the default orientation and slots. The next-piece queue is still never affected.
+
+- design-spec-v12 limits the open-hand rule to the right hand. ROTATE_0 is removed: an open left hand is no longer a command, and the left hand never needs to open. A left gesture held from the previous piece is still ignored until it changes.
+
+- design-spec-v13 replaces the open-hand rule for new pieces. Only a fist held from the previous piece is ignored, until the hand loosens for about 0.3 s or shows another gesture. Pointing works at once; a direction still held from the previous piece waits 400 ms. An open right hand only means stop.
 
 ## Revision log
 

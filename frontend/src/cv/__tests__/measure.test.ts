@@ -41,16 +41,16 @@ it('đo đủ mọi cử chỉ theo thứ tự và chỉ tính lúc ghi', () => 
 it('tính riêng tỷ lệ thấy tay và tỷ lệ đúng cử chỉ', () => {
   const { results } = run((index, elapsed) => {
     const recorded = elapsed - PREPARE_MS;
-    if (index !== 1) return correctPose(index);
+    if (index !== 0) return correctPose(index);
     if (recorded < RECORD_MS / 4) return { left: null, right: null };
     return { left: recorded < RECORD_MS / 2 ? 'ROTATE_2' : 'ROTATE_1', right: null };
   });
-  expect(results[1]).toMatchObject({ frames: 80, detectedFrames: 60, correctFrames: 40 });
+  expect(results[0]).toMatchObject({ frames: 80, detectedFrames: 60, correctFrames: 40 });
 });
 
 it('xuất CSV', () => {
   const [first] = run(correctPose).results;
   const csv = toCsv([{ ...first!, condition: 'Nền "rối", tối' }]);
   expect(csv.startsWith('\uFEFFdieu_kien,')).toBe(true);
-  expect(csv).toContain('"Nền ""rối"", tối",trai,ROTATE_0,80,100.0,100.0,20.0,20.0\r\n');
+  expect(csv).toContain('"Nền ""rối"", tối",trai,ROTATE_1,80,100.0,100.0,20.0,20.0\r\n');
 });

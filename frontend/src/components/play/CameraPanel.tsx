@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
-import type { HandLocks, RotationSlots } from '../../cv/handControls';
+import type { RotationSlots } from '../../cv/handControls';
 import type { LeftGesture, RightGesture } from '../../cv/types';
 import type { PieceType } from '../../game/types';
 import type { HandsView, TrackingState } from '../../hooks/useHandTracking';
@@ -18,23 +18,24 @@ const RIGHT_ROWS: readonly { gesture: RightGesture; label: string; pose: HandPos
   { gesture: 'LEFT', label: 'Sang trái', pose: 'ONE', tilt: -45 },
   { gesture: 'RIGHT', label: 'Sang phải', pose: 'ONE', tilt: 45 },
   { gesture: 'FAST_DROP', label: 'Rơi nhanh', pose: 'FIST' },
-  { gesture: 'STOP', label: 'Dừng, nhận khối mới', pose: 'OPEN' },
+  { gesture: 'STOP', label: 'Dừng lại', pose: 'OPEN' },
 ];
 
 interface ColumnProps {
   title: string;
   detected: boolean;
-  locked: boolean;
+  /** Lời nhắc thay cho chữ "Đã thấy". */
+  notice?: string | false;
   children: ReactNode;
 }
 
-function HandColumn({ title, detected, locked, children }: ColumnProps) {
+function HandColumn({ title, detected, notice, children }: ColumnProps) {
   return (
     <div className="hand-column">
       <h3>
         {title}
         <span className={detected ? 'hand-status on' : 'hand-status'}>
-          {!detected ? 'Chưa thấy' : locked ? 'Hãy mở tay' : 'Đã thấy'}
+          {!detected ? 'Chưa thấy' : notice || 'Đã thấy'}
         </span>
       </h3>
       <ul>{children}</ul>
@@ -46,31 +47,47 @@ interface Props {
   videoRef: RefObject<HTMLVideoElement>;
   overlayRef: RefObject<HTMLCanvasElement>;
   tracking: TrackingState;
+  onToggleCamera: () => void;
   hands: HandsView;
-  /** Tay đang chờ mở ra để nhận khối mới. */
-  locks: HandLocks;
+  /** Đang bỏ qua cú nắm tay còn giữ từ khối trước. */
+  fistIgnored: boolean;
   /** Khối đang rơi; chưa có trận thì dùng khối T làm ví dụ. */
   pieceType: PieceType | null;
   slots: RotationSlots;
 }
 
-export function CameraPanel({ videoRef, overlayRef, tracking, hands, locks, pieceType, slots }: Props) {
+export function CameraPanel({
+  videoRef,
+  overlayRef,
+  tracking,
+  onToggleCamera,
+  hands,
+  fistIgnored,
+  pieceType,
+  slots,
+}: Props) {
   return (
     <>
       <CameraView videoRef={videoRef} overlayRef={overlayRef} tracking={tracking} />
+      {/* Lúc camera có lỗi thì bàn game đã có nút Thử lại. */}
+      {tracking.status !== 'ERROR' && (
+        <button type="button" className="camera-toggle" onClick={onToggleCamera}>
+          {tracking.status === 'OFF' ? 'Bật camera' : 'Tắt camera'}
+        </button>
+      )}
       <div className="hand-columns">
-        <HandColumn title="Tay trái" detected={hands.leftDetected} locked={locks.left}>
+        <HandColumn title="Tay trái" detected={hands.leftDetected}>
           {LEFT_ROWS.map((row, i) => (
-            <li key={row.gesture} className={!locks.left && hands.left === row.gesture ? 'active' : undefined}>
+            <li key={row.gesture} className={hands.left === row.gesture ? 'active' : undefined}>
               <HandIcon pose={row.pose} mirrored />
               <span>{row.label}</span>
               <PieceIcon type={pieceType ?? 'T'} rotation={slots[i]!} />
             </li>
           ))}
         </HandColumn>
-        <HandColumn title="Tay phải" detected={hands.rightDetected} locked={locks.right}>
+        <HandColumn title="Tay phải" detected={hands.rightDetected} notice={fistIgnored && 'Hãy nới tay'}>
           {RIGHT_ROWS.map((row) => (
-            <li key={row.gesture} className={!locks.right && hands.right === row.gesture ? 'active' : undefined}>
+            <li key={row.gesture} className={!fistIgnored && hands.right === row.gesture ? 'active' : undefined}>
               <HandIcon pose={row.pose} tilt={row.tilt} />
               <span>{row.label}</span>
             </li>
@@ -78,8 +95,7 @@ export function CameraPanel({ videoRef, overlayRef, tracking, hands, locks, piec
         </HandColumn>
       </div>
       <p className="hand-hint">
-        Mỗi khi có khối mới, mở bàn tay rồi mới ra lệnh. Giơ ngón tay trái để đổi mặt đang rơi với mặt trong ô đó; mở
-        tay trái để về như ban đầu.
+        Giơ ngón tay trái để đổi mặt đang rơi với mặt trong ô đó. Muốn khối mới cũng rơi nhanh, nới tay phải rồi nắm lại.
       </p>
     </>
   );

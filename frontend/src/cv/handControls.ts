@@ -1,7 +1,7 @@
 import { GESTURE, HAND_TIMING } from '../game/config';
 import type { GameEngine } from '../game/engine';
 import type { PieceType, RotationIndex } from '../game/types';
-import type { HandDetectionSnapshot, LeftGesture } from './types';
+import type { HandDetectionSnapshot, LeftGesture, RightGesture } from './types';
 
 /** Mặt của khối đang nằm ở ô một, hai và ba ngón. */
 export type RotationSlots = readonly [RotationIndex, RotationIndex, RotationIndex];
@@ -13,15 +13,9 @@ const SLOT_BY_GESTURE = { ROTATE_1: 0, ROTATE_2: 1, ROTATE_3: 2 } as const;
 /** Lúc đếm ngược, mất dấu tay ngắn hơn mức này thì không phải đếm lại. */
 const COUNTDOWN_GRACE_MS = 300;
 
-/** Tay đang bị khóa thì mọi cử chỉ bị bỏ qua, cho đến khi mở bàn tay đó. */
-export interface HandLocks {
-  readonly left: boolean;
-  readonly right: boolean;
-}
-
 /**
  * Chuyển snapshot hai tay thành lệnh cho engine, gồm cooldown và tạm dừng khi mất tay.
- * Mỗi khi có khối mới, cả hai tay bị khóa để cử chỉ của khối trước không áp dụng sang khối này.
+ * Nắm tay còn giữ từ khối trước không làm khối mới rơi nhanh; mọi cử chỉ khác của tay phải dùng được ngay.
  *
  * Tay trái chọn một ô thì mặt đang rơi và mặt trong ô đó đổi chỗ cho nhau.
  */
@@ -30,7 +24,13 @@ export class HandControls {
   private countdownFrom: number | null = null;
   private bothHandsAt = 0;
   private rotatedAt = -Infinity;
-  private lockState: HandLocks = { left: true, right: true };
+  /** Tay phải đang nắm; nới ra chốc lát do nhiễu vẫn tính là đang nắm. */
+  private fistHeld = false;
+  private noFistSince: number | null = null;
+  private staleFist = false;
+  /** Cử chỉ tay phải đang giữ lúc khối mới xuất hiện, và lúc nó bắt đầu có tác dụng. */
+  private carried: RightGesture | null = null;
+  private carriedUntil = 0;
   private slotState = DEFAULT_SLOTS;
   /** Mặt đang rơi ở lần cập nhật trước. */
   private face: RotationIndex = 0;
@@ -40,8 +40,9 @@ export class HandControls {
   private noPickSince: number | null = null;
   private queue: readonly PieceType[] | null = null;
 
-  get locks(): HandLocks {
-    return this.lockState;
+  /** Đang bỏ qua cú nắm tay còn giữ từ khối trước. */
+  get fistIgnored(): boolean {
+    return this.staleFist;
   }
 
   get slots(): RotationSlots {
@@ -81,18 +82,35 @@ export class HandControls {
     // Hàng chờ chỉ đổi khi có khối mới.
     const isNewPiece = next !== this.queue;
     this.queue = next;
-    const left = (isNewPiece || this.lockState.left) && leftHand.gesture !== 'ROTATE_0';
-    const right = (isNewPiece || this.lockState.right) && rightHand.gesture !== 'STOP';
-    if (left !== this.lockState.left || right !== this.lockState.right) this.lockState = { left, right };
-
-    if (isNewPiece) this.resetSlots();
+    if (isNewPiece) this.resetSlots(leftHand.gesture);
     this.syncSlots(engine);
-    if (!left) this.rotate(engine, leftHand.gesture, timestamp);
+    this.rotate(engine, leftHand.gesture, timestamp);
 
-    const gesture = right ? 'NONE' : rightHand.gesture;
+    const gesture = this.rightCommand(rightHand.gesture, isNewPiece, timestamp);
     engine.setHorizontal(gesture === 'LEFT' || gesture === 'RIGHT' ? gesture : null, HAND_TIMING);
     engine.setFastDrop(gesture === 'FAST_DROP');
     return null;
+  }
+
+  /** Lệnh của tay phải sau khi bỏ phần còn giữ từ khối trước. */
+  private rightCommand(gesture: RightGesture, isNewPiece: boolean, now: number): RightGesture {
+    if (gesture === 'FAST_DROP') {
+      this.fistHeld = true;
+      this.noFistSince = null;
+    } else {
+      this.noFistSince ??= now;
+      if (gesture !== 'NONE' || now - this.noFistSince >= GESTURE.fistReleaseMs) this.fistHeld = false;
+    }
+    this.staleFist = (isNewPiece || this.staleFist) && this.fistHeld;
+
+    if (isNewPiece) {
+      this.carried = gesture;
+      this.carriedUntil = now + GESTURE.carriedMoveDelayMs;
+    } else if (gesture !== this.carried) {
+      this.carried = null;
+    }
+    const waiting = gesture === this.carried && now < this.carriedUntil;
+    return waiting || (gesture === 'FAST_DROP' && this.staleFist) ? 'NONE' : gesture;
   }
 
   private rotate(engine: GameEngine, gesture: LeftGesture, now: number): void {
@@ -105,21 +123,22 @@ export class HandControls {
     // Giữ nguyên số ngón thì không đổi tiếp, nếu không khối sẽ lật qua lật lại.
     if (this.pickHeld && gesture === this.lastPick) return;
 
-    const target = gesture === 'ROTATE_0' ? 0 : this.slotState[SLOT_BY_GESTURE[gesture]];
-    if (target !== this.face) {
-      if (now - this.rotatedAt < GESTURE.rotationCooldownMs || !engine.rotateTo(target)) return;
-      this.rotatedAt = now;
-      this.syncSlots(engine);
-    }
-    if (gesture === 'ROTATE_0') this.resetSlots();
+    const target = this.slotState[SLOT_BY_GESTURE[gesture]];
+    if (now - this.rotatedAt < GESTURE.rotationCooldownMs || !engine.rotateTo(target)) return;
+    this.rotatedAt = now;
+    this.syncSlots(engine);
     this.lastPick = gesture;
     this.pickHeld = true;
   }
 
-  private resetSlots(): void {
+  private resetSlots(gesture: LeftGesture): void {
     this.slotState = DEFAULT_SLOTS;
     this.face = 0;
-    this.lastPick = 'NONE';
+    // Số ngón đang giơ là dành cho khối trước, kể cả khi khối đó bị vướng nên chưa đổi được.
+    if (gesture !== 'NONE') {
+      this.lastPick = gesture;
+      this.pickHeld = true;
+    }
   }
 
   /** Mặt vừa rời ô để rơi xuống thì mặt cũ thế vào ô đó, kể cả khi khối được xoay bằng bàn phím. */

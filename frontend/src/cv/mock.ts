@@ -11,7 +11,6 @@ const UNKNOWN: FingerPose = [false, true, true, true, true];
 
 const LEFT_POSES: Record<LeftGesture, FingerPose> = {
   NONE: UNKNOWN,
-  ROTATE_0: OPEN_HAND,
   ROTATE_1: INDEX_ONLY,
   ROTATE_2: [false, true, true, false, false],
   ROTATE_3: [false, true, true, true, false],
@@ -101,11 +100,11 @@ export function createMockSnapshot(
 /** Kịch bản mẫu đi qua mọi cử chỉ và các trường hợp mất tay. */
 export const MOCK_SCENARIO: readonly (MockHands & { durationMs: number })[] = [
   { left: 'NONE', right: 'NONE', durationMs: 1000 },
-  { left: 'ROTATE_0', right: 'STOP', durationMs: 1200 },
+  { left: 'NONE', right: 'STOP', durationMs: 1200 },
   { left: 'ROTATE_1', right: 'NONE', durationMs: 1200 },
   { left: 'ROTATE_2', right: 'LEFT', durationMs: 1200 },
   { left: 'ROTATE_3', right: 'RIGHT', durationMs: 1200 },
-  { left: 'ROTATE_0', right: 'FAST_DROP', durationMs: 1200 },
+  { left: 'NONE', right: 'FAST_DROP', durationMs: 1200 },
   { left: null, right: 'LEFT', durationMs: 1200 },
   { left: 'ROTATE_1', right: null, durationMs: 1200 },
   { left: null, right: null, durationMs: 2000 },

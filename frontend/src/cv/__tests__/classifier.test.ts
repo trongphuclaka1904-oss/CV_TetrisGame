@@ -4,7 +4,7 @@ import { assignHands } from '../landmarker';
 import { createMockSnapshot } from '../mock';
 import type { LeftGesture, Point3D, RightGesture } from '../types';
 
-const LEFT: LeftGesture[] = ['ROTATE_0', 'ROTATE_1', 'ROTATE_2', 'ROTATE_3', 'NONE'];
+const LEFT: LeftGesture[] = ['ROTATE_1', 'ROTATE_2', 'ROTATE_3', 'NONE'];
 const RIGHT: RightGesture[] = ['LEFT', 'RIGHT', 'FAST_DROP', 'STOP', 'NONE'];
 /** Các cử chỉ tay phải không phụ thuộc hướng của bàn tay. */
 const RIGHT_ANY_ANGLE: RightGesture[] = ['FAST_DROP', 'STOP', 'NONE'];
@@ -32,6 +32,12 @@ function transform(points: Point3D[], degrees: number, scale: number): Point3D[]
 describe('phân loại cử chỉ', () => {
   it.each(LEFT)('tay trái: %s', (gesture) => expect(classifyLeft(leftPoints(gesture))).toBe(gesture));
   it.each(RIGHT)('tay phải: %s', (gesture) => expect(classifyRight(rightPoints(gesture))).toBe(gesture));
+
+  it('tay trái mở không phải là lệnh', () => {
+    // Bàn tay mở của tay phải, lật lại thành tay trái.
+    const open = rightPoints('STOP').map((point) => ({ ...point, x: 1 - point.x }));
+    expect(classifyLeft(open)).toBe('NONE');
+  });
 
   it.each([
     [-35, 0.4],

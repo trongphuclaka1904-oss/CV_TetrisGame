@@ -588,6 +588,7 @@ Camera panel dự kiến gồm
 - **Tay phải** nằm trong khu vực riêng để hiển thị trạng thái điều khiển trái, phải hoặc rơi nhanh.
 - Trạng thái nhận diện riêng cho mỗi tay.
 - Phương thức hiện tại là Camera hoặc Bàn phím.
+- Nút **Tắt camera** / **Bật camera** ngay dưới khung hình, dùng được bất cứ lúc nào. Tắt giữa trận thì trận tạm dừng; bật lại rồi bấm **Tiếp tục** để chơi tiếp.
 - Khu vực mở rộng cho tín hiệu camera, điểm mốc bàn tay và thông tin xử lý.
 
 Bản phác thảo đã đưa danh sách Tay trái thẳng vào camera panel. Hai concept dùng chung bố cục này
@@ -633,6 +634,8 @@ Trạng thái PENDING
 - And vùng Tay trái hiển thị ba hàng lựa chọn xếp dọc, mỗi hàng có hình khối và biểu tượng số ngón tương ứng
 - And trạng thái của mỗi tay có vị trí riêng
 - And camera có trạng thái sẵn sàng hoặc cần xử lý
+- When người chơi bấm Tắt camera giữa trận
+- Then webcam ngừng hoạt động và trận đấu tạm dừng
 
 Trạng thái PASS
 
@@ -656,12 +659,11 @@ Tay trái chỉ quyết định **hướng của khối đang rơi**. Mỗi kh�
 
 | Cử chỉ tay trái | Ý nghĩa |
 |---|---|
-| ✋ Bàn tay mở | Đưa khối về hướng mặc định và ba ô về ban đầu |
 | ☝ Một ngón | Đổi chỗ mặt đang rơi với mặt ở ô 1 |
 | ✌ Hai ngón | Đổi chỗ mặt đang rơi với mặt ở ô 2 |
 | 🖖 Ba ngón | Đổi chỗ mặt đang rơi với mặt ở ô 3 |
 
-Mỗi loại khối có bốn mặt: Mặc định, 1, 2 và 3. Một mặt đang rơi, ba mặt còn lại nằm trong ba ô. Mỗi cử chỉ ứng với một **ô cố định**, còn mặt nằm trong ô thay đổi theo lựa chọn của người chơi.
+Mỗi loại khối có bốn mặt: Mặc định, 1, 2 và 3. Một mặt đang rơi, ba mặt còn lại nằm trong ba ô. Mỗi cử chỉ ứng với một **ô cố định**, còn mặt nằm trong ô thay đổi theo lựa chọn của người chơi. Bàn tay trái mở không phải là lệnh.
 
 #### Luồng đổi hướng khối đang rơi
 
@@ -700,7 +702,7 @@ Quy tắc xử lý
 3. Giữ nguyên cử chỉ thì khối không đổi tiếp. Muốn chọn lại đúng ô đó, người chơi hạ tay khoảng nửa giây rồi giơ lại, và hai mặt đổi về.
 4. Khối giữ nguyên vị trí hàng và cột khi đổi hướng, trừ khi wall kick cần dịch ngang.
 5. Nếu mọi vị trí wall kick đều vướng, khối giữ hướng cũ và các ô không thay đổi.
-6. Khi khối mới xuất hiện, cử chỉ đang giữ từ khối trước bị bỏ qua. Người chơi mở bàn tay trái rồi mới chọn hướng cho khối mới.
+6. Khi khối mới xuất hiện, ba ô về ban đầu và số ngón đang giữ từ khối trước bị bỏ qua. Người chơi đổi số ngón là chọn được ngay, không cần mở tay trái.
 
 #### Hàng chờ Khối tiếp theo
 
@@ -719,7 +721,7 @@ Concept panel được đưa trực tiếp vào khu vực Tay trái của hai b�
 - concepts/pages/play-page-concept-light-v2.svg
 - concepts/pages/play-page-concept-dark-v2.svg
 
-Khi đưa vào giao diện thật, thẻ của cử chỉ đang giơ cần có viền nổi bật. Khi tay trái mở hoặc không ra cử chỉ, không thẻ nào được tô viền.
+Khi đưa vào giao diện thật, thẻ của cử chỉ đang giơ cần có viền nổi bật. Khi tay trái không ra cử chỉ chọn ô, không thẻ nào được tô viền.
 
 ### 2. Vai trò của tay phải
 
@@ -730,9 +732,14 @@ Tay phải dùng để điều khiển khối đang rơi.
 | Ngón trỏ nghiêng trái | Sang trái | Khối di chuyển từ từ sang trái |
 | Ngón trỏ nghiêng phải | Sang phải | Khối di chuyển từ từ sang phải |
 | Nắm tay | Rơi nhanh | Khối rơi xuống với tốc độ cao hơn |
-| Bàn tay mở | Dừng / nhận khối mới | Khối ngừng đi ngang và rơi bình thường |
+| Bàn tay mở | Dừng lại | Khối ngừng đi ngang và rơi bình thường |
 
-**Mở tay để nhận khối mới:** mỗi khi có khối mới, cả hai tay bị khóa và khối rơi bình thường ở hướng mặc định. Tay nào mở ra thì tay đó điều khiển được khối mới; hai tay tính riêng. Luật này áp dụng cho cả khối đầu tiên và chỉ dùng ở chế độ camera. Giao diện nhắc khi tay phải đang bị khóa.
+**Khi khối mới xuất hiện** (chỉ áp dụng ở chế độ camera)
+
+- Khối mới luôn bắt đầu rơi bình thường ở hướng mặc định.
+- Nắm tay còn giữ từ khối trước bị bỏ qua. Muốn rơi nhanh tiếp, người chơi nới tay khoảng `0,3 giây` rồi nắm lại, hoặc làm một cử chỉ khác rồi nắm lại. Nếu vẫn nắm quá `0,6 giây`, giao diện nhắc điều này.
+- Chuyển từ nắm tay sang chỉ trái hoặc phải thì khối mới đi ngang ngay, không cần mở tay.
+- Vẫn chỉ hướng cũ thì khối mới chờ `400 ms` rồi mới đi tiếp hướng đó.
 
 Tay phải chỉ điều khiển khối khi hệ thống còn nhận diện được cử chỉ ổn định. Tốc độ ngang chính xác và tốc độ rơi nhanh sẽ chốt sau khi thử nghiệm thực tế.
 
@@ -740,7 +747,7 @@ Tay phải chỉ điều khiển khối khi hệ thống còn nhận diện đư
 
 Hai tay có hai nhiệm vụ độc lập.
 
-- Tay trái đổi mặt đang rơi với ô `1`, `2`, `3` hoặc đưa khối về mặc định (có cooldown để tránh đổi liên tục) và không tác động đến hàng chờ.
+- Tay trái đổi mặt đang rơi với mặt trong ô `1`, `2` hoặc `3` (có cooldown để tránh đổi liên tục) và không tác động đến hàng chờ.
 - Tay phải điều khiển chuyển động của khối đang rơi.
 - Trong lúc tay trái đổi hướng, nếu tay phải không tham gia, khối vẫn rơi tự động theo tốc độ bình thường.
 - Khi tay phải đang chỉ hướng, khối di chuyển ngang chậm và đều theo hướng đó.
@@ -755,13 +762,13 @@ Khi mỗi khung hình camera được xử lý, hệ thống đánh giá theo th
 1. Không nhận diện cả hai tay (ổn định ≥ 800 ms)
    └─ Tạm dừng trận đấu (PAUSED_HANDS_OUT)
 
-2. Nhận diện nắm tay ở tay phải (đã mở khóa)
+2. Nhận diện nắm tay ở tay phải (không tính cú nắm còn giữ từ khối trước)
    └─ Rơi nhanh
 
-3. Nhận diện ngón trỏ nghiêng trái hoặc phải ở tay phải (đã mở khóa)
+3. Nhận diện ngón trỏ nghiêng trái hoặc phải ở tay phải
    └─ Di chuyển ngang từ từ
 
-4. Nhận diện cử chỉ chọn hướng mới ở tay trái, không phải cử chỉ đang giữ (đã mở khóa, hết cooldown)
+4. Nhận diện cử chỉ chọn hướng mới ở tay trái, không phải cử chỉ đang giữ (hết cooldown)
    └─ Đổi hướng khối đang rơi, hàng chờ giữ nguyên
 
 5. Chỉ nhận diện tay trái hoặc không có lệnh tay phải
@@ -835,7 +842,7 @@ Tạm dừng   Phân loại từng tay
        │                 │
     Tay trái          Tay phải
        │                 │
-Chọn hướng 0/1/2/3   Trái / phải / rơi nhanh
+Đổi mặt với ô 1/2/3  Trái / phải / rơi nhanh
        │                 │
        └────────┬────────┘
                 ▼
@@ -865,15 +872,13 @@ Chọn hướng 0/1/2/3   Trái / phải / rơi nhanh
 - When hệ thống nhận diện 1, 2 hoặc 3 ngón ở tay trái
 - Then khối đang rơi đổi sang mặt trong ô tương ứng
 - And mặt vừa rơi hiện ra ở ô đó
-- When hệ thống nhận diện bàn tay mở
-- Then khối về hướng mặc định và ba ô về ban đầu
 - And hàng chờ Khối tiếp theo không thay đổi
 
 Trạng thái PENDING
 
 #### 👉 TEST-GESTURE-002 · Tay phải di chuyển ngang
 
-- Given tay phải đã mở khóa và hệ thống nhận diện ngón trỏ nghiêng trái hoặc phải
+- Given hệ thống nhận diện ngón trỏ nghiêng trái hoặc phải ở tay phải
 - Then khối di chuyển từ từ theo hướng tương ứng
 - When tay phải mở ra hoặc không còn được nhận diện
 - Then chuyển động ngang dừng lại và khối tiếp tục rơi bình thường
@@ -882,7 +887,7 @@ Trạng thái PENDING
 
 #### 👌 TEST-GESTURE-003 · Tay phải rơi nhanh
 
-- Given tay phải đã mở khóa và hệ thống nhận diện nắm tay ở tay phải
+- Given người chơi vừa nắm tay phải trong lúc khối hiện tại đang rơi
 - Then khối chuyển sang trạng thái rơi nhanh
 
 Trạng thái PENDING
@@ -906,12 +911,14 @@ Trạng thái PASS
 
 Trạng thái PASS
 
-#### 🔓 TEST-GESTURE-006 · Mở tay để nhận khối mới
+#### 🔓 TEST-GESTURE-006 · Nắm tay không dính sang khối mới
 
 - Given người chơi đang nắm tay phải và khối hiện tại vừa hạ cánh
 - When khối mới xuất hiện và tay phải vẫn nắm
-- Then khối mới rơi bình thường và giao diện nhắc mở tay phải
-- When người chơi mở tay phải rồi nắm lại
+- Then khối mới rơi bình thường và giao diện nhắc nới tay rồi nắm lại
+- When người chơi chuyển sang chỉ trái hoặc phải
+- Then khối mới đi ngang ngay, không cần mở tay
+- When người chơi nắm tay lại
 - Then khối mới rơi nhanh
 
 Trạng thái PENDING
@@ -1043,12 +1050,12 @@ Quy ước chung:
 - **Lật gương camera (mirror):** khung hình hiển thị được lật ngang để tự nhiên như soi gương. Bộ nhận diện phải quy đổi `handedness` theo góc nhìn thực tế của người chơi (tay trái nằm nửa trái, tay phải nằm nửa phải).
 - **Định nghĩa cử chỉ hình học (từ 21 điểm mốc MediaPipe):**
   - Trạng thái từng ngón (duỗi/gập) dựa vào khoảng cách từ đầu ngón (`TIP`) đến cổ tay (`WRIST`) so với khớp giữa (`PIP`).
-  - **Tay trái:** `1` ngón duỗi (chỉ trỏ) → hướng `1`; `2` ngón duỗi (trỏ + giữa) → hướng `2`; `3` ngón duỗi (trỏ + giữa + áp út) → hướng `3`; `5` ngón duỗi (bàn tay mở) → hướng mặc định (`ROTATE_0`).
+  - **Tay trái:** `1` ngón duỗi (chỉ trỏ) → ô `1`; `2` ngón duỗi (trỏ + giữa) → ô `2`; `3` ngón duỗi (trỏ + giữa + áp út) → ô `3`; các dáng khác, gồm bàn tay mở, không có lệnh.
   - **Tay phải:** chỉ ngón trỏ duỗi và nghiêng khỏi phương thẳng đứng `20°–110°` → `MOVING_LEFT` hoặc `MOVING_RIGHT` theo hướng nghiêng trong gương (dưới `20°` là không có lệnh); `0` ngón duỗi (nắm tay) → `FAST_DROP`; `5` ngón duỗi (bàn tay mở) → `STOP`.
 - **Output chuẩn gửi sang Game Engine & `/ai-lab`:**
 
 ~~~ts
-export type LeftGesture = 'NONE' | 'ROTATE_0' | 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3';
+export type LeftGesture = 'NONE' | 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3';
 export type RightGesture = 'NONE' | 'LEFT' | 'RIGHT' | 'FAST_DROP' | 'STOP';
 
 export interface HandDetectionSnapshot {
@@ -1144,7 +1151,7 @@ CV_TetrisGamee/
 │   │   │   │   ├── landmarker.ts     # Wrapper MediaPipe HandLandmarker (2 tay, 21 điểm mốc)
 │   │   │   │   ├── classifier.ts     # Rule-based phân loại cử chỉ + debounce
 │   │   │   │   ├── tracker.ts       # Nối webcam → điểm mốc → cử chỉ → snapshot
-│   │   │   │   ├── handControls.ts  # Chuyển snapshot thành lệnh game: khóa tay khi có khối mới, cooldown, tạm dừng khi mất tay
+│   │   │   │   ├── handControls.ts  # Chuyển snapshot thành lệnh game: bỏ qua lệnh còn giữ từ khối trước, cooldown, tạm dừng khi mất tay
 │   │   │   │   ├── overlay.ts       # Vẽ điểm mốc lên khung hình
 │   │   │   │   ├── measure.ts       # Đo tỷ lệ nhận đúng cho báo cáo (AI Lab)
 │   │   │   │   ├── mock.ts           # Mock snapshot để dev /play & /ai-lab không cần webcam

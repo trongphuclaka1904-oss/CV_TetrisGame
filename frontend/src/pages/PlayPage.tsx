@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CameraGate } from '../components/play/CameraGate';
 import { CameraPanel } from '../components/play/CameraPanel';
-import { DEFAULT_SLOTS, HandControls, type HandLocks } from '../cv/handControls';
+import { DEFAULT_SLOTS, HandControls } from '../cv/handControls';
 import type { ControlMode } from '../game/types';
 import { useGameLoop } from '../hooks/useGameLoop';
 import { useHandTracking } from '../hooks/useHandTracking';
@@ -22,8 +22,6 @@ const MODES: readonly (readonly [ControlMode, string])[] = [
   ['camera', 'Camera'],
   ['keyboard', 'Bàn phím'],
 ];
-
-const UNLOCKED: HandLocks = { left: false, right: false };
 
 const numberFormat = new Intl.NumberFormat('vi-VN');
 
@@ -104,7 +102,7 @@ export function PlayPage() {
 
   const [cameraOn, setCameraOn] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
-  const [locks, setLocks] = useState(UNLOCKED);
+  const [fistIgnored, setFistIgnored] = useState(false);
   const [slots, setSlots] = useState(DEFAULT_SLOTS);
   const handControls = useRef(new HandControls());
   /** Trận chỉ tính là chơi bằng camera nếu không lúc nào dùng bàn phím. */
@@ -120,7 +118,7 @@ export function PlayPage() {
       if (!engineRef.current) return;
       const remaining = handControls.current.update(engineRef.current, snapshot);
       setCountdown(remaining === null ? null : Math.ceil(remaining / 1000));
-      setLocks(handControls.current.locks);
+      setFistIgnored(handControls.current.fistIgnored);
       setSlots(handControls.current.slots);
     },
   });
@@ -301,8 +299,8 @@ export function PlayPage() {
             <div className="play-next">
               <h2>Khối tiếp theo</h2>
               <canvas ref={nextRef} role="img" aria-label="Ba khối tiếp theo" />
-              {byCamera && phase === 'PLAYING' && locks.right && (
-                <p className="play-unlock">Mở tay phải để điều khiển khối mới</p>
+              {byCamera && phase === 'PLAYING' && fistIgnored && (
+                <p className="play-refist">Nới tay phải rồi nắm lại để rơi nhanh</p>
               )}
             </div>
             <div className="play-board">
@@ -332,8 +330,9 @@ export function PlayPage() {
               videoRef={videoRef}
               overlayRef={overlayRef}
               tracking={tracking}
+              onToggleCamera={() => setCameraOn((on) => !on)}
               hands={hands}
-              locks={phase === 'PLAYING' ? locks : UNLOCKED}
+              fistIgnored={phase === 'PLAYING' && fistIgnored}
               pieceType={pieceType}
               slots={slots}
             />
