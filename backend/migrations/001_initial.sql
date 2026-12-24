@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL,
+    display_name TEXT NOT NULL, password_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    token TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS matches (
+    id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    score INTEGER NOT NULL, lines_cleared INTEGER NOT NULL,
+    level_reached INTEGER NOT NULL, duration_seconds INTEGER NOT NULL,
+    control_mode TEXT NOT NULL, played_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS recent ON matches(user_id, played_at DESC);
+CREATE TABLE IF NOT EXISTS settings (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    data TEXT NOT NULL
+);

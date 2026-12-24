@@ -114,3 +114,19 @@ The pre-existing empty README.MD was copied there before editing and verified wi
 - **Checkpoint:** `.project-backup/2026-12-23-ui-concepts-before/` contains verified SHA-256 copies of `main.tsx`, `tokens.css`, `play.css`, `lab.css`, `package.json`, and `package-lock.json` from before this revision.
 - **Verification:** `npm run typecheck`, `npm test` (5 files, 102 tests), and `npm run build` passed. Browser smoke checks covered the home, guide, play, AI Lab, settings, history, leaderboard, login, and register routes. Desktop/mobile guide screenshots and an axe WCAG 2 A/AA scan were reviewed. Axe reported no violations and one manual color-contrast review item for small/decorative labels.
 
+## 2026-12-24 · Chuyển cấu trúc backend/frontend/ml
+
+- Đã chuyển `apps/web/` thành `frontend/` và giữ nguyên game engine, CV pipeline, pages, hooks, assets.
+- Đã tạo `backend/` theo FastAPI với SQLite mặc định, các route auth, settings, profile, matches và leaderboard.
+- Đã đổi `frontend/src/services/api.ts` sang REST `/api` và thêm Vite proxy tới `127.0.0.1:8000`.
+- Đã tạo `docs/`, `scripts/`, `ml/` và `project-structure.md`.
+- Backup trước thay đổi tại `.project-backup/2026-12-24-before-django/`.
+- TypeScript typecheck đạt. Vitest đạt 102/102 test.
+- Chưa chạy được backend vì máy hiện không có Python thật trong PATH, chỉ có Windows Store alias.
+- Đã tạo môi trường `backend/.venv` bằng `uv`, kiểm thử API FastAPI đạt 1/1 flow auth → save match → profile.
+- Backend dùng Argon2, cookie phiên HttpOnly và SQLite schema trong `backend/migrations/001_initial.sql`.
+- Frontend login/register đã gửi password đến API thay vì mock. Camera vẫn chạy trong browser qua MediaPipe.
+- Đã bổ sung pipeline Topic 8 trong `ml/` cho Rock–Paper–Scissors: tách vùng tay, đặc trưng OpenCV, SVM, accuracy/confusion matrix, inference ảnh/webcam và đánh giá vị trí, scale, nền, ánh sáng.
+- Checkpoint hiện tại của phần Topic 8 được lưu tại `.project-backup/2026-12-24-before-topic8/`.
+- Chưa có accuracy thực nghiệm vì dataset RPS chưa nằm trong repository. Không ghi số accuracy giả.
+

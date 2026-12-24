@@ -43,7 +43,7 @@ function DevPanel() {
     event.preventDefault();
     const username = String(new FormData(event.currentTarget).get('username')).trim();
     if (!username) return;
-    await login(username);
+    await login(username, 'dev-password');
     await reload();
   };
   const change = async (patch: Partial<Settings>) => {

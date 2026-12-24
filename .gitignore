@@ -17,3 +17,20 @@ postgres-data/
 *.log
 .DS_Store
 Thumbs.db
+
+# Python
+.project-backup/
+.venv/
+__pycache__/
+.pytest_cache/
+*.sqlite3
+*.sqlite3-journal
+
+.project-backup/
+.venv/
+__pycache__/
+.pytest_cache/
+*.sqlite3*
+ml/artifacts/*.joblib
+ml/artifacts/*.json
+ml/artifacts/*.csv

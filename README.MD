@@ -1,3 +1,24 @@
+# Cập nhật kiến trúc triển khai
+
+Dự án hiện được tổ chức theo mô hình hybrid. `frontend/` chạy React/Vite và giữ toàn bộ game engine, Canvas, camera và MediaPipe trong trình duyệt. `backend/` chạy FastAPI, phụ trách tài khoản, cài đặt, kết quả trận đấu và bảng xếp hạng. Camera không bị chuyển lên server nên vẫn hoạt động qua `getUserMedia()` như trước.
+
+Chạy backend:
+
+```powershell
+cd backend
+uv run --with-requirements requirements.txt uvicorn app.main:app --reload --port 8000
+```
+
+Chạy frontend ở terminal khác:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend proxy `/api` tới backend `127.0.0.1:8000`. Bản build sản xuất dùng `npm run build` trong `frontend/`.
+
 # 🎮 CV TetrisGame
 
 <p align="center">

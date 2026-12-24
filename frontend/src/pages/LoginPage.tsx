@@ -8,7 +8,7 @@ export function LoginPage() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setError(''); setBusy(true);
     const data = new FormData(event.currentTarget);
-    try { await login(String(data.get('username')).trim()); window.location.assign('/'); }
+    try { await login(String(data.get('username')).trim(), String(data.get('password'))); window.location.assign('/'); }
     catch { setError('Chưa thể đăng nhập. Vui lòng thử lại.'); setBusy(false); }
   };
   return (

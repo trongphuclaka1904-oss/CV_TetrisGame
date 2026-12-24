@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { login } from '../services/api';
+import { register } from '../services/api';
 import { Icon } from '../components/layout/Icon';
 
 export function RegisterPage() {
@@ -10,7 +10,7 @@ export function RegisterPage() {
     const data = new FormData(event.currentTarget);
     const password = String(data.get('password'));
     if (password !== String(data.get('confirmPassword'))) { setError('Mật khẩu nhập lại chưa khớp.'); setBusy(false); return; }
-    try { await login(String(data.get('username')).trim()); window.location.assign('/'); }
+    try { await register(String(data.get('username')).trim(), password); window.location.assign('/'); }
     catch { setError('Chưa thể tạo tài khoản. Vui lòng thử lại.'); setBusy(false); }
   };
   return (

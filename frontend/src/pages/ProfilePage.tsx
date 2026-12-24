@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { getMe, getMyMatches, getProfile } from '../services/api';
+import { getMe, getMyMatches, getProfile, updateProfile } from '../services/api';
 import type { Match, Profile } from '../types/api';
 import { Icon } from '../components/layout/Icon';
 
@@ -11,10 +11,14 @@ export function ProfilePage() {
   const [name, setName] = useState('');
   const [saved, setSaved] = useState(false);
   useEffect(() => { void (async () => { try { const me = await getMe(); setGuest(!me); if (me) { const [data, rows] = await Promise.all([getProfile(), getMyMatches()]); setProfile(data); setName(data.displayName); setMatches(rows); } } catch { setGuest(true); } })(); }, []);
-  const updateName = (event: FormEvent) => {
+  const updateName = async (event: FormEvent) => {
     event.preventDefault();
     const next = name.trim(); if (!next || !profile) return;
-    const updated = { ...profile, displayName: next }; setProfile(updated);
+    try {
+      const updated = await updateProfile(next); setProfile({ ...profile, ...updated });
+    } catch {
+      return;
+    }
     window.dispatchEvent(new CustomEvent('tetric-profile-change', { detail: { displayName: next } }));
     setSaved(true);
   };
