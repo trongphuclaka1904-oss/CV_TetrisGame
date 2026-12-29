@@ -1,9 +1,9 @@
 # Chạy dự án
 
-Dự án là một web Django. Cần Python 3.10 đến 3.14. Lần đầu, mở terminal ở thư mục gốc và chạy:
+Dự án là một web Django. Cần Python 3.12. Lần đầu, mở terminal ở thư mục gốc và chạy:
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python manage.py migrate
 ```
