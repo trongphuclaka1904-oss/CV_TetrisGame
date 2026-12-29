@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+{% if not user.is_authenticated %}
+<div class="page-stack">
+  <section class="page-intro"><h1>Hồ sơ cá nhân</h1></section>
+  <section class="surface-card guest-card">
+    <h2>Đăng nhập để xem hồ sơ</h2>
+    <a class="button button-primary" href="{% url 'accounts:login' %}?next={{ request.path }}">Đăng nhập</a>
+  </section>
+</div>
+{% else %}
+<div class="page-stack profile-page">
+  <section class="profile-banner">
+    <div class="profile-avatar" aria-hidden="true">{{ user.display_name|first|upper }}</div>
+    <div>
+      <h1>{{ user.display_name }}</h1>
+      <p>@{{ user.username }} · Tham gia từ {{ user.date_joined|date:'m/Y' }}</p>
+    </div>
+    <a class="button button-quiet" href="#profile-edit">Chỉnh sửa hồ sơ</a>
+  </section>
+
+  <section class="summary-grid profile-summary">
+    <article class="summary-card"><span>Điểm cao nhất</span><strong>{{ stats.best|intcomma }}</strong><small>Kỷ lục cá nhân</small></article>
+    <article class="summary-card"><span>Số trận</span><strong>{{ stats.total }}</strong><small>Trận đã lưu</small></article>
+    <article class="summary-card"><span>Xếp hạng</span><strong>{% if stats.rank %}#{{ stats.rank|stringformat:'02d' }}{% else %}—{% endif %}</strong><small>Trên bảng xếp hạng</small></article>
+  </section>
+
+  <div class="profile-columns">
+    <section class="surface-card profile-edit" id="profile-edit">
+      <div class="section-heading"><h2>Thông tin hồ sơ</h2></div>
+      <form method="post">
+        {% csrf_token %}
+        <label>Tên đăng nhập<input value="{{ user.username }}" disabled></label>
+        <label>Tên hiển thị<input name="display_name" value="{{ form.display_name.value }}" maxlength="32" required></label>
+        {% include 'includes/form_errors.html' %}
+        <button class="button button-primary" type="submit">Lưu thay đổi</button>
+        {% for message in messages %}<span class="save-status" role="status">{{ message }}</span>{% endfor %}
+      </form>
+    </section>
+    <section class="surface-card profile-recent">
+      <div class="section-heading"><h2>Thành tích gần đây</h2></div>
+      {% for match in recent_matches %}
+      <div class="achievement-row">
+        {% if match.control_mode == 'camera' %}{% include 'includes/icon.html' with name='camera' %}{% else %}{% include 'includes/icon.html' with name='keyboard' %}{% endif %}
+        <span><b>{{ match.score|intcomma }} điểm</b><small>{% if match.control_mode == 'camera' %}Điều khiển bằng camera{% else %}Chơi bằng bàn phím{% endif %}</small></span>
+      </div>
+      {% empty %}
+      <p class="state-message">Chưa có trận đấu gần đây.</p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

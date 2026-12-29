@@ -1,5 +1,7 @@
 # Kiến trúc CV TetrisGame
 
-Frontend React/Vite giữ toàn bộ game engine, Canvas renderer và Computer Vision chạy trong trình duyệt. Camera được mở bằng `getUserMedia`, MediaPipe xử lý landmark ở client và cử chỉ được chuyển thành lệnh cho game engine.
+Django phục vụ toàn bộ web: trang chủ, hướng dẫn, tài khoản, lịch sử và bảng xếp hạng là template; dữ liệu nằm trong SQLite qua Django ORM.
 
-Backend FastAPI chỉ quản lý tài khoản, cài đặt, kết quả trận đấu và bảng xếp hạng. Frontend gửi JSON qua `/api` với cookie phiên HttpOnly.
+Riêng `/play` và `/ai-lab`, template chỉ dựng khung trang rồi nạp `Game_App/static/Game_App/build/game.js`. File này được build từ `Game_App/typescript` và chạy hoàn toàn trong trình duyệt: mở camera bằng `getUserMedia`, MediaPipe tìm điểm mốc bàn tay, bộ phân loại đổi thành lệnh cho game. Hình ảnh camera không gửi lên server.
+
+Game đọc cài đặt và lưu trận qua `/api`, dùng chung cookie đăng nhập với các trang còn lại.

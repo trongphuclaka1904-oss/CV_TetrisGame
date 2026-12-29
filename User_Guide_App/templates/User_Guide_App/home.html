@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="home-page">
+  <section class="home-hero">
+    <div class="home-copy">
+      <h1>Trò chơi xếp gạch,<br><span>điều khiển bằng đôi tay.</span></h1>
+      <p>Chơi Tetris theo cách của bạn, bằng webcam hoặc bàn phím.</p>
+      <div class="home-actions">
+        <a class="button button-primary" href="{% url 'game:play' %}">{% include 'includes/icon.html' with name='play' %}Chơi ngay</a>
+        <a class="button button-quiet" href="{% url 'pages:guide' %}">{% include 'includes/icon.html' with name='guide' %}Hướng dẫn</a>
+      </div>
+    </div>
+    <div class="home-board-art" role="img" aria-label="Minh họa bàn game Tetris">
+      <div class="mini-board">
+        <i class="tile t1"></i><i class="tile t2"></i><i class="tile t3"></i><i class="tile t4"></i>
+        <i class="tile t5"></i><i class="tile t6"></i><i class="tile t7"></i><i class="tile t8"></i>
+        <i class="tile t9"></i><i class="tile t10"></i><i class="tile t11"></i>
+      </div>
+      <div class="floating-piece piece-l"><i></i><i></i><i></i><i></i></div>
+      <div class="floating-piece piece-t"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+  <section class="home-invitation">
+    <div>
+      <h2>Sẵn sàng cho lượt chơi đầu tiên?</h2>
+      <a href="{% url 'game:play' %}">Bắt đầu chơi <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  <section class="feature-grid" aria-label="Tính năng">
+    <article class="feature-card">{% include 'includes/icon.html' with name='camera' %}<h3>Điều khiển tự nhiên</h3><p>Hai bàn tay hoặc bàn phím,<br>bạn chọn cách chơi của mình.</p></article>
+    <article class="feature-card">{% include 'includes/icon.html' with name='leaderboard' %}<h3>Lưu kỷ lục của bạn</h3><p>Đăng nhập để lưu điểm,<br>lịch sử và bảng xếp hạng.</p></article>
+    <article class="feature-card">{% include 'includes/icon.html' with name='ai-lab' %}<h3>Khám phá AI Lab</h3><p>Xem cách camera nhận diện<br>bàn tay và cử chỉ của bạn.</p></article>
+  </section>
+</div>
+{% endblock %}

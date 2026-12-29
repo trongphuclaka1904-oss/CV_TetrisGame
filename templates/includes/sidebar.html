@@ -1,0 +1,28 @@
+{% load static %}
+<aside class="app-sidebar" id="app-sidebar" aria-label="Điều hướng chính">
+  <a class="sidebar-brand" href="{% url 'pages:home' %}" title="TETRIC GAME" aria-label="TETRIC GAME, trang chủ">
+    <img src="{% static 'logo-vp-tetris.svg' %}" alt=""><span>TETRIC<br>GAME</span>
+  </a>
+  <nav class="sidebar-main" aria-label="Trang chính">
+    {% include 'includes/nav_item.html' with view='pages:home' icon='home' label='Trang chủ' %}
+    {% include 'includes/nav_item.html' with view='game:play' icon='play' label='Chơi' %}
+    {% include 'includes/nav_item.html' with view='pages:guide' icon='guide' label='Hướng dẫn' %}
+    {% include 'includes/nav_item.html' with view='game:leaderboard' icon='leaderboard' label='Bảng xếp hạng' %}
+    {% include 'includes/nav_item.html' with view='game:history' icon='history' label='Lịch sử' %}
+  </nav>
+  <div class="sidebar-secondary">
+    {% include 'includes/nav_item.html' with view='game:ai_lab' icon='ai-lab' label='AI Lab' %}
+    {% include 'includes/nav_item.html' with view='accounts:settings' icon='settings' label='Cài đặt' %}
+    {% include 'includes/nav_item.html' with view='accounts:profile' icon='profile' label='Hồ sơ cá nhân' %}
+  </div>
+  <div class="sidebar-account">
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button class="nav-item logout-item" type="submit" title="Đăng xuất" aria-label="Đăng xuất">{% include 'includes/icon.html' with name='logout' %}<span class="nav-label">Đăng xuất</span></button>
+    </form>
+    {% else %}
+    {% include 'includes/nav_item.html' with view='accounts:login' icon='profile' label='Đăng nhập' %}
+    {% endif %}
+  </div>
+</aside>

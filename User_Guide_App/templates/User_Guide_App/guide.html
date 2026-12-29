@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-stack guide-page">
+  <section class="page-intro">
+    <h1>Hướng dẫn chơi</h1>
+    <p>Bắt đầu nhanh và chọn cách điều khiển phù hợp với bạn.</p>
+  </section>
+
+  <section class="guide-steps" aria-label="Các bước bắt đầu">
+    <article><span class="step-number">01</span>{% include 'includes/icon.html' with name='profile' %}<h2>Đăng nhập</h2><p>Lưu điểm và xem lại lịch sử trận đấu.</p></article>
+    <article><span class="step-number">02</span>{% include 'includes/icon.html' with name='camera' %}<h2>Kiểm tra camera</h2><p>Cho phép camera hoặc chọn bàn phím dự phòng.</p></article>
+    <article><span class="step-number">03</span>{% include 'includes/icon.html' with name='play' %}<h2>Bắt đầu chơi</h2><p>Điều khiển khối và hoàn thành các hàng.</p></article>
+  </section>
+
+  <section class="guide-control-grid">
+    <article class="surface-card guide-control-card">
+      <div class="section-heading">{% include 'includes/icon.html' with name='guide' %}<div><h2>Tay trái · đổi mặt khối</h2><p>Mặt đang rơi đổi chỗ với mặt trong ô bạn chọn.</p></div></div>
+      <div class="orientation-list">
+        <div class="orientation-row"><span class="orientation-shape" aria-hidden="true">1</span><strong>Một ngón</strong><span>Đổi với ô 1</span></div>
+        <div class="orientation-row"><span class="orientation-shape" aria-hidden="true">2</span><strong>Hai ngón</strong><span>Đổi với ô 2</span></div>
+        <div class="orientation-row"><span class="orientation-shape" aria-hidden="true">3</span><strong>Ba ngón</strong><span>Đổi với ô 3</span></div>
+      </div>
+      <p class="guide-note">Giữ nguyên số ngón thì khối chỉ đổi một lần. Muốn đổi lại bằng đúng số ngón đó, hạ tay khoảng nửa giây rồi giơ lên.</p>
+    </article>
+    <article class="surface-card guide-control-card">
+      <div class="section-heading">{% include 'includes/icon.html' with name='play' %}<div><h2>Tay phải · điều khiển</h2><p>Di chuyển theo cử chỉ, hoặc dùng bàn phím.</p></div></div>
+      <div class="gesture-list">
+        <div><span class="gesture-symbol" aria-hidden="true">←</span><span><b>Ngón trỏ nghiêng trái</b><small>Di chuyển sang trái</small></span></div>
+        <div><span class="gesture-symbol" aria-hidden="true">→</span><span><b>Ngón trỏ nghiêng phải</b><small>Di chuyển sang phải</small></span></div>
+        <div><span class="gesture-symbol" aria-hidden="true">●</span><span><b>Nắm tay</b><small>Rơi nhanh</small></span></div>
+        <div><span class="gesture-symbol" aria-hidden="true">✋</span><span><b>Mở bàn tay</b><small>Dừng di chuyển ngang</small></span></div>
+      </div>
+      <p class="guide-note">Khối mới bỏ qua cú nắm tay còn giữ từ khối trước. Muốn nó cũng rơi nhanh, nới tay rồi nắm lại.</p>
+    </article>
+  </section>
+
+  <section class="surface-card keyboard-card">
+    <div class="section-heading">{% include 'includes/icon.html' with name='keyboard' %}<div><h2>Điều khiển bằng bàn phím</h2><p>Các phím dự phòng khi camera không sẵn sàng.</p></div></div>
+    <div class="keyboard-grid">
+      <div class="keyboard-row"><kbd>← → / A D</kbd><span>Di chuyển sang trái hoặc phải</span></div>
+      <div class="keyboard-row"><kbd>↑ / W</kbd><span>Xoay khối</span></div>
+      <div class="keyboard-row"><kbd>↓ / S</kbd><span>Rơi nhanh</span></div>
+      <div class="keyboard-row"><kbd>Space</kbd><span>Thả khối xuống đáy</span></div>
+      <div class="keyboard-row"><kbd>P</kbd><span>Tạm dừng hoặc tiếp tục</span></div>
+    </div>
+  </section>
+
+  <aside class="notice-card">{% include 'includes/icon.html' with name='camera' %}<p>Nếu không thấy cả hai tay trong 0,8 giây, trận đấu tự tạm dừng. Đưa hai tay trở lại, trận đấu đếm ngược 2 giây rồi tiếp tục.</p></aside>
+</div>
+{% endblock %}

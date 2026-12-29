@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="page-stack data-page history-page">
+  <section class="page-intro"><h1>Lịch sử trận đấu</h1><p>Theo dõi thành tích và các lượt chơi gần đây.</p></section>
+  {% if not user.is_authenticated %}
+  <section class="surface-card guest-card">
+    <h2>Đăng nhập để xem lịch sử</h2>
+    <p>Lịch sử và điểm số được lưu cùng tài khoản của bạn.</p>
+    <a class="button button-primary" href="{% url 'accounts:login' %}?next={{ request.path }}">Đăng nhập</a>
+  </section>
+  {% else %}
+  <section class="summary-grid">
+    <article class="summary-card"><span>Tổng số trận</span><strong>{{ stats.total }}</strong></article>
+    <article class="summary-card"><span>Điểm cao nhất</span><strong>{{ stats.best|intcomma }}</strong></article>
+    <article class="summary-card"><span>Điểm trung bình</span><strong>{{ stats.average|intcomma }}</strong></article>
+    <article class="summary-card"><span>Xếp hạng hiện tại</span><strong>{% if stats.rank %}#{{ stats.rank|stringformat:'02d' }}{% else %}—{% endif %}</strong></article>
+  </section>
+  <section class="surface-card table-card">
+    <div class="section-heading"><h2>Các trận gần đây</h2></div>
+    {% if matches %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Ngày</th><th>Chế độ</th><th>Điểm</th><th>Dòng</th><th>Cấp độ</th></tr></thead>
+        <tbody>
+          {% for match in matches %}
+          <tr>
+            <td>{{ match.played_at|date:'H:i d/m/Y' }}</td>
+            <td>{% if match.control_mode == 'camera' %}Camera{% else %}Bàn phím{% endif %}</td>
+            <td class="score-cell">{{ match.score|intcomma }}</td>
+            <td>{{ match.lines_cleared }}</td>
+            <td>{{ match.level_reached }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="state-message">Bạn chưa có trận đấu nào.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

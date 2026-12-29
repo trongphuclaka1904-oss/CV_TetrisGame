@@ -134,3 +134,10 @@ The pre-existing empty README.MD was copied there before editing and verified wi
 - Checkpoint hiện tại của phần Topic 8 được lưu tại `.project-backup/2026-12-24-before-topic8/`.
 - Chưa có accuracy thực nghiệm vì dataset RPS chưa nằm trong repository. Không ghi số accuracy giả.
 
+## 2026-12-29 · Chuyển toàn bộ web sang Django (nhánh `FIxPython`)
+
+- Phúc chọn Django, cùng cấu trúc với hai project trước của nhóm: `Topic_Container`, `Account_App`, `Game_App`, `User_Guide_App`, `templates/`, `static/`.
+- `backend/` (FastAPI) được viết lại bằng Django: tài khoản, cài đặt, lưu trận, xếp hạng. Dữ liệu trong `backend/tetris.sqlite3` cũ không được chuyển sang.
+- Tám trang React của Vỹ thành template, giữ nguyên bố cục và CSS. `frontend/src/dev` không còn dùng nên đã xóa.
+- Game, nhận diện tay, `PlayPage` và `AiLabPage` chuyển sang `Game_App/typescript`, không đổi luật chơi. Bản build nằm trong `Game_App/static/Game_App/build` và được commit, nên chạy web không cần Node.
+- Sửa kèm: tài khoản mới mở Cài đặt không còn lỗi 500; bảng xếp hạng lọc đúng tuần, tháng và xử lý bằng điểm; khách không còn hiện tên "An"; trang Hướng dẫn theo design-spec-v13; "Giảm chuyển động" có tác dụng; bàn game không bị cắt đáy.

@@ -1,0 +1,13 @@
+<header class="app-header">
+  <div class="header-page-title">{{ title|default:'Không tìm thấy trang' }}</div>
+  <div class="header-actions">
+    {% if user.is_authenticated %}
+    <span class="header-greeting">Xin chào, {{ user.display_name }}</span>
+    <a href="{% url 'accounts:profile' %}" class="avatar" aria-label="Mở hồ sơ cá nhân">{{ user.display_name|first|upper }}</a>
+    {% else %}
+    <a class="button button-quiet" href="{% url 'accounts:login' %}">Đăng nhập</a>
+    {% endif %}
+    <button class="icon-button" id="theme-toggle" type="button" title="Đổi giao diện sáng, tối" aria-label="Đổi giao diện sáng, tối">{% include 'includes/icon.html' with name='theme' %}</button>
+    <button class="icon-button menu-button" id="sidebar-toggle" type="button" aria-controls="app-sidebar" title="Mở hoặc thu gọn thanh điều hướng" aria-label="Mở hoặc thu gọn thanh điều hướng"><span class="menu-lines" aria-hidden="true"><i></i><i></i><i></i></span></button>
+  </div>
+</header>

@@ -1,23 +1,42 @@
-# Cập nhật kiến trúc triển khai
+# Chạy dự án
 
-Dự án hiện được tổ chức theo mô hình hybrid. `frontend/` chạy React/Vite và giữ toàn bộ game engine, Canvas, camera và MediaPipe trong trình duyệt. `backend/` chạy FastAPI, phụ trách tài khoản, cài đặt, kết quả trận đấu và bảng xếp hạng. Camera không bị chuyển lên server nên vẫn hoạt động qua `getUserMedia()` như trước.
-
-Chạy backend:
+Dự án là một web Django. Cần Python 3.10 đến 3.14. Lần đầu, mở terminal ở thư mục gốc và chạy:
 
 ```powershell
-cd backend
-uv run --with-requirements requirements.txt uvicorn app.main:app --reload --port 8000
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python manage.py migrate
 ```
 
-Chạy frontend ở terminal khác:
+Từ lần sau chỉ cần một lệnh, rồi mở http://127.0.0.1:8000:
 
 ```powershell
-cd frontend
+.venv\Scripts\python manage.py runserver
+```
+
+- Nếu cổng 8000 đang được dự án khác dùng, thêm số cổng: `manage.py runserver 8001`.
+- [scripts/run_web.ps1](scripts/run_web.ps1) gộp tất cả các bước trên.
+- Camera chỉ mở được trên `localhost`, `127.0.0.1` hoặc HTTPS.
+
+**Sửa game hoặc nhận diện tay.** Trình duyệt không chạy được Python, nên hai phần này viết bằng TypeScript trong [Game_App/typescript](Game_App/typescript) và được build thành JavaScript cho Django phục vụ. Chỉ người sửa phần này mới cần Node 22.12 trở lên:
+
+```powershell
+cd Game_App\typescript
 npm install
-npm run dev
+npm run watch     # tự build lại mỗi khi lưu file, tải lại trang để thấy thay đổi
+npm test          # kiểm tra luật game và cử chỉ
+npm run build     # chạy trước khi commit, rồi commit cả thư mục build
 ```
 
-Frontend proxy `/api` tới backend `127.0.0.1:8000`. Bản build sản xuất dùng `npm run build` trong `frontend/`.
+**Kiểm tra phần Django:** `.venv\Scripts\python manage.py test`
+
+| Biến môi trường | Mặc định | Ý nghĩa |
+|---|---|---|
+| `TETRIS_DATABASE` | `db.sqlite3` ở thư mục gốc | File dữ liệu |
+| `DJANGO_DEBUG` | `1` | Đặt `0` khi đưa lên mạng |
+| `DJANGO_SECRET_KEY` | Khóa chỉ dùng trên máy cá nhân | Bắt buộc đặt khóa riêng khi đưa lên mạng |
+
+Đặc tả ban đầu chọn PostgreSQL. Bản hiện tại dùng SQLite để không phải cài thêm gì; muốn đổi thì sửa `DATABASES` trong [settings.py](Topic_Container/settings.py).
 
 # 🎮 CV TetrisGame
 
@@ -950,100 +969,53 @@ Phần này chốt đầy đủ công nghệ, dữ liệu, API, luật game, c�
 
 ### 1. Kiến trúc & Tech Stack
 
-| Tầng | Lựa chọn đã chốt | Lý do chọn |
+| Tầng | Đang dùng | Lý do chọn |
 |---|---|---|
-| **Frontend** | **React 18 + Vite + TypeScript** + `react-router-dom` | Nhẹ, nhanh, cùng ngôn ngữ TypeScript với backend, không tốn chi phí SSR |
+| **Web & giao diện** | **Django 5.2**: template, static, form | Cùng cấu trúc với hai project trước của nhóm, chạy bằng một lệnh |
+| **Trang Chơi & AI Lab** | **React 18 + TypeScript**, build bằng Vite vào `Game_App/static` | Cần cập nhật liên tục theo camera và trận đấu |
 | **Styling** | **CSS Variables (Design Tokens)** | Khớp 1-1 với bảng màu Light/Dark, dễ duy trì, không phụ thuộc UI kit nặng |
 | **Game Render** | **HTML5 Canvas 2D** | Mượt ở 60 FPS, tách biệt hoàn toàn logic game khỏi React re-render |
-| **Computer Vision** | **`@mediapipe/tasks-vision` (HandLandmarker)** chạy **client-side** (WebGL/WASM) + rule-based classifier (TypeScript) | Độ trễ thấp (30+ FPS), không stream video lên server, dễ giải thích khi bảo vệ môn CV và chỉnh ngưỡng trực tiếp ở `/ai-lab` |
-| **Backend** | **Node.js + Express + TypeScript** + **Zod** | Phổ biến, dễ học, dùng chung type/contract với frontend |
-| **ORM & Migration** | **Prisma ORM** | Type-safe, migration & seed PostgreSQL gọn gàng |
-| **Xác thực** | **JWT lưu trong `HttpOnly` cookie** (`SameSite=Lax`) + mã hóa mật khẩu **`bcrypt` (cost 12)** | An toàn hơn `localStorage`, đăng xuất đơn giản bằng xóa cookie |
-| **Database** | **PostgreSQL 16** (chạy local bằng **Docker Compose**) | Đúng yêu cầu dự án, đồng nhất môi trường giữa 2 thành viên |
-| **Kiểm thử** | **Vitest** (logic Tetris & gesture classifier) + **Postman/Bruno** (API) | Test nhanh logic lõi trước khi nối UI/camera |
+| **Computer Vision** | **`@mediapipe/tasks-vision` (HandLandmarker)** chạy **trong trình duyệt** (WebGL/WASM) + rule-based classifier (TypeScript) | Độ trễ thấp, không stream video lên server, dễ giải thích khi bảo vệ môn CV và chỉnh ngưỡng trực tiếp ở `/ai-lab` |
+| **Xác thực** | Tài khoản và phiên đăng nhập của Django, cookie `HttpOnly`, mật khẩu băm bằng **Argon2** | Có sẵn, không phải tự viết phần dễ sai |
+| **Database** | **SQLite** qua Django ORM và migration | Không phải cài server dữ liệu |
+| **Kiểm thử** | **Vitest** (logic Tetris & cử chỉ) + **Django test** (tài khoản, API, xếp hạng) | Chạy nhanh, không cần camera |
 
 ~~~text
-[ Trình duyệt người dùng ]
-  ├── React UI (10 route, Light/Dark, SVG icons)
+[ Trình duyệt ]
+  ├── Các trang Django (template, Light/Dark, SVG icons)
   ├── Game Engine (Canvas 2D, 10×20, 7-bag)
   └── CV Pipeline (Webcam → MediaPipe HandLandmarker → Gesture Classifier)
           │
-          │ HTTPS / JSON + HttpOnly Cookie
+          │ Form + JSON (/api), cookie phiên HttpOnly
           ▼
-[ Backend Express + TypeScript ]
-  ├── Auth / Profile / Settings
-  ├── Matches / History / Leaderboard
-  └── Prisma ORM
+[ Django ]
+  ├── Account_App: đăng ký, đăng nhập, hồ sơ, cài đặt
+  ├── Game_App: lưu trận, lịch sử, bảng xếp hạng
+  └── User_Guide_App: trang chủ, hướng dẫn
           │
           ▼
-[ PostgreSQL 16 (Docker Compose) ]
+[ SQLite ]
 ~~~
 
 > **Lưu ý:** Python/OpenCV không bắt buộc cho runtime web; nếu nhóm cần vẽ biểu đồ hoặc đánh giá độ chính xác cử chỉ trong báo cáo môn học thì có thể dùng script Python riêng đọc dữ liệu log xuất từ `/ai-lab`.
 
-### 2. Thiết kế Database Schema (PostgreSQL)
+### 2. Database
 
-~~~sql
--- 1. Người dùng
-CREATE TABLE users (
-  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  username      VARCHAR(32) NOT NULL UNIQUE,      -- duy nhất toàn hệ thống
-  password_hash TEXT NOT NULL,                    -- bcrypt hash, không lưu plaintext
-  display_name  VARCHAR(50) NOT NULL,             -- có thể trùng
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+Bảng được khai báo bằng model của Django, đó là nguồn duy nhất cho tên cột và ràng buộc:
 
--- 2. Lịch sử trận đấu & điểm số
-CREATE TABLE game_matches (
-  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id          UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  score            INTEGER NOT NULL CHECK (score >= 0),
-  lines_cleared    INTEGER NOT NULL DEFAULT 0 CHECK (lines_cleared >= 0),
-  level_reached    INTEGER NOT NULL DEFAULT 1 CHECK (level_reached >= 1),
-  duration_seconds INTEGER NOT NULL CHECK (duration_seconds >= 0),
-  control_mode     VARCHAR(16) NOT NULL CHECK (control_mode IN ('camera', 'keyboard')),
-  played_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+| Bảng | Khai báo ở | Nội dung |
+|---|---|---|
+| Người dùng | `User` trong [Account_App/models.py](Account_App/models.py) | `id` UUID, `username` duy nhất (3–32 ký tự), `display_name` có thể trùng, mật khẩu đã băm |
+| Cài đặt | `UserSettings` trong [Account_App/models.py](Account_App/models.py) | Cách điều khiển, độ nhạy 0.30–0.95 (mặc định 0.60), điểm mốc, sáng tối, giảm chuyển động |
+| Trận đấu | `Match` trong [Game_App/models.py](Game_App/models.py) | Điểm, số dòng, cấp độ, thời gian chơi, cách điều khiển, thời điểm chơi |
 
-CREATE INDEX idx_matches_leaderboard ON game_matches (played_at DESC, score DESC);
-CREATE INDEX idx_matches_user_history ON game_matches (user_id, played_at DESC);
+Đổi model thì chạy `manage.py makemigrations`, commit file migration, rồi mọi người chạy `manage.py migrate`.
 
--- 3. Cài đặt người dùng
-CREATE TABLE user_settings (
-  user_id              UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-  default_control      VARCHAR(16) NOT NULL DEFAULT 'camera' CHECK (default_control IN ('camera', 'keyboard')),
-  gesture_sensitivity  DECIMAL(3,2) NOT NULL DEFAULT 0.60 CHECK (gesture_sensitivity BETWEEN 0.30 AND 0.95),
-  show_camera_overlay  BOOLEAN NOT NULL DEFAULT TRUE,
-  theme                VARCHAR(8) NOT NULL DEFAULT 'light' CHECK (theme IN ('light', 'dark')),
-  reduced_motion       BOOLEAN NOT NULL DEFAULT FALSE,
-  updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-~~~
+### 3. API
 
-- **Seed data:** tạo sẵn 5–8 tài khoản mẫu và ~20 trận đấu để kiểm thử `/leaderboard` (`week`, `month`, `all`) và `/history`.
+Đăng ký, đăng nhập, đăng xuất, đổi tên, lịch sử và bảng xếp hạng là trang Django bình thường (form và template). Chỉ phần chạy trong trình duyệt mới gọi `/api`, xem [docs/api-contract.md](docs/api-contract.md).
 
-### 3. Đặc tả API Contract (REST JSON)
-
-| Nhóm | Method & Route | Auth | Mô tả |
-|---|---|---|---|
-| **Health** | `GET /api/health` | Không | Kiểm tra server & kết nối DB |
-| **Auth** | `POST /api/auth/register` | Không | `{ username, password, displayName }` → `201` (trả `409` nếu trùng `username`) |
-| **Auth** | `POST /api/auth/login` | Không | `{ username, password }` → set `HttpOnly` cookie, trả thông tin user |
-| **Auth** | `POST /api/auth/logout` | Có | Xóa cookie phiên đăng nhập |
-| **Auth** | `GET /api/auth/me` | Có | Lấy thông tin user đang đăng nhập (`401` nếu chưa đăng nhập) |
-| **Profile** | `GET /api/profile` | Có | Thông tin tài khoản + tổng trận, điểm cao nhất, thứ hạng hiện tại |
-| **Profile** | `PATCH /api/profile` | Có | Đổi `displayName` |
-| **Settings** | `GET /api/settings` | Có | Lấy cấu hình trong `user_settings` |
-| **Settings** | `PATCH /api/settings` | Có | Cập nhật `defaultControl`, `gestureSensitivity`, `showCameraOverlay`, `theme`, `reducedMotion` |
-| **Matches** | `POST /api/matches` | Có | Lưu trận đấu `{ score, linesCleared, levelReached, durationSeconds, controlMode }` |
-| **History** | `GET /api/matches/me?page=1&limit=20` | Có | Thống kê cá nhân + danh sách trận gần đây (phân trang) |
-| **Leaderboard** | `GET /api/leaderboard?range=week\|month\|all&limit=50` | Không | Top người chơi theo điểm cao nhất trong khoảng thời gian |
-
-Quy ước chung:
-- Mọi lỗi trả dạng `{ error: { code: string, message: string } }`.
-- Mã HTTP chuẩn: `200`, `201`, `400` (dữ liệu sai), `401` (chưa đăng nhập), `409` (trùng `username`), `500` (lỗi hệ thống).
-- Chưa đăng nhập vẫn chơi được ở `/play`, nhưng không gọi `POST /api/matches` (hiển thị nhắc đăng nhập để lưu điểm).
+Chưa đăng nhập vẫn chơi được ở `/play`, nhưng không gọi `POST /api/matches` (hiển thị nhắc đăng nhập để lưu điểm).
 
 ### 4. Đặc tả kỹ thuật Computer Vision
 
@@ -1111,103 +1083,48 @@ export interface HandDetectionSnapshot {
 
 ### 7. Quy định kiến trúc thư mục & Quy ước Git nhóm
 
-Cấu trúc monorepo được chốt chi tiết đến cấp `src/` để hai thành viên đặt file thống nhất và không giẫm chân nhau:
-
 ~~~text
 CV_TetrisGamee/
-├── docker-compose.yml                # PostgreSQL 16 local
-├── .env.example                      # Mẫu biến môi trường (không commit .env thật)
-├── .gitignore                        # Loại trừ .env, node_modules, dist, volume DB
-├── apps/
-│   ├── web/                          # Frontend: React 18 + Vite + TS (UI, Game, CV)
-│   │   ├── public/
-│   │   │   └── assets/               # Bản phục vụ tĩnh cho logo/icon/models nếu cần
-│   │   ├── src/
-│   │   │   ├── app/                  # Router, providers (AuthContext, ThemeContext)
-│   │   │   ├── components/
-│   │   │   │   ├── layout/           # Shell dùng chung: Header, Sidebar, Footer, AppLayout
-│   │   │   │   └── ui/               # Component tái sử dụng: Button, Card, Modal, StateView, Icon
-│   │   │   ├── pages/                # 10 trang ứng với 10 route
-│   │   │   │   ├── HomePage.tsx      # /
-│   │   │   │   ├── PlayPage.tsx      # /play
-│   │   │   │   ├── GuidePage.tsx     # /guide
-│   │   │   │   ├── LeaderboardPage.tsx # /leaderboard
-│   │   │   │   ├── HistoryPage.tsx   # /history
-│   │   │   │   ├── AiLabPage.tsx     # /ai-lab
-│   │   │   │   ├── SettingsPage.tsx  # /settings
-│   │   │   │   ├── ProfilePage.tsx   # /profile
-│   │   │   │   ├── LoginPage.tsx     # /login
-│   │   │   │   └── RegisterPage.tsx  # /register
-│   │   │   ├── game/                 # Lõi Tetris (thuần TS + Canvas renderer, không dính React)
-│   │   │   │   ├── types.ts          # Kiểu Board, Piece, GameState, RotationIndex
-│   │   │   │   ├── config.ts         # Kích thước 10×20, tốc độ, điểm, debounce/cooldown
-│   │   │   │   ├── pieces.ts         # 7 khối Tetromino & 4 hướng xoay (Default, 1, 2, 3)
-│   │   │   │   ├── engine.ts         # Vòng lặp logic, va chạm, wall kick, đổi hướng, hàng chờ, tính điểm
-│   │   │   │   ├── renderer.ts       # Canvas 2D renderer cho bàn game & 3 khối tiếp theo
-│   │   │   │   └── __tests__/        # Unit test Vitest cho Game Engine
-│   │   │   ├── cv/                   # Computer Vision client-side (thuần TS)
-│   │   │   │   ├── types.ts          # HandDetectionSnapshot, LeftGesture, RightGesture
-│   │   │   │   ├── camera.ts         # Xin quyền getUserMedia, mirror video, xử lý lỗi
-│   │   │   │   ├── landmarker.ts     # Wrapper MediaPipe HandLandmarker (2 tay, 21 điểm mốc)
-│   │   │   │   ├── classifier.ts     # Rule-based phân loại cử chỉ + debounce
-│   │   │   │   ├── tracker.ts       # Nối webcam → điểm mốc → cử chỉ → snapshot
-│   │   │   │   ├── handControls.ts  # Chuyển snapshot thành lệnh game: bỏ qua lệnh còn giữ từ khối trước, cooldown, tạm dừng khi mất tay
-│   │   │   │   ├── overlay.ts       # Vẽ điểm mốc lên khung hình
-│   │   │   │   ├── measure.ts       # Đo tỷ lệ nhận đúng cho báo cáo (AI Lab)
-│   │   │   │   ├── mock.ts           # Mock snapshot để dev /play & /ai-lab không cần webcam
-│   │   │   │   └── __tests__/        # Unit test Vitest cho Gesture Classifier
-│   │   │   ├── hooks/                # Custom hooks (useAuth, useTheme, useGameLoop, useHandTracking)
-│   │   │   ├── services/             # Giao tiếp backend (api.ts dùng chung)
-│   │   │   ├── styles/               # tokens.css (Light/Dark), global.css, layout.css
-│   │   │   ├── types/                # Shared frontend types (User, Match, Settings, API error)
-│   │   │   └── main.tsx              # Entry point React
-│   │   ├── index.html
-│   │   ├── package.json
-│   │   ├── tsconfig.json
-│   │   └── vite.config.ts
-│   └── api/                          # Backend: Express + TypeScript + Prisma + Zod
-│       ├── prisma/
-│       │   ├── schema.prisma         # 3 bảng: users, game_matches, user_settings
-│       │   ├── migrations/           # Lịch sử migration PostgreSQL
-│       │   └── seed.ts               # Dữ liệu mẫu (5–8 user, ~20 trận)
-│       ├── src/
-│       │   ├── config/               # env.ts (validate biến môi trường), prisma.ts
-│       │   ├── middlewares/          # auth.ts (verify HttpOnly JWT), errorHandler.ts, validate.ts
-│       │   ├── modules/              # Chia theo feature (routes, controller, service, schema)
-│       │   │   ├── auth/             # register, login, logout, me
-│       │   │   ├── profile/          # GET/PATCH /api/profile
-│       │   │   ├── settings/         # GET/PATCH /api/settings
-│       │   │   ├── matches/          # POST /api/matches, GET /api/matches/me
-│       │   │   └── leaderboard/      # GET /api/leaderboard
-│       │   ├── utils/                # password.ts (bcrypt), jwt.ts
-│       │   ├── app.ts                # Khởi tạo Express, CORS, cookie-parser, gắn routes
-│       │   └── server.ts             # Entry point listen port
-│       ├── .env.example
-│       ├── package.json
-│       └── tsconfig.json
-├── assets/                           # Nguồn gốc thiết kế: logo, 12 SVG icon, header/footer SVG
-├── concepts/pages/                   # 20 SVG phác thảo (10 route × light/dark)
-├── .project-backup/                  # Backup lịch sử thiết kế
-├── README.MD
-├── BAN_GIAO_VY.md
-├── CODE_HANDOFF.md
-├── PHAN_CONG.md
-├── KICH_BAN_DEMO.md
-└── project-state.md
+├── manage.py                  # Lệnh quản lý Django
+├── requirements.txt           # Thư viện Python của web
+├── Topic_Container/           # Cấu hình Django, địa chỉ chung, phần chung cho /api
+├── Account_App/               # Đăng ký, đăng nhập, hồ sơ, cài đặt
+├── Game_App/                  # Trang Chơi, AI Lab, lịch sử, bảng xếp hạng, lưu trận
+│   ├── models.py              # Bảng Match (trận đấu)
+│   ├── ranking.py             # Luật xếp hạng
+│   ├── views.py
+│   ├── templates/Game_App/
+│   ├── typescript/            # Mã nguồn game và nhận diện tay (sửa ở đây)
+│   │   ├── src/game/          # Luật Tetris, vẽ bàn game
+│   │   ├── src/cv/            # Camera, MediaPipe, phân loại cử chỉ
+│   │   ├── src/pages/         # PlayPage, AiLabPage
+│   │   ├── src/components/play/, src/hooks/, src/services/, src/styles/
+│   │   └── package.json
+│   └── static/Game_App/
+│       ├── build/             # Kết quả build từ typescript/, không sửa tay
+│       └── models/            # Model hand_landmarker.task
+├── User_Guide_App/            # Trang chủ, hướng dẫn, trang 404
+├── templates/                 # base.html, 404.html và includes/ (header, sidebar, footer, icon)
+├── static/                    # css/, js/app.js, icons/, logo
+├── ml/                        # Topic 8: huấn luyện Rock–Paper–Scissors, tách biệt với game
+├── scripts/                   # run_web.ps1, train_rps.ps1
+├── docs/                      # Kiến trúc, API, đối chiếu Topic 8
+├── assets/                    # Bản gốc thiết kế
+└── concepts/pages/            # 20 SVG phác thảo
 ~~~
 
 **Quy tắc đặt file & ranh giới module:**
 
-- **Tách biệt logic và UI:** `apps/web/src/game/` và `apps/web/src/cv/` là TypeScript thuần, **không import React/component**; UI ở `pages/` kết nối qua `hooks/`.
-- **Quy ước đặt tên:** Component/Page dùng `PascalCase.tsx`; hook dùng `useCamelCase.ts`; service/logic/module dùng `camelCase.ts`; test đặt trong `__tests__/*.test.ts`.
-- **Backend theo module (`apps/api/src/modules/<feature>/`):** mỗi module gồm `*.routes.ts`, `*.controller.ts`, `*.service.ts`, `*.schema.ts` (Zod) — không viết logic SQL/Prisma trực tiếp trong route.
-- **Một nguồn dữ liệu duy nhất cho icon/design:** không copy mã màu rời rạc vào từng file CSS/TSX — luôn dùng CSS variable từ `src/styles/tokens.css`.
-- **Ranh giới tránh conflict Git:** Vỹ phụ trách `apps/api/`, `styles/`, `components/`, `services/`, và 8 trang dữ liệu/tài khoản; Phúc phụ trách `game/`, `cv/`, `PlayPage.tsx`, `AiLabPage.tsx`.
+- **Tách biệt logic và UI:** `src/game/` và `src/cv/` là TypeScript thuần, **không import React/component**; `pages/` kết nối qua `hooks/`.
+- **Đường dẫn trong template:** dùng `{% url %}` và `{% static %}`, không viết cứng địa chỉ.
+- **Một nguồn dữ liệu duy nhất cho icon/design:** không copy mã màu rời rạc, luôn dùng CSS variable từ [static/css/tokens.css](static/css/tokens.css).
+- **Ranh giới tránh conflict Git:** Vỹ phụ trách `Topic_Container/`, `Account_App/`, `User_Guide_App/`, `templates/`, `static/` và phần Python của `Game_App/`; Phúc phụ trách `Game_App/typescript/`.
+- **Conflict trong `Game_App/static/Game_App/build/`:** đừng sửa tay. Merge xong phần `typescript/` rồi chạy `npm run build`.
 
 **Quy ước Git nhóm:**
 
 - **Nhánh Git:** `main` luôn chạy ổn định; mỗi tính năng tạo nhánh riêng (`feat/<ten-viec>`, `fix/<ten-loi>`), tạo Pull Request và review chéo trước khi merge vào `main`.
-- **Không commit:** `.env`, `node_modules/`, `dist/`, dữ liệu volume PostgreSQL local.
+- **Không commit:** `.env`, `.venv/`, `node_modules/`, `db.sqlite3`.
 - **Quy ước commit:** ngắn gọn, rõ mục tiêu (ví dụ: `feat(api): add register and login endpoints`).
 
 ### 8. Milestones triển khai (2 thành viên làm song song)

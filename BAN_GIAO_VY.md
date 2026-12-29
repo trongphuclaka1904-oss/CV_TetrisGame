@@ -1,96 +1,53 @@
 # Bàn giao cho Vỹ · TETRIC GAME
 
-Cập nhật 23/12/2026, theo nhánh `Phúc`.
+Cập nhật 29/12/2026, theo nhánh `FIxPython`.
 
-Phần game, nhận diện tay, trang `/play` và `/ai-lab` đã chạy được. Để thử chúng khi chưa có server, Phúc dựng tạm API giả và một trang thử nghiệm. Việc của Vỹ là thay hai phần tạm đó bằng server và giao diện chính thức (các task `V-xx` trong [PHAN_CONG.md](PHAN_CONG.md)).
+Dự án đã chuyển sang Django, cùng cấu trúc với hai project trước của nhóm. `backend/` (FastAPI) và `frontend/` (React) không còn nữa. Mọi trang và chức năng Vỹ đã làm vẫn còn, chỉ đổi chỗ và cách viết.
 
 **Ba điều cần biết trước khi code**
 
-1. `apps/web` đã được khởi tạo, nên `V-04` không cần tạo lại. Vỹ chỉ thêm router, layout và font.
-2. Mọi lời gọi server đi qua [services/api.ts](apps/web/src/services/api.ts). Giữ đúng tên hàm và kiểu trả về ở mục 3 thì `/play` không phải sửa gì.
-3. Cử chỉ tay đã đổi so với SVG concept. Trang `/guide` phải viết theo mục 5, không theo SVG.
+1. Chạy web bằng `manage.py runserver`, không cần Node. Các bước cài đặt nằm ở đầu [README.MD](README.MD).
+2. Tài khoản và điểm trong `backend/tetris.sqlite3` cũ không chuyển sang. Đăng ký lại sau khi chạy `manage.py migrate`.
+3. Đừng sửa file trong `Game_App/static/Game_App/build/`. Đó là bản build từ `Game_App/typescript/`.
 
-## 1. Chạy thử
+## 1. Phần của Vỹ giờ nằm ở đâu
 
-Cần Node 22.12 trở lên (hoặc 24, 26). Nếu `main` chưa có phần này thì lấy code từ nhánh `Phúc`.
-
-~~~bash
-cd apps/web
-npm install
-npm run dev      # mở địa chỉ hiện ra, thường là http://localhost:5173
-npm test         # unit test
-npm run build    # kiểm tra kiểu và build
-~~~
-
-| Đường dẫn | Hiện có |
+| Trước đây | Bây giờ |
 |---|---|
-| `/play` | Trang Chơi thật, bằng camera hoặc bàn phím |
-| `/ai-lab` | Trang AI Lab thật |
-| Đường dẫn khác | Trang thử nghiệm tạm: đăng nhập giả, cài đặt, lịch sử, bảng xếp hạng |
+| `backend/app/api/auth.py`, `services/auth_service.py` | [Account_App/views.py](Account_App/views.py), [forms.py](Account_App/forms.py) và phần đăng nhập có sẵn của Django |
+| `backend/app/api/settings.py`, `profile.py` | [Account_App/api.py](Account_App/api.py) |
+| `backend/app/api/matches.py` | `save_match` trong [Game_App/views.py](Game_App/views.py) |
+| `backend/app/api/leaderboard.py` | [Game_App/ranking.py](Game_App/ranking.py) |
+| `backend/migrations/001_initial.sql` | [Account_App/models.py](Account_App/models.py), [Game_App/models.py](Game_App/models.py) |
+| `App.tsx`, `Header`, `Sidebar`, `Footer`, `Icon` | [templates/base.html](templates/base.html), [templates/includes/](templates/includes) và [static/js/app.js](static/js/app.js) |
+| `HomePage`, `GuidePage`, `NotFoundPage` | [User_Guide_App/templates/](User_Guide_App/templates/User_Guide_App), [templates/404.html](templates/404.html) |
+| `LoginPage`, `RegisterPage`, `ProfilePage`, `SettingsPage` | [Account_App/templates/](Account_App/templates/Account_App) |
+| `HistoryPage`, `LeaderboardPage` | [Game_App/templates/](Game_App/templates/Game_App) |
+| `global.css`, `tokens.css` | [static/css/](static/css) |
 
-- Camera chỉ mở được trên `localhost` hoặc HTTPS. Mở bằng địa chỉ IP trong mạng LAN sẽ không dùng được camera.
-- Trên Windows, nếu `npm test` báo "no tests" hoặc lỗi `reading 'config'`, hãy mở terminal bằng đường dẫn có ổ đĩa viết hoa (`D:\`, không phải `d:\`).
+## 2. Những chỗ đã đổi khi chuyển
 
-## 2. Những phần tạm cần thay
+- **Cài đặt:** tài khoản mới không còn gặp lỗi 500, độ nhạy mặc định là 0.60. Khách chỉ đổi được chế độ màu, các mục khác khóa cho tới khi đăng nhập.
+- **Bảng xếp hạng:** lọc đúng tuần này (từ thứ Hai) và tháng này. Bằng điểm thì xếp ai chơi ngắn hơn, rồi ai đạt sớm hơn.
+- **Khách:** đầu trang hiện nút Đăng nhập thay cho tên "An".
+- **Hồ sơ:** ngày tham gia lấy từ tài khoản, không còn ghi cứng.
+- **Giảm chuyển động:** trước đây chỉ lưu, giờ có tác dụng.
+- **Hướng dẫn:** viết lại theo luật ở mục 4.
+- **API:** đăng ký, đăng nhập, đăng xuất, đổi tên, lịch sử và bảng xếp hạng không còn địa chỉ `/api` riêng vì trang Django đọc thẳng dữ liệu. Các địa chỉ còn lại ở [docs/api-contract.md](docs/api-contract.md).
 
-| File tạm | Thay bằng | Task |
-|---|---|---|
-| [src/main.tsx](apps/web/src/main.tsx) đang mở `DevApp` | Router và layout chính thức | `V-04` |
-| [src/services/api.ts](apps/web/src/services/api.ts) đang export lại API giả | Các hàm gọi server bằng `fetch` | `V-09` |
-| [src/types/api.ts](apps/web/src/types/api.ts) mới có các kiểu tối thiểu | Bổ sung kiểu theo API thật | `V-09` |
-| [src/dev/](apps/web/src/dev/) | Xóa cả thư mục khi hai phần trên đã xong | sau `V-09` |
+## 3. Cách sửa thường gặp
 
-`tokens.css` đã có đủ màu sáng và tối theo README. `play.css` và `lab.css` là của hai trang bên Phúc.
+| Muốn sửa | Làm |
+|---|---|
+| Chữ hoặc bố cục một trang | Sửa template rồi tải lại trang |
+| Màu | [static/css/tokens.css](static/css/tokens.css), có cả bản sáng và tối |
+| Thêm icon | Bỏ SVG vào `static/icons/`, gọi `{% include 'includes/icon.html' with name='ten-file' %}` |
+| Thêm cột dữ liệu | Sửa `models.py`, chạy `manage.py makemigrations` và `migrate`, commit cả file migration |
+| Kiểm tra trước khi commit | `manage.py test` |
 
-## 3. API mà `/play` và `/ai-lab` cần
+## 4. Luật điều khiển hiện tại
 
-Code của Phúc chỉ gọi bốn hàm sau. Các hàm còn lại trong `services/api.ts` chỉ phục vụ trang thử nghiệm, Vỹ đổi thoải mái.
-
-| Hàm | Endpoint | Yêu cầu |
-|---|---|---|
-| `getMe()` | `GET /api/auth/me` | Trả `User`. **Gặp `401` thì trả `null`, không ném lỗi** |
-| `saveMatch(match)` | `POST /api/matches` | Ném lỗi khi lưu thất bại, để giao diện hiện nút **Lưu lại** |
-| `getProfile()` | `GET /api/profile` | Có `rank`: số thứ hạng, hoặc `null` khi chưa có trận nào |
-| `getSettings()` | `GET /api/settings` | Có `defaultControl`, `gestureSensitivity`, `showCameraOverlay`. Ném lỗi cũng được, khi đó trang dùng giá trị mặc định |
-
-Khi hết trận, `/play` gọi lần lượt `getMe` → `saveMatch` → `getProfile`. Dữ liệu gửi lên có dạng:
-
-~~~json
-{ "score": 1240, "linesCleared": 8, "levelReached": 1, "durationSeconds": 95, "controlMode": "camera" }
-~~~
-
-`controlMode` là `camera` chỉ khi cả trận không dùng bàn phím; ngược lại là `keyboard`.
-
-**Hai chỗ dễ sai**
-
-- **`getMe` ném lỗi khi gặp `401`:** khách chưa đăng nhập sẽ thấy "Chưa lưu được điểm" thay vì lời nhắc đăng nhập.
-- **`gestureSensitivity` là chuỗi:** cột này kiểu `DECIMAL`, Prisma sẽ đưa ra JSON thành `"0.6"`. Server cần đổi sang số trước khi trả về.
-
-**Còn thiếu trong bản tạm:** `register`, `updateProfile`, mật khẩu khi đăng nhập, phân trang lịch sử, bộ lọc `week/month/all`, ngày tham gia. Contract đầy đủ nằm ở mục "Đặc tả API Contract" trong [README.MD](README.MD).
-
-Khi nối server, nên thêm proxy `/api` vào `vite.config.ts` để cookie đăng nhập hoạt động cùng địa chỉ với web.
-
-## 4. Đưa hai trang vào layout (`V-04`)
-
-- Gắn `PlayPage` và `AiLabPage` vào route `/play` và `/ai-lab`. Cả hai không nhận prop nào.
-- Mỗi trang đã có sẵn thẻ `<main>` và chiều cao tối thiểu `100vh`. Layout nên bọc bằng `<div>`; nếu bị thừa chiều cao thì sửa `min-height` trong `play.css`.
-- Hai trang chuyển sang một cột khi **cửa sổ** hẹp hơn 760 px. Khi sidebar mở rộng, phần nội dung hẹp hơn cửa sổ, nên cần xem lại bố cục lúc đó.
-- Theme đổi bằng `data-theme="dark"` trên thẻ `<html>`.
-- `ESC` được để dành cho sidebar. `/play` dùng `P` để tạm dừng.
-- Bảng kết quả trong `PlayPage.tsx` đang dùng `<a href="/login">` và `<a href="/">`. Khi có router thì đổi sang `<Link>` để không tải lại cả trang.
-- Font IBM Plex Sans chưa được nạp, mới chỉ khai báo tên trong `tokens.css`.
-- Icon gốc nằm ở `assets/icons/`; `apps/web/public/assets/icons/` mới có `leaderboard.svg`.
-- Rời trang thì camera tự tắt và trận đang chơi mất. Hiện chưa có hộp thoại xác nhận.
-
-**Với trang `/settings` (`V-10`)**
-
-- `/play` và `/ai-lab` đọc cài đặt một lần khi mở trang.
-- `gestureSensitivity` nằm trong khoảng 0.30–0.95, mặc định 0.60. Số càng cao thì càng ít nhận nhầm nhưng dễ mất dấu tay.
-- Hai trang này chưa dùng `reducedMotion`.
-
-## 5. Luật điều khiển mới nhất, dùng cho `/guide` (`V-05`)
-
-SVG `guide-page` và `play-page` vẫn vẽ bộ cử chỉ cũ. Dấu OK đã bị bỏ.
+SVG `guide-page` và `play-page` vẫn vẽ bộ cử chỉ cũ. Trang `/guide` đã theo bảng này.
 
 | Tay | Cử chỉ | Tác dụng |
 |---|---|---|
@@ -115,31 +72,15 @@ SVG `guide-page` và `play-page` vẫn vẽ bộ cử chỉ cũ. Dấu OK đã b
 | `Space` | Thả xuống đáy ngay |
 | `P` | Tạm dừng, chơi tiếp |
 
-Vỹ có thể dùng lại [HandIcon](apps/web/src/components/play/HandIcon.tsx) và [PieceIcon](apps/web/src/components/play/PieceIcon.tsx) để vẽ bàn tay và khối. Cách dùng có sẵn trong `CameraPanel.tsx`.
+`ESC` dành cho thanh điều hướng, không dùng trong game.
 
-## 6. Tình trạng phần của Phúc
+## 5. Còn lại
 
-| Phần | Tình trạng |
-|---|---|
-| `P-01` đến `P-06`, `P-08` đến `P-12` | Đã code xong, trên nhánh `Phúc` |
-| `P-07` Lưu điểm | Đã chạy với API giả, cần thử lại với server thật |
-| `S-02` Đo độ chính xác | Đã có công cụ đo ở `/ai-lab`, chưa đo trong ba điều kiện ánh sáng |
+- `S-02`: đo độ chính xác ở `/ai-lab` trong ba điều kiện ánh sáng. Chưa có số liệu chính thức, nên đừng ghi con số nào vào slide hay trang giới thiệu.
+- `S-01`, `S-04`: chạy đủ các test trong README và tập demo.
+- `V-02`: chưa có dữ liệu mẫu cho bảng xếp hạng.
 
-Phúc đã chơi thử bằng webcam. Chưa có số liệu độ chính xác chính thức, nên đừng ghi con số nào vào slide hay trang giới thiệu.
+## 6. Ranh giới code
 
-## 7. Kiểm tra sau khi nối
-
-- [ ] Khách chơi hết trận: thấy lời nhắc đăng nhập, không có trận nào được lưu.
-- [ ] Đã đăng nhập, chơi hết trận: thấy "Đã lưu" và thứ hạng; trận có trong `/history` và `/leaderboard`, chỉ một lần.
-- [ ] Tắt server rồi để hết trận: thấy nút **Lưu lại**. Bật server và bấm lại thì lưu được.
-- [ ] Đổi độ nhạy và cách điều khiển ở `/settings`, mở `/play`: cài đặt mới có tác dụng.
-- [ ] Chuyển từ `/play` sang trang khác: đèn camera tắt.
-- [ ] `ESC` thu gọn sidebar, không tạm dừng game.
-- [ ] Đổi sáng tối: `/play` và `/ai-lab` đổi theo.
-- [ ] `npm test` và `npm run build` không lỗi sau khi xóa `src/dev/`.
-
-## 8. Ranh giới code
-
-- `src/game/`, `src/cv/`, `src/components/play/`, `src/pages/PlayPage.tsx` và `src/pages/AiLabPage.tsx` là của Phúc. Cần đổi thì báo Phúc.
-- Riêng việc đổi `<a>` sang `<Link>` và sửa chiều cao ở mục 4, Vỹ cứ sửa thẳng.
-- Đổi tên hàm hoặc kiểu trả về ở mục 3 thì báo nhau trước, rồi cập nhật README.
+- `Game_App/typescript/` là của Phúc. Cần đổi thì báo Phúc.
+- Đổi địa chỉ hoặc tên trường trong [docs/api-contract.md](docs/api-contract.md) thì báo nhau trước.

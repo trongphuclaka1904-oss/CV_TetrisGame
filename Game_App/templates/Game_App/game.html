@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}<link rel="stylesheet" href="{% static 'Game_App/build/game.css' %}?v={{ version }}">{% endblock %}
+
+{% block content_class %} app-content-wide{% endblock %}
+
+{% block content %}
+{# Mã nguồn nằm ở Game_App/typescript, build ra Game_App/static/Game_App/build. #}
+<div id="game-root" data-page="{{ page }}"></div>
+<noscript>Hãy bật JavaScript để dùng trang này.</noscript>
+{% endblock %}
+
+{% block extra_scripts %}<script type="module" src="{% static 'Game_App/build/game.js' %}?v={{ version }}"></script>{% endblock %}

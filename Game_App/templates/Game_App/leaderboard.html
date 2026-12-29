@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="page-stack data-page leaderboard-page">
+  <section class="page-intro page-intro-row">
+    <div><h1>Bảng xếp hạng</h1><p>Xem những lượt chơi có điểm số cao nhất.</p></div>
+    <nav class="segmented-control" aria-label="Khoảng thời gian">
+      {% for value, label in periods %}<a href="?range={{ value }}"{% if value == period %} class="selected" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+  </section>
+  <section class="surface-card leaderboard-top">
+    <div class="section-heading"><h2>Top 3 {% if period == 'week' %}tuần này{% elif period == 'month' %}tháng này{% else %}mọi thời điểm{% endif %}</h2></div>
+    {% if entries %}
+    <div class="podium">
+      {% for entry in entries|slice:':3' %}
+      <article class="podium-place place-{{ forloop.counter }}">
+        <span class="podium-medal">{{ forloop.counter|stringformat:'02d' }}</span>
+        <strong>{{ entry.user.display_name }}</strong>
+        <b>{{ entry.score|intcomma }} điểm</b>
+        <small>{{ entry.total_matches }} trận</small>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="state-message">Chưa có dữ liệu xếp hạng.</p>
+    {% endif %}
+  </section>
+  <section class="surface-card table-card">
+    <div class="section-heading"><h2>Bảng xếp hạng chi tiết</h2></div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Hạng</th><th>Người chơi</th><th>Điểm</th><th>Số trận</th></tr></thead>
+        <tbody>
+          {% for entry in entries %}
+          <tr>
+            <td class="rank-cell">{{ forloop.counter|stringformat:'02d' }}</td>
+            <td>{{ entry.user.display_name }}</td>
+            <td class="score-cell">{{ entry.score|intcomma }}</td>
+            <td>{{ entry.total_matches }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

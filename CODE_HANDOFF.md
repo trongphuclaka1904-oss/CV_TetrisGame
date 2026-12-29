@@ -6,8 +6,8 @@ Tài liệu này dành cho người triển khai frontend và backend. Các file
 
 | Route | Trang | SVG concept |
 |---|---|---|
-| / | Trang chủ | concepts/homepage-concept-light-final.svg |
-| /play | Chơi | concepts/play-page-concept-light-v2.svg |
+| / | Trang chủ | concepts/pages/homepage-concept-light-final.svg |
+| /play | Chơi | concepts/pages/play-page-concept-light-v2.svg |
 | /guide | Hướng dẫn | concepts/pages/guide-page.svg |
 | /leaderboard | Bảng xếp hạng | concepts/pages/leaderboard-page.svg |
 | /history | Lịch sử | concepts/pages/history-page.svg |
@@ -89,6 +89,6 @@ Tên đăng nhập phải duy nhất. Tên hiển thị có thể trùng. Mật 
 - Chế độ sáng tối giữ đúng thứ bậc màu.
 - Các icon có nhãn truy cập và focus bằng bàn phím.
 - Các trạng thái camera và game over có giao diện riêng.
-- Không ghi mật khẩu dạng nguyên bản vào PostgreSQL.
+- Không ghi mật khẩu dạng nguyên bản vào database.
 - Mọi bản ghi điểm số và lịch sử tham chiếu user_id.
 

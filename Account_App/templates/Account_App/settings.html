@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-stack settings-page" id="settings-page">
+  <section class="page-intro"><h1>Cài đặt</h1><p>Tùy chỉnh cách bạn chơi và giao diện ứng dụng.</p></section>
+  {% if not user.is_authenticated %}
+  <aside class="notice-card">{% include 'includes/icon.html' with name='profile' %}<p>Bạn chưa đăng nhập nên chỉ đổi được chế độ màu. <a href="{% url 'accounts:login' %}?next={{ request.path }}">Đăng nhập</a> để đổi và lưu các mục còn lại.</p></aside>
+  {% endif %}
+
+  <section class="surface-card settings-section">
+    <div class="settings-section-heading"><h2>Trò chơi</h2><p>Cách điều khiển và nhận diện camera.</p></div>
+    <label class="setting-row">
+      <span><b>Phương thức mặc định</b><small>Áp dụng khi mở trang Chơi</small></span>
+      <select name="defaultControl"{% if not user.is_authenticated %} disabled{% endif %}>
+        {% for value, label in control_modes %}<option value="{{ value }}"{% if value == preferences.default_control %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="setting-row setting-range">
+      <span><b>Độ nhạy nhận diện</b><small>Cao hơn sẽ giảm nhận nhầm, nhưng có thể khó nhận diện tay</small></span>
+      <output>{{ preferences.gesture_sensitivity|stringformat:'.2f' }}</output>
+      <input name="gestureSensitivity" type="range" min="0.3" max="0.95" step="0.05" value="{{ preferences.gesture_sensitivity|stringformat:'.2f' }}" aria-label="Độ nhạy nhận diện"{% if not user.is_authenticated %} disabled{% endif %}>
+    </label>
+    <label class="setting-row">
+      <span><b>Hiện điểm mốc camera</b><small>Vẽ điểm nhận diện trên khung hình</small></span>
+      <input class="toggle-input" name="showCameraOverlay" type="checkbox"{% if preferences.show_camera_overlay %} checked{% endif %}{% if not user.is_authenticated %} disabled{% endif %}>
+    </label>
+    <a class="settings-link" href="{% url 'game:play' %}">Kiểm tra camera trong trang Chơi <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section class="surface-card settings-section">
+    <div class="settings-section-heading"><h2>Giao diện</h2><p>Chọn chế độ hiển thị và chuyển động.</p></div>
+    <label class="setting-row">
+      <span><b>Chế độ màu</b><small>Đồng bộ trên các trang</small></span>
+      <select name="theme">{% for value, label in themes %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+    </label>
+    <label class="setting-row">
+      <span><b>Giảm chuyển động</b><small>Hạn chế hiệu ứng chuyển động trên giao diện</small></span>
+      <input class="toggle-input" name="reducedMotion" type="checkbox"{% if preferences.reduced_motion %} checked{% endif %}{% if not user.is_authenticated %} disabled{% endif %}>
+    </label>
+  </section>
+  <p class="save-status" id="save-status" role="status"></p>
+</div>
+{% endblock %}

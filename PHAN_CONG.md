@@ -10,8 +10,12 @@ Việc tách rạch ròi thư mục code giúp 2 thành viên làm song song và
 
 | Thành viên | Vai trò chính | Phạm vi thư mục sở hữu |
 |---|---|---|
-| **Nguyễn Tuấn Vỹ** | Backend, Database, Shared UI Shell & Data Pages | `docker-compose.yml`, `.env.example`, `apps/api/`, `apps/web/src/styles/`, `apps/web/src/components/layout/`, `apps/web/src/services/api.ts`, các trang `/`, `/guide`, `/leaderboard`, `/history`, `/profile`, `/settings`, `/login`, `/register` |
-| **Nguyễn Hoàng Trọng Phúc** | Game Engine, Computer Vision, `/play` & `/ai-lab` | `apps/web/src/game/`, `apps/web/src/cv/`, các trang `/play` và `/ai-lab`, unit test Vitest cho game logic & gesture classifier |
+| **Nguyễn Tuấn Vỹ** | Backend, Database, Shared UI Shell & Data Pages | `Topic_Container/`, `Account_App/`, `User_Guide_App/`, `templates/`, `static/`, phần Python của `Game_App/`, các trang `/`, `/guide`, `/leaderboard`, `/history`, `/profile`, `/settings`, `/login`, `/register` |
+| **Nguyễn Hoàng Trọng Phúc** | Game Engine, Computer Vision, `/play` & `/ai-lab` | `Game_App/typescript/` (game, nhận diện tay, các trang `/play` và `/ai-lab`), unit test Vitest cho game logic & gesture classifier |
+
+---
+
+> **Cập nhật 29/12/2026:** dự án đã chuyển sang Django. Các task bên dưới giữ nguyên lời mô tả ban đầu (Express, PostgreSQL, `apps/web`); cấu trúc và cách chạy hiện tại xem ở [README.MD](README.MD).
 
 ---
 

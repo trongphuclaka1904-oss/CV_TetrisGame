@@ -1,0 +1,1 @@
+{% url view as href %}<a class="nav-item{% if request.resolver_match.view_name == view %} is-active{% endif %}" href="{{ href }}" title="{{ label }}"{% if request.resolver_match.view_name == view %} aria-current="page"{% endif %}>{% include 'includes/icon.html' with name=icon %}<span class="nav-label">{{ label }}</span></a>

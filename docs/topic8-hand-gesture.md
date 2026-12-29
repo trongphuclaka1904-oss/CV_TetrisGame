@@ -12,4 +12,4 @@
 
 ## Ranh giới với game
 
-`frontend/src/cv` tiếp tục là pipeline runtime của Tetris. Pipeline Topic 8 là pipeline thực nghiệm Python, không thay thế các cử chỉ điều khiển Tetris hiện tại.
+`Game_App/typescript/src/cv` tiếp tục là pipeline runtime của Tetris. Pipeline Topic 8 là pipeline thực nghiệm Python, không thay thế các cử chỉ điều khiển Tetris hiện tại.

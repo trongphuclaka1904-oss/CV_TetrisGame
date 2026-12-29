@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="vi"{% if user.is_authenticated %} data-theme="{{ user.preferences.theme }}" data-settings-url="{% url 'accounts:settings_api' %}"{% if user.preferences.reduced_motion %} data-reduced-motion{% endif %}{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title|default:'Không tìm thấy trang' }} · TETRIC GAME</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'logo-vp-tetris.svg' %}">
+  <script>
+    // Chạy trước khi vẽ trang để không nháy sai màu. Khách dùng màu đã chọn lần trước trên máy này.
+    document.documentElement.dataset.theme ||= localStorage.getItem('tetric-theme') ?? 'light';
+  </script>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/global.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="app-frame" id="app-frame">
+    <script>
+      if (localStorage.getItem('tetric-sidebar-expanded') === 'true') document.getElementById('app-frame').classList.add('sidebar-expanded');
+    </script>
+    {% include 'includes/sidebar.html' %}
+    <div class="app-main-column">
+      {% include 'includes/header.html' %}
+      <main class="app-content{% block content_class %}{% endblock %}">{% block content %}{% endblock %}</main>
+      {% include 'includes/footer.html' %}
+    </div>
+  </div>
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

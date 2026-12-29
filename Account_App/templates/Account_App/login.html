@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-page">
+  <section class="auth-card">
+    <div class="auth-mark">{% include 'includes/icon.html' with name='profile' %}</div>
+    <h1>Đăng nhập</h1>
+    <p>Đăng nhập để lưu điểm và lịch sử chơi.</p>
+    <form method="post">
+      {% csrf_token %}
+      <label>Tên đăng nhập<input name="username" value="{{ form.username.value|default:'' }}" autocomplete="username" placeholder="Nhập username" maxlength="32" required autofocus></label>
+      <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required></label>
+      {% include 'includes/form_errors.html' %}
+      <button class="button button-primary" type="submit">Đăng nhập</button>
+    </form>
+    <p class="auth-switch">Chưa có tài khoản? <a href="{% url 'accounts:register' %}">Đăng ký</a></p>
+  </section>
+</div>
+{% endblock %}
