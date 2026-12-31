@@ -43,5 +43,5 @@ Bản nháp cho `S-04`, dành cho cả nhóm. Thời lượng khoảng 6 phút.
 - **Vì sao game cần cả luật lẫn mô hình?** Luật hay nhầm bàn tay đang nghỉ thành lệnh. Mô hình sửa lỗi này nhưng kém hơn khi tay nghiêng. Kết hợp thì đúng 98,9%, so với 95,4% khi chỉ dùng luật.
 - **Làm sao tránh nhận nhầm?** Cử chỉ phải giữ 6 khung hình liên tiếp mới được tính, và tay trái có 0,6 giây nghỉ giữa hai lần đổi hướng.
 - **Độ chính xác bao nhiêu?** Trên ảnh tay của người lạ: 98,9% cho dáng tay trong game, 98,5% cho Topic 8. Trên webcam của nhóm: dùng bảng đo ở AI Lab (`S-02`).
-- **Khi nào thì nhận sai?** Topic 8 yếu nhất khi nền có hoa văn đậm hoặc ảnh mờ. Trong game, lỗi hay gặp là tay ra khỏi khung hoặc hai tay chồng lên nhau.
+- **Khi nào thì nhận sai?** Topic 8 yếu nhất khi nền có hoa văn đậm hoặc ảnh mờ. Trong game, cứ 100 ảnh thì MediaPipe bỏ sót bàn tay ở khoảng 7 ảnh.
 - **Vì sao game vẫn mượt khi bật camera?** Nhận diện chạy ở luồng riêng. Trên máy đo thử, hình tăng từ 50 lên 144 hình/giây.
