@@ -30,7 +30,7 @@
   <section class="feature-grid" aria-label="Tính năng">
     <article class="feature-card">{% include 'includes/icon.html' with name='camera' %}<h3>Điều khiển tự nhiên</h3><p>Hai bàn tay hoặc bàn phím,<br>bạn chọn cách chơi của mình.</p></article>
     <article class="feature-card">{% include 'includes/icon.html' with name='leaderboard' %}<h3>Lưu kỷ lục của bạn</h3><p>Đăng nhập để lưu điểm,<br>lịch sử và bảng xếp hạng.</p></article>
-    <article class="feature-card">{% include 'includes/icon.html' with name='ai-lab' %}<h3>Khám phá AI Lab</h3><p>Xem cách camera nhận diện<br>bàn tay và cử chỉ của bạn.</p></article>
+    <article class="feature-card">{% include 'includes/icon.html' with name='ai-lab' %}<h3><a href="{% url 'game:ai_lab' %}">Khám phá AI Lab</a></h3><p>Xem cách camera nhận diện<br>bàn tay và cử chỉ của bạn.</p></article>
   </section>
 </div>
 {% endblock %}

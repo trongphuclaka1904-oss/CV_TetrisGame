@@ -35,6 +35,8 @@
     </article>
   </section>
 
+  <aside class="notice-card">{% include 'includes/icon.html' with name='settings' %}<p>Bạn thuận tay trái? Bật <b>Đổi vai hai tay</b> trong <a href="{% url 'accounts:settings' %}">Cài đặt</a> để dùng tay trái di chuyển và tay phải đổi mặt khối.</p></aside>
+
   <section class="surface-card keyboard-card">
     <div class="section-heading">{% include 'includes/icon.html' with name='keyboard' %}<div><h2>Điều khiển bằng bàn phím</h2><p>Các phím dự phòng khi camera không sẵn sàng.</p></div></div>
     <div class="keyboard-grid">
@@ -47,5 +49,6 @@
   </section>
 
   <aside class="notice-card">{% include 'includes/icon.html' with name='camera' %}<p>Nếu không thấy cả hai tay trong 0,8 giây, trận đấu tự tạm dừng. Đưa hai tay trở lại, trận đấu đếm ngược 2 giây rồi tiếp tục.</p></aside>
+  <aside class="notice-card">{% include 'includes/icon.html' with name='play' %}<p>Hình mờ ở phía dưới cho biết khối sẽ nằm ở đâu nếu bạn thả ngay.</p></aside>
 </div>
 {% endblock %}

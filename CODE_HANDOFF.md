@@ -1,5 +1,7 @@
 # TETRIC GAME · Code handoff
 
+> Bản bàn giao lúc thiết kế, giữ để tra cứu. Cách chạy và cấu trúc hiện tại xem ở [README.MD](README.MD), đặc tả hiện tại ở [docs/dac-ta.md](docs/dac-ta.md).
+
 Tài liệu này dành cho người triển khai frontend và backend. Các file SVG trong concepts/pages là phác thảo giao diện. Mỗi trang có bản sáng và bản tối với hậu tố -dark. Header, sidebar, footer, màu sắc và font đã được thống nhất trong README.MD.
 
 ## Route dự kiến

@@ -1,14 +1,15 @@
 # Bàn giao cho Vỹ · TETRIC GAME
 
-Cập nhật 29/12/2026, theo nhánh `FIxPython`.
+Cập nhật 31/12/2026, theo nhánh `FIxPython`. Mới so với lần trước: mục 3.
 
 Dự án đã chuyển sang Django, cùng cấu trúc với hai project trước của nhóm. `backend/` (FastAPI) và `frontend/` (React) không còn nữa. Mọi trang và chức năng Vỹ đã làm vẫn còn, chỉ đổi chỗ và cách viết.
 
-**Ba điều cần biết trước khi code**
+**Bốn điều cần biết trước khi code**
 
 1. Chạy web bằng `manage.py runserver`, không cần Node. Các bước cài đặt nằm ở đầu [README.MD](README.MD).
 2. Tài khoản và điểm trong `backend/tetris.sqlite3` cũ không chuyển sang. Đăng ký lại sau khi chạy `manage.py migrate`.
-3. Đừng sửa file trong `Game_App/static/Game_App/build/`. Đó là bản build từ `Game_App/typescript/`.
+3. Lấy code mới về thì chạy `manage.py migrate` một lần, vì bảng cài đặt có thêm một cột.
+4. Đừng sửa file trong `Game_App/static/Game_App/build/`. Đó là bản build từ `Game_App/typescript/`.
 
 ## 1. Phần của Vỹ giờ nằm ở đâu
 
@@ -32,10 +33,23 @@ Dự án đã chuyển sang Django, cùng cấu trúc với hai project trước
 - **Khách:** đầu trang hiện nút Đăng nhập thay cho tên "An".
 - **Hồ sơ:** ngày tham gia lấy từ tài khoản, không còn ghi cứng.
 - **Giảm chuyển động:** trước đây chỉ lưu, giờ có tác dụng.
-- **Hướng dẫn:** viết lại theo luật ở mục 4.
+- **Hướng dẫn:** viết lại theo luật ở mục 5.
 - **API:** đăng ký, đăng nhập, đăng xuất, đổi tên, lịch sử và bảng xếp hạng không còn địa chỉ `/api` riêng vì trang Django đọc thẳng dữ liệu. Các địa chỉ còn lại ở [docs/api-contract.md](docs/api-contract.md).
 
-## 3. Cách sửa thường gặp
+## 3. Những chỗ Phúc vừa sửa trong phần của Vỹ
+
+- **Đăng nhập:** sai mật khẩu 5 lần thì tài khoản đó bị khóa 5 phút trên máy đang thử. Mật khẩu quá phổ biến, chỉ gồm chữ số hoặc quá giống tên đăng nhập bị từ chối.
+- **Lưu trận:** server từ chối kết quả mà luật chơi không thể tạo ra, ví dụ 2 tỉ điểm trong 1 giây.
+- **Lịch sử:** chia trang, mỗi trang 20 trận.
+- **Bảng xếp hạng:** có thêm bộ lọc Camera và Bàn phím.
+- **Dữ liệu mẫu (`V-02`):** `manage.py seed_demo` tạo 8 người chơi, `--clear` để xóa. Lệnh này không đụng tới tài khoản thật.
+- **Cài đặt:** có thêm **Đổi vai hai tay** cho người thuận tay trái.
+- **Giao diện:** chỉnh màu chữ ở những chỗ khó đọc, font IBM Plex Sans nằm sẵn trong dự án nên không cần mạng, thẻ AI Lab ở Trang chủ bấm được.
+- **Trang mới:** `/practice/` cho người mới luyện 7 cử chỉ, mở từ trang Hướng dẫn hoặc trang Chơi.
+- **GitHub:** mỗi lần push, GitHub tự chạy toàn bộ test. Thấy dấu ✗ đỏ thì mở ra xem test nào hỏng trước khi gộp.
+- **Thư mục `.project-backup/`** không còn nằm trong Git. Khi lấy code mới về, thư mục này sẽ biến mất trên máy Vỹ; cần giữ thì chép ra chỗ khác trước.
+
+## 4. Cách sửa thường gặp
 
 | Muốn sửa | Làm |
 |---|---|
@@ -45,7 +59,7 @@ Dự án đã chuyển sang Django, cùng cấu trúc với hai project trước
 | Thêm cột dữ liệu | Sửa `models.py`, chạy `manage.py makemigrations` và `migrate`, commit cả file migration |
 | Kiểm tra trước khi commit | `manage.py test` |
 
-## 4. Luật điều khiển hiện tại
+## 5. Luật điều khiển hiện tại
 
 SVG `guide-page` và `play-page` vẫn vẽ bộ cử chỉ cũ. Trang `/guide` đã theo bảng này.
 
@@ -56,6 +70,8 @@ SVG `guide-page` và `play-page` vẫn vẽ bộ cử chỉ cũ. Trang `/guide` 
 | Phải | Ngón trỏ nghiêng phải | Sang phải |
 | Phải | Nắm tay | Rơi nhanh |
 | Phải | Mở bàn tay | Dừng đi ngang, rơi bình thường |
+
+Người chơi bật **Đổi vai hai tay** thì hai cột tay đổi cho nhau.
 
 - **Khối mới và tay phải:** cú nắm tay còn giữ từ khối trước bị bỏ qua. Muốn khối mới cũng rơi nhanh thì nới tay rồi nắm lại. Chỉ trái, chỉ phải dùng được ngay, không cần mở tay trước.
 - **Mở bàn tay trái:** không có tác dụng gì.
@@ -74,13 +90,13 @@ SVG `guide-page` và `play-page` vẫn vẽ bộ cử chỉ cũ. Trang `/guide` 
 
 `ESC` dành cho thanh điều hướng, không dùng trong game.
 
-## 5. Còn lại
+## 6. Còn lại
 
-- `S-02`: đo độ chính xác ở `/ai-lab` trong ba điều kiện ánh sáng. Chưa có số liệu chính thức, nên đừng ghi con số nào vào slide hay trang giới thiệu.
-- `S-01`, `S-04`: chạy đủ các test trong README và tập demo.
-- `V-02`: chưa có dữ liệu mẫu cho bảng xếp hạng.
+- `S-02` (Phúc): đo bằng tay thật ở `/ai-lab` trong ba điều kiện ánh sáng.
+- `S-04` (cả nhóm): tập demo.
+- Slide có thể dùng số liệu trong [docs/hand-shape-model.md](docs/hand-shape-model.md) và [docs/topic8-hand-gesture.md](docs/topic8-hand-gesture.md). Nhớ nói rõ đó là kết quả trên ảnh có sẵn, không phải trên webcam của nhóm.
 
-## 6. Ranh giới code
+## 7. Ranh giới code
 
 - `Game_App/typescript/` là của Phúc. Cần đổi thì báo Phúc.
 - Đổi địa chỉ hoặc tên trường trong [docs/api-contract.md](docs/api-contract.md) thì báo nhau trước.

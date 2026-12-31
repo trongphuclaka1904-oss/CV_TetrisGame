@@ -66,6 +66,16 @@ class MatchApiTests(TestCase):
             with self.subTest(match):
                 self.assertEqual(self.post({**MATCH, **match}).status_code, 200)
 
+    def test_matches_belong_to_the_account_not_the_name(self):
+        phuc, namesake = add_user('phuc'), add_user('vy')
+        for user in (phuc, namesake):
+            self.client.force_login(user)
+            self.client.post('/profile/', {'display_name': 'Trùng Tên'})
+        self.client.force_login(phuc)
+        self.post(MATCH)
+        self.assertEqual(User.objects.filter(display_name='Trùng Tên').count(), 2)
+        self.assertEqual((phuc.matches.count(), namesake.matches.count()), (1, 0))
+
     def test_guest_cannot_save(self):
         self.assertEqual(self.post(MATCH).status_code, 401)
         self.assertEqual(self.client.get('/api/matches').status_code, 405)
