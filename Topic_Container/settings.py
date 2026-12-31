@@ -53,6 +53,13 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'Account_App.User'
 PASSWORD_HASHERS = ['django.contrib.auth.hashers.Argon2PasswordHasher']
+AUTH_PASSWORD_VALIDATORS = [
+    {'NAME': f'django.contrib.auth.password_validation.{name}'}
+    for name in ('MinimumLengthValidator', 'CommonPasswordValidator', 'NumericPasswordValidator')
+] + [{
+    'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+    'OPTIONS': {'user_attributes': ['username']},
+}]
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'pages:home'
 LOGOUT_REDIRECT_URL = 'pages:home'

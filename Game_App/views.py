@@ -2,15 +2,17 @@
 
 from pathlib import Path
 
+from django.core.paginator import Paginator
 from django.shortcuts import render
 
 from Topic_Container.json_api import json_api, read_json
 
 from .models import Match
-from .ranking import PERIODS, leaderboard, player_stats
+from .ranking import MODES, PERIODS, leaderboard, player_stats
 
 GAME_BUILD = Path(__file__).resolve().parent / 'static' / 'Game_App' / 'build'
 LEADERBOARD_SIZE = 50
+HISTORY_PAGE_SIZE = 20
 
 # Tên trong JSON → tên cột trong database.
 MATCH_FIELDS = {
@@ -32,7 +34,9 @@ def game_page(request, page, title):
 def history(request):
     context = {'title': 'Lịch sử'}
     if request.user.is_authenticated:
-        context |= {'stats': player_stats(request.user), 'matches': request.user.matches.all()}
+        # Số trang sai thì hiện trang gần nhất, không báo lỗi.
+        page = Paginator(request.user.matches.all(), HISTORY_PAGE_SIZE).get_page(request.GET.get('page'))
+        context |= {'stats': player_stats(request.user), 'page': page}
     return render(request, 'Game_App/history.html', context)
 
 
@@ -40,11 +44,16 @@ def leaderboard_page(request):
     period = request.GET.get('range')
     if period not in PERIODS:
         period = 'week'
+    mode = request.GET.get('mode')
+    if mode not in MODES:
+        mode = 'all'
     return render(request, 'Game_App/leaderboard.html', {
         'title': 'Bảng xếp hạng',
         'periods': PERIODS.items(),
         'period': period,
-        'entries': leaderboard(period)[:LEADERBOARD_SIZE],
+        'modes': MODES.items(),
+        'mode': mode,
+        'entries': leaderboard(period, mode)[:LEADERBOARD_SIZE],
     })
 
 

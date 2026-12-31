@@ -3,6 +3,7 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from Game_App.ranking import player_stats
 
@@ -16,6 +17,10 @@ def register(request):
     form = RegisterForm(request.POST or None)
     if form.is_valid():
         login(request, form.save())
+        next_page = request.GET.get('next')
+        # Chỉ quay lại trang của web này, không để liên kết lạ dẫn người chơi sang trang khác.
+        if url_has_allowed_host_and_scheme(next_page, {request.get_host()}, request.is_secure()):
+            return redirect(next_page)
         return redirect('pages:home')
     return render(request, 'Account_App/register.html', {'title': 'Đăng ký', 'form': form})
 

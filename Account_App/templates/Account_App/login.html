@@ -13,7 +13,7 @@
       {% include 'includes/form_errors.html' %}
       <button class="button button-primary" type="submit">Đăng nhập</button>
     </form>
-    <p class="auth-switch">Chưa có tài khoản? <a href="{% url 'accounts:register' %}">Đăng ký</a></p>
+    <p class="auth-switch">Chưa có tài khoản? <a href="{% url 'accounts:register' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Đăng ký</a></p>
   </section>
 </div>
 {% endblock %}

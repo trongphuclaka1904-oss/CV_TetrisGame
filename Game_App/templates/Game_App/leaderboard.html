@@ -5,9 +5,14 @@
 <div class="page-stack data-page leaderboard-page">
   <section class="page-intro page-intro-row">
     <div><h1>Bảng xếp hạng</h1><p>Xem những lượt chơi có điểm số cao nhất.</p></div>
-    <nav class="segmented-control" aria-label="Khoảng thời gian">
-      {% for value, label in periods %}<a href="?range={{ value }}"{% if value == period %} class="selected" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
-    </nav>
+    <div class="leaderboard-filters">
+      <nav class="segmented-control" aria-label="Khoảng thời gian">
+        {% for value, label in periods %}<a href="?range={{ value }}&amp;mode={{ mode }}"{% if value == period %} class="selected" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+      </nav>
+      <nav class="segmented-control" aria-label="Cách chơi">
+        {% for value, label in modes %}<a href="?range={{ period }}&amp;mode={{ value }}"{% if value == mode %} class="selected" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+      </nav>
+    </div>
   </section>
   <section class="surface-card leaderboard-top">
     <div class="section-heading"><h2>Top 3 {% if period == 'week' %}tuần này{% elif period == 'month' %}tháng này{% else %}mọi thời điểm{% endif %}</h2></div>
@@ -28,7 +33,7 @@
   </section>
   <section class="surface-card table-card">
     <div class="section-heading"><h2>Bảng xếp hạng chi tiết</h2></div>
-    <div class="table-scroll">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Bảng xếp hạng chi tiết">
       <table class="data-table">
         <thead><tr><th>Hạng</th><th>Người chơi</th><th>Điểm</th><th>Số trận</th></tr></thead>
         <tbody>

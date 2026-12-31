@@ -9,14 +9,16 @@ from django.utils import timezone
 from .models import Match
 
 PERIODS = {'week': 'Tuần này', 'month': 'Tháng này', 'all': 'Tất cả'}
+# Chơi bằng tay khó hơn bàn phím nhiều, nên có thể xem hạng của riêng từng cách chơi.
+MODES = {'all': 'Mọi cách chơi', 'camera': 'Camera', 'keyboard': 'Bàn phím'}
 
 # Điểm cao đứng trước; bằng điểm thì ai chơi ngắn hơn, rồi ai đạt sớm hơn.
 RANK_ORDER = ('-score', 'duration_seconds', 'played_at')
 
 
-def leaderboard(period='all'):
-    """Trận cao điểm nhất của mỗi người trong khoảng thời gian, xếp từ hạng 1."""
-    matches = Match.objects.all()
+def leaderboard(period='all', mode='all'):
+    """Trận cao điểm nhất của mỗi người trong khoảng thời gian và cách chơi, xếp từ hạng 1."""
+    matches = Match.objects.all() if mode == 'all' else Match.objects.filter(control_mode=mode)
     today = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
     if period == 'week':
         matches = matches.filter(played_at__gte=today - timedelta(days=today.weekday()))

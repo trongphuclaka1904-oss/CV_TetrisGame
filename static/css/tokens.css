@@ -7,11 +7,14 @@
   --bg-card: #d9cfc2;
   --text-primary: #1f2933;
   --text-secondary: #4d5960;
-  --text-muted: #68747b;
+  --text-muted: #4f5b62;
   --border-subtle: #cfc3b5;
   --border-strong: #b5a797;
   --accent-action: #b6402c;
   --accent-cv: #2b7a78;
+  /* Hai màu trên đậm hơn để đọc rõ chữ nhỏ trên mọi nền: tương phản ít nhất 4,5:1. */
+  --accent-text: #98311f;
+  --cv-text: #1d605e;
   --accent-score: #c9952e;
   --focus-ring: #2b7a78;
   --shadow-soft: 0 18px 54px rgb(55 39 24 / 8%);
@@ -30,6 +33,8 @@
   --border-strong: #566063;
   --accent-action: #e06b4f;
   --accent-cv: #62a9a0;
+  --accent-text: #f08c72;
+  --cv-text: #7dbdb4;
   --accent-score: #d4a843;
   --focus-ring: #8ad4c7;
   --shadow-soft: 0 18px 54px rgb(0 0 0 / 22%);
