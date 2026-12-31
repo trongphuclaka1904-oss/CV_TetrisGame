@@ -54,4 +54,4 @@ jobs:
           cache: pip
           cache-dependency-path: ml/requirements.txt
       - run: pip install -r ml/requirements.txt
-      - run: python -X utf8 -m unittest ml.tests
+      - run: python -X utf8 -m unittest ml.unit_tests

@@ -51,7 +51,7 @@ Lệnh này ghi lại `handShapeModel.json` cho game, bộ ví dụ cho Vitest v
 ## Test
 
 ```powershell
-.venv\Scripts\python -m unittest ml.tests
+.venv\Scripts\python -m unittest ml.unit_tests
 ```
 
 Test dùng ảnh vẽ sẵn, nên chạy được khi chưa tải dữ liệu.

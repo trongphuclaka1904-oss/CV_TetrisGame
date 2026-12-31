@@ -52,7 +52,7 @@ class Command(BaseCommand):
             # Trận đầu là hôm nay để tab Tuần này luôn có đủ người, các trận sau rải trong một tháng.
             days = [0, *(rng.randint(1, 28) for _ in range(rng.randint(3, 6)))]
             matches += [
-                random_match(rng, user, now - timedelta(days=day, minutes=rng.randint(0, minutes_today)))
+                random_match(rng, user, now - timedelta(days=day, minutes=int(rng.random() * minutes_today)))
                 for day in days
             ]
         for match in matches:
