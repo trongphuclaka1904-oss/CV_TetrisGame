@@ -10,6 +10,7 @@ SETTINGS_FIELDS = {
     'defaultControl': 'default_control',
     'gestureSensitivity': 'gesture_sensitivity',
     'showCameraOverlay': 'show_camera_overlay',
+    'swapHands': 'swap_hands',
     'theme': 'theme',
     'reducedMotion': 'reduced_motion',
 }

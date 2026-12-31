@@ -62,7 +62,7 @@ function HandCard({ side, snapshot }: { side: HandSide; snapshot: HandDetectionS
   const [pose, command] = GESTURE_TEXT[hand?.gesture ?? 'NONE'];
   return (
     <div className={`lab-card lab-hand ${side}`}>
-      <h3>{SIDE_TEXT[side]}</h3>
+      <h2>{SIDE_TEXT[side]}</h2>
       {hand?.detected ? (
         <>
           <p className="lab-gesture">{pose}</p>
@@ -279,7 +279,7 @@ export function AiLabPage() {
         {!ready && <p>Bật camera để bắt đầu đo.</p>}
 
         {measurements.length > 0 && (
-          <div className="lab-table">
+          <div className="lab-table" tabIndex={0} role="region" aria-label="Kết quả đo">
             <table>
               <thead>
                 <tr>

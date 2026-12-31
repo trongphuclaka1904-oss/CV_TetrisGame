@@ -1,4 +1,5 @@
 import { BOARD } from './config';
+import { landingRow } from './engine';
 import { getPieceCells } from './pieces';
 import type { GameState, PieceType } from './types';
 
@@ -41,7 +42,23 @@ function drawBlock(ctx: CanvasRenderingContext2D, x: number, y: number, size: nu
   ctx.fillRect(x + gap * 2, y + gap * 2, inner - gap * 2, Math.max(1, Math.round(size * 0.1)));
 }
 
-/** Vẽ bàn cờ, gạch đã cố định và khối đang rơi. Không có `state` thì vẽ bàn trống. */
+/** Bóng của khối ở chỗ sẽ rơi xuống: chỉ có viền, để không nhầm với gạch thật. */
+function drawGhost(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, type: PieceType) {
+  const line = Math.max(1, Math.round(size * 0.08));
+  const inset = Math.max(1, Math.round(size * 0.05)) + line / 2;
+  ctx.beginPath();
+  ctx.roundRect(x + inset, y + inset, size - inset * 2, size - inset * 2, size * 0.12);
+  ctx.globalAlpha = 0.16;
+  ctx.fillStyle = PIECE_COLORS[type];
+  ctx.fill();
+  ctx.globalAlpha = 0.85;
+  ctx.strokeStyle = PIECE_COLORS[type];
+  ctx.lineWidth = line;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+/** Vẽ bàn cờ, gạch đã cố định, bóng và khối đang rơi. Không có `state` thì vẽ bàn trống. */
 export function renderBoard(canvas: HTMLCanvasElement, state: GameState | null): void {
   const ctx = prepare(canvas);
   // Cạnh ô là số nguyên điểm ảnh để nét không bị nhòe.
@@ -61,10 +78,15 @@ export function renderBoard(canvas: HTMLCanvasElement, state: GameState | null):
   );
   const { current } = state;
   if (!current) return;
-  for (const cell of getPieceCells(current.type, current.rotation)) {
-    const row = current.row + cell.row;
-    if (row >= 0) drawBlock(ctx, left + (current.col + cell.col) * size, top + row * size, size, current.type);
-  }
+  const cells = getPieceCells(current.type, current.rotation);
+  const drawAt = (pieceRow: number, draw: typeof drawBlock) => {
+    for (const cell of cells) {
+      const row = pieceRow + cell.row;
+      if (row >= 0) draw(ctx, left + (current.col + cell.col) * size, top + row * size, size, current.type);
+    }
+  };
+  drawAt(landingRow(state.board, current), drawGhost);
+  drawAt(current.row, drawBlock);
 }
 
 /** Vẽ các khối tiếp theo thành một cột, khối sắp rơi ở trên cùng. */

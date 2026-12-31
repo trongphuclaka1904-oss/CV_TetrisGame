@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react';
 import { getSettings } from '../services/api';
 import type { Settings } from '../types/api';
 
-export type PlaySettings = Pick<Settings, 'defaultControl' | 'gestureSensitivity' | 'showCameraOverlay'>;
+export type PlaySettings = Pick<
+  Settings,
+  'defaultControl' | 'gestureSensitivity' | 'showCameraOverlay' | 'swapHands'
+>;
 
 const DEFAULTS: PlaySettings = {
   defaultControl: 'camera',
   gestureSensitivity: 0.6,
   showCameraOverlay: true,
+  swapHands: false,
 };
 
 /** Cài đặt cho trang Chơi, `null` khi đang tải. Không tải được thì dùng mặc định. */

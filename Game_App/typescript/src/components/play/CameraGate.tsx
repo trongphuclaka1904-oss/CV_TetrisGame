@@ -13,6 +13,7 @@ export const CAMERA_ERROR_TEXT: Record<Extract<TrackingState, { status: 'ERROR' 
 interface Props {
   tracking: TrackingState;
   hands: HandsView;
+  swapHands: boolean;
   /** Nút hiện khi camera đã sẵn sàng: Bắt đầu hoặc Tiếp tục. */
   readyLabel: string;
   onReady: () => void;
@@ -22,7 +23,16 @@ interface Props {
 }
 
 /** Bước kiểm tra camera, dùng trước trận và khi camera gặp sự cố giữa trận. */
-export function CameraGate({ tracking, hands, readyLabel, onReady, onTurnOn, onRetry, onUseKeyboard }: Props) {
+export function CameraGate({
+  tracking,
+  hands,
+  swapHands,
+  readyLabel,
+  onReady,
+  onTurnOn,
+  onRetry,
+  onUseKeyboard,
+}: Props) {
   switch (tracking.status) {
     case 'OFF':
       return (
@@ -50,17 +60,20 @@ export function CameraGate({ tracking, hands, readyLabel, onReady, onTurnOn, onR
           </button>
         </>
       );
-    case 'READY':
+    case 'READY': {
+      const { leftDetected, rightDetected } = hands;
+      const [left, right] = swapHands ? [rightDetected, leftDetected] : [leftDetected, rightDetected];
       return (
         <>
           <ul className="camera-check" role="status">
-            <li>Tay trái: {hands.leftDetected ? 'đã thấy' : 'chưa thấy'}</li>
-            <li>Tay phải: {hands.rightDetected ? 'đã thấy' : 'chưa thấy'}</li>
+            <li>Tay trái: {left ? 'đã thấy' : 'chưa thấy'}</li>
+            <li>Tay phải: {right ? 'đã thấy' : 'chưa thấy'}</li>
           </ul>
           <button type="button" className="primary" onClick={onReady}>
             {readyLabel}
           </button>
         </>
       );
+    }
   }
 }

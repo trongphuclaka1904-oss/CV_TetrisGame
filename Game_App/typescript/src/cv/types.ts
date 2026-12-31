@@ -1,3 +1,6 @@
+// `left` là tay đổi mặt khối, `right` là tay di chuyển. Người chơi bật Đổi vai hai tay
+// thì hai vai này nằm ở tay còn lại, xem `HandTracker.process`.
+
 /** Tay trái chọn ô một, hai hoặc ba ngón. Bàn tay mở không phải là lệnh. */
 export type LeftGesture = 'NONE' | 'ROTATE_1' | 'ROTATE_2' | 'ROTATE_3';
 

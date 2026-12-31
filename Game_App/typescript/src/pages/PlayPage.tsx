@@ -3,11 +3,12 @@ import { CameraGate } from '../components/play/CameraGate';
 import { CameraPanel } from '../components/play/CameraPanel';
 import { DEFAULT_SLOTS, HandControls } from '../cv/handControls';
 import type { ControlMode } from '../game/types';
+import type { NewMatch } from '../types/api';
 import { useGameLoop } from '../hooks/useGameLoop';
 import { useHandTracking } from '../hooks/useHandTracking';
 import { useKeyboardControls } from '../hooks/useKeyboardControls';
 import { usePlaySettings } from '../hooks/usePlaySettings';
-import { useSaveMatch, type SaveState } from '../hooks/useSaveMatch';
+import { keepForLogin, usePendingMatch, useSaveMatch, type SaveState } from '../hooks/useSaveMatch';
 import '../styles/play.css';
 
 const KEY_GUIDE = [
@@ -51,7 +52,7 @@ function SaveResult({ state, onRetry }: { state: SaveState; onRetry: () => void 
     case 'GUEST':
       return (
         <p role="status">
-          Bạn chưa đăng nhập nên trận này không được lưu. Đăng nhập để lưu các trận sau.
+          Bạn chưa đăng nhập nên trận này chưa được lưu.
         </p>
       );
     case 'ERROR':
@@ -90,6 +91,7 @@ export function PlayPage() {
   const [chosenMode, setChosenMode] = useState<ControlMode | null>(null);
   const mode = chosenMode ?? settings?.defaultControl ?? null;
   const byCamera = mode === 'camera';
+  const swapHands = settings?.swapHands ?? false;
 
   const boardRef = useRef<HTMLCanvasElement>(null);
   const nextRef = useRef<HTMLCanvasElement>(null);
@@ -97,6 +99,7 @@ export function PlayPage() {
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const { engineRef, playedMsRef, hud, start: startGame, pause, resume } = useGameLoop(boardRef, nextRef);
   const { saveState, save, reset } = useSaveMatch();
+  const pendingScore = usePendingMatch();
   const { phase, score, level, linesCleared, pieceType } = hud;
   const paused = phase === 'PAUSED' || phase === 'PAUSED_HANDS_OUT';
 
@@ -112,6 +115,7 @@ export function PlayPage() {
     enabled: byCamera && cameraOn,
     threshold: settings?.gestureSensitivity ?? 0.6,
     showOverlay: settings?.showCameraOverlay ?? true,
+    swapHands,
     videoRef,
     overlayRef,
     onSnapshot: (snapshot) => {
@@ -165,17 +169,22 @@ export function PlayPage() {
     if (next === 'keyboard') matchModeRef.current = 'keyboard';
   };
 
-  const saveResult = useCallback(() => {
+  const finishedMatch = useCallback((): NewMatch | null => {
     const state = engineRef.current?.getState();
-    if (!state) return;
-    void save({
+    if (!state) return null;
+    return {
       score: state.score,
       linesCleared: state.linesCleared,
       levelReached: state.level,
       durationSeconds: Math.round(playedMsRef.current / 1000),
       controlMode: matchModeRef.current,
-    });
-  }, [engineRef, playedMsRef, save]);
+    };
+  }, [engineRef, playedMsRef]);
+
+  const saveResult = useCallback(() => {
+    const match = finishedMatch();
+    if (match) void save(match);
+  }, [finishedMatch, save]);
 
   useEffect(() => {
     if (phase === 'GAME_OVER') saveResult();
@@ -185,6 +194,7 @@ export function PlayPage() {
     <CameraGate
       tracking={tracking}
       hands={hands}
+      swapHands={swapHands}
       readyLabel={readyLabel}
       onReady={onReady}
       onTurnOn={() => setCameraOn(true)}
@@ -258,7 +268,17 @@ export function PlayPage() {
               Chơi lại
             </button>
           )}
-          {saveState.status === 'GUEST' && <a href="/login">Đăng nhập</a>}
+          {saveState.status === 'GUEST' && (
+            <a
+              href="/login/?next=/play/"
+              onClick={() => {
+                const match = finishedMatch();
+                if (match) keepForLogin(match);
+              }}
+            >
+              Đăng nhập để lưu
+            </a>
+          )}
           <a href="/">Trang chủ</a>
         </Overlay>
       );
@@ -272,6 +292,9 @@ export function PlayPage() {
         <div>
           <h1>Trận đấu mới</h1>
           <p>Chế độ điều khiển bằng {byCamera ? 'hai bàn tay' : 'bàn phím'}</p>
+          {pendingScore !== null && (
+            <p role="status">Đã lưu trận vừa chơi: {numberFormat.format(pendingScore)} điểm.</p>
+          )}
         </div>
         <div className="play-actions">
           <button type="button" disabled={phase !== 'PLAYING' && !paused} onClick={togglePause}>
@@ -289,7 +312,7 @@ export function PlayPage() {
       </header>
 
       <div className="play-layout">
-        <section className="play-panel" aria-label="Bàn game">
+        <section className="play-panel play-game" aria-label="Bàn game">
           <dl className="play-stats">
             <Stat label="Điểm" value={numberFormat.format(score)} />
             <Stat label="Cấp độ" value={String(level).padStart(2, '0')} />
@@ -300,7 +323,7 @@ export function PlayPage() {
               <h2>Khối tiếp theo</h2>
               <canvas ref={nextRef} role="img" aria-label="Ba khối tiếp theo" />
               {byCamera && phase === 'PLAYING' && fistIgnored && (
-                <p className="play-refist">Nới tay phải rồi nắm lại để rơi nhanh</p>
+                <p className="play-refist">Nới tay {swapHands ? 'trái' : 'phải'} rồi nắm lại để rơi nhanh</p>
               )}
             </div>
             <div className="play-board">
@@ -310,7 +333,7 @@ export function PlayPage() {
           </div>
         </section>
 
-        <section className="play-panel" aria-label="Điều khiển">
+        <section className={byCamera ? 'play-panel play-controls' : 'play-panel'} aria-label="Điều khiển">
           <fieldset className="mode-switch">
             <legend>Cách điều khiển</legend>
             {MODES.map(([value, label]) => (
@@ -332,6 +355,7 @@ export function PlayPage() {
               tracking={tracking}
               onToggleCamera={() => setCameraOn((on) => !on)}
               hands={hands}
+              swapHands={swapHands}
               fistIgnored={phase === 'PLAYING' && fistIgnored}
               pieceType={pieceType}
               slots={slots}

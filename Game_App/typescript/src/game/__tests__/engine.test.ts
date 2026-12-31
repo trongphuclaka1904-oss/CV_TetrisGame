@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD, SPEED, fallIntervalMs } from '../config';
-import { GameEngine, collides, createEmptyBoard, createSevenBag } from '../engine';
+import { GameEngine, collides, createEmptyBoard, createSevenBag, landingRow } from '../engine';
 import { PIECE_TYPES, getPieceCells, getPieceSize } from '../pieces';
 import type { Board, PieceType, RotationIndex } from '../types';
 
@@ -123,6 +123,34 @@ describe('di chuyển và va chạm', () => {
     const { board } = engine.getState();
     expect(board[16]![4]).toBe('O');
     expect(board[15]![4]).toBeNull();
+  });
+});
+
+describe('bóng của khối', () => {
+  it('nằm đúng chỗ khối dừng lại khi thả thẳng, ở mọi hướng', () => {
+    for (const type of PIECE_TYPES) {
+      for (const rotation of [0, 1, 2, 3] as RotationIndex[]) {
+        const engine = new GameEngine({
+          nextPiece: sequence(type),
+          board: boardFrom('...##.....', '..####...#', '#.####.###'),
+        });
+        engine.rotateTo(rotation);
+        const { board, current } = engine.getState();
+        const landed = { ...current!, row: landingRow(board, current!) };
+        engine.hardDrop();
+        const after = engine.getState().board;
+        for (const cell of getPieceCells(type, rotation)) {
+          expect(after[landed.row + cell.row]![landed.col + cell.col]).toBe(type);
+        }
+      }
+    }
+  });
+
+  it('trùng với khối khi khối đã chạm đáy', () => {
+    const engine = new GameEngine({ nextPiece: sequence('O') });
+    engine.tick(SPEED.baseFallMs * (BOARD.rows - 2));
+    const { board, current } = engine.getState();
+    expect(landingRow(board, current!)).toBe(current!.row);
   });
 });
 

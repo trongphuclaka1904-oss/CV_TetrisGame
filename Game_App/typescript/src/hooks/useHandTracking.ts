@@ -23,6 +23,8 @@ interface Options {
   enabled: boolean;
   threshold: number;
   showOverlay: boolean;
+  /** Tay phải đổi mặt khối, tay trái di chuyển. */
+  swapHands?: boolean;
   videoRef: RefObject<HTMLVideoElement>;
   overlayRef: RefObject<HTMLCanvasElement>;
   onSnapshot: (snapshot: HandDetectionSnapshot) => void;
@@ -65,7 +67,7 @@ export function useHandTracking(options: Options) {
     const loop = () => {
       const video = videoRef.current;
       try {
-        const snapshot = video && tracker ? tracker.process(video) : null;
+        const snapshot = video && tracker ? tracker.process(video, latest.current.swapHands) : null;
         if (snapshot) publish(snapshot);
       } catch (error) {
         console.error(error);

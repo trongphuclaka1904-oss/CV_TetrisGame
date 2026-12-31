@@ -24,6 +24,10 @@
       <span><b>Hiện điểm mốc camera</b><small>Vẽ điểm nhận diện trên khung hình</small></span>
       <input class="toggle-input" name="showCameraOverlay" type="checkbox"{% if preferences.show_camera_overlay %} checked{% endif %}{% if not user.is_authenticated %} disabled{% endif %}>
     </label>
+    <label class="setting-row">
+      <span><b>Đổi vai hai tay</b><small>Dành cho người thuận tay trái: tay phải đổi mặt khối, tay trái di chuyển</small></span>
+      <input class="toggle-input" name="swapHands" type="checkbox"{% if preferences.swap_hands %} checked{% endif %}{% if not user.is_authenticated %} disabled{% endif %}>
+    </label>
     <a class="settings-link" href="{% url 'game:play' %}">Kiểm tra camera trong trang Chơi <span aria-hidden="true">→</span></a>
   </section>
 

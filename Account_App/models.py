@@ -35,5 +35,6 @@ class UserSettings(models.Model):
     gesture_sensitivity = models.FloatField(
         default=0.6, validators=[MinValueValidator(0.3), MaxValueValidator(0.95)])
     show_camera_overlay = models.BooleanField(default=True)
+    swap_hands = models.BooleanField(default=False)
     theme = models.CharField(max_length=8, choices=Theme, default=Theme.LIGHT)
     reduced_motion = models.BooleanField(default=False)

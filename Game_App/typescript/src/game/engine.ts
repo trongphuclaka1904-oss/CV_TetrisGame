@@ -51,6 +51,13 @@ export function collides(board: Board, piece: Piece): boolean {
   });
 }
 
+/** Hàng mà khối sẽ nằm lại nếu rơi thẳng xuống từ vị trí hiện tại. */
+export function landingRow(board: Board, piece: Piece): number {
+  let row = piece.row;
+  while (!collides(board, { ...piece, row: row + 1 })) row++;
+  return row;
+}
+
 function spawnPiece(type: PieceType): Piece {
   const topRow = Math.min(...getPieceCells(type, 0).map((cell) => cell.row));
   return {

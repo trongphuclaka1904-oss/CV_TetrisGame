@@ -35,13 +35,17 @@ export class HandTracker {
     await this.landmarker.setOptions(confidenceOptions(threshold));
   }
 
-  /** Xử lý khung hình hiện tại. Trả về `null` nếu webcam chưa có khung mới. */
-  process(video: HTMLVideoElement): HandDetectionSnapshot | null {
+  /**
+   * Xử lý khung hình hiện tại. Trả về `null` nếu webcam chưa có khung mới.
+   * `swapHands`: tay phải đổi mặt khối, tay trái di chuyển.
+   */
+  process(video: HTMLVideoElement, swapHands = false): HandDetectionSnapshot | null {
     if (video.readyState < 2 || video.currentTime === this.lastVideoTime) return null;
     this.lastVideoTime = video.currentTime;
 
     const timestamp = performance.now();
-    const hands = assignHands(this.landmarker.detectForVideo(video, timestamp));
+    const seen = assignHands(this.landmarker.detectForVideo(video, timestamp));
+    const hands = swapHands ? { left: seen.right, right: seen.left } : seen;
     this.measure(timestamp, performance.now() - timestamp);
 
     const aspect = video.videoWidth / video.videoHeight;

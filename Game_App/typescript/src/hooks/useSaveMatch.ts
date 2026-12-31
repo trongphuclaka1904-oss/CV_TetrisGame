@@ -7,6 +7,33 @@ export type SaveState =
   /** `rank` là `null` khi trận đã lưu nhưng không lấy được thứ hạng. */
   | { status: 'SAVED'; rank: number | null };
 
+const PENDING_KEY = 'tetric-pending-match';
+
+/** Khách bấm Đăng nhập sau khi chơi xong: giữ trận lại trong thẻ trình duyệt này để lưu sau. */
+export function keepForLogin(match: NewMatch): void {
+  sessionStorage.setItem(PENDING_KEY, JSON.stringify(match));
+}
+
+/** Lưu trận đã giữ ngay khi người chơi đăng nhập xong. Trả về điểm của trận vừa lưu. */
+export function usePendingMatch(): number | null {
+  const [savedScore, setSavedScore] = useState<number | null>(null);
+  useEffect(() => {
+    const pending = sessionStorage.getItem(PENDING_KEY);
+    if (!pending) return;
+    // Lấy ra ngay để không lưu hai lần; chưa lưu được thì cất lại.
+    sessionStorage.removeItem(PENDING_KEY);
+    const match = JSON.parse(pending) as NewMatch;
+    getMe()
+      .then(async (user) => {
+        if (!user) return keepForLogin(match);
+        await saveMatch(match);
+        setSavedScore(match.score);
+      })
+      .catch(() => keepForLogin(match));
+  }, []);
+  return savedScore;
+}
+
 /** Lưu trận khi kết thúc. Khách chưa đăng nhập thì không gọi API lưu điểm. */
 export function useSaveMatch() {
   const [state, setState] = useState<SaveState>({ status: 'IDLE' });
