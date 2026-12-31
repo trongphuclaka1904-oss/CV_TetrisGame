@@ -66,16 +66,15 @@ export function useHandTracking(options: Options) {
 
     const loop = () => {
       const video = videoRef.current;
-      try {
-        const snapshot = video && tracker ? tracker.process(video, latest.current.swapHands) : null;
-        if (snapshot) publish(snapshot);
-      } catch (error) {
-        console.error(error);
-        return fail('MODEL');
-      }
+      if (video) tracker?.process(video, latest.current.swapHands);
       frame = requestAnimationFrame(loop);
     };
+    const failModel = (error: unknown) => {
+      if (!cancelled) console.error(error);
+      fail('MODEL');
+    };
     const publish = (snapshot: HandDetectionSnapshot) => {
+      if (cancelled) return;
       const { overlayRef, showOverlay, onSnapshot } = latest.current;
       if (overlayRef.current) drawHands(overlayRef.current, showOverlay ? snapshot : null);
       const view: HandsView = {
@@ -103,12 +102,11 @@ export function useHandTracking(options: Options) {
       if (!video) return fail('UNKNOWN');
       video.srcObject = stream;
       try {
-        const [created] = await Promise.all([HandTracker.create(latest.current.threshold), video.play()]);
+        const [created] = await Promise.all([HandTracker.create(latest.current.threshold, publish, failModel), video.play()]);
         if (cancelled) return created.close();
         tracker = created;
       } catch (error) {
-        if (!cancelled) console.error(error);
-        return fail('MODEL');
+        return failModel(error);
       }
       trackerRef.current = tracker;
       setState({ status: 'READY' });
@@ -122,7 +120,7 @@ export function useHandTracking(options: Options) {
     };
   }, [enabled, attempt, videoRef]);
 
-  useEffect(() => void trackerRef.current?.setThreshold(threshold), [threshold, state]);
+  useEffect(() => trackerRef.current?.setThreshold(threshold), [threshold, state]);
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
   return { tracking: state, hands, retry };

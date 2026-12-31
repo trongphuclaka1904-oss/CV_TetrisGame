@@ -7,6 +7,8 @@ export default defineConfig({
   // Địa chỉ tương đối, để file build chạy đúng ở bất kỳ STATIC_URL nào.
   base: './',
   publicDir: false,
+  // Luồng nhận diện tay nằm cùng thư mục với game.js để tìm được model ở ../models.
+  worker: { rollupOptions: { output: { entryFileNames: '[name]-[hash].js', assetFileNames: '[name]-[hash][extname]' } } },
   build: {
     outDir: '../static/Game_App/build',
     emptyOutDir: true,
