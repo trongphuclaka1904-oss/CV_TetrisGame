@@ -209,7 +209,10 @@ export function PlayPage() {
       return (
         <Overlay title={byCamera ? 'Kiểm tra camera' : 'Sẵn sàng chơi?'}>
           {byCamera ? (
-            cameraGate('Bắt đầu', start)
+            <>
+              {cameraGate('Bắt đầu', start)}
+              {tracking.status === 'OFF' && <a href="/practice/">Luyện cử chỉ trước</a>}
+            </>
           ) : (
             <button type="button" className="primary" autoFocus onClick={start}>
               Bắt đầu

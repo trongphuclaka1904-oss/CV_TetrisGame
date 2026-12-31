@@ -2,9 +2,9 @@
 
 {% block content %}
 <div class="page-stack guide-page">
-  <section class="page-intro">
-    <h1>Hướng dẫn chơi</h1>
-    <p>Bắt đầu nhanh và chọn cách điều khiển phù hợp với bạn.</p>
+  <section class="page-intro page-intro-row">
+    <div><h1>Hướng dẫn chơi</h1><p>Bắt đầu nhanh và chọn cách điều khiển phù hợp với bạn.</p></div>
+    <a class="button button-primary" href="{% url 'game:practice' %}">Luyện cử chỉ với camera</a>
   </section>
 
   <section class="guide-steps" aria-label="Các bước bắt đầu">

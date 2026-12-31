@@ -1,0 +1,104 @@
+.practice-view .camera-view {
+  width: min(100%, calc((100vh - 460px) * 4 / 3));
+  min-width: min(100%, 280px);
+  margin: 0 auto;
+}
+
+.practice-note {
+  margin-top: 12px !important;
+}
+
+/* Chiều cao cố định để trang không giật khi lời nhắc đổi. */
+.practice-step {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-sizing: border-box;
+  min-height: 172px;
+  margin-top: 12px;
+  padding: 14px 20px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: var(--bg-surface);
+}
+
+.practice-step.passed {
+  border-color: var(--accent-cv);
+}
+
+.practice-step > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.practice-step .hand-icon {
+  width: 84px;
+  height: 84px;
+}
+
+.practice-step h2 {
+  font-size: 21px;
+}
+
+.practice-step .play-actions {
+  margin-top: 12px;
+}
+
+.practice-bar {
+  height: 10px;
+  margin: 10px 0 6px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--bg-card);
+}
+
+.practice-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-cv);
+}
+
+.practice-feedback {
+  font-weight: 700;
+}
+
+.play-page .practice-skip {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  text-decoration: underline;
+}
+
+.practice-list h2 {
+  margin-bottom: 10px;
+  font-size: 17px;
+}
+
+.practice-list ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.practice-list b {
+  margin-left: auto;
+  color: var(--cv-text);
+  font-size: 17px;
+}
+
+@media (max-width: 760px) {
+  .practice-step {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .practice-step .hand-icon {
+    width: 52px;
+    height: 52px;
+  }
+}

@@ -50,7 +50,7 @@
   cursor: pointer;
 }
 
-.play-page button.primary {
+.play-page .primary {
   border-color: var(--accent-action);
   background: var(--accent-action);
   color: var(--bg-surface);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CAMERA_ERROR_TEXT } from '../components/play/CameraGate';
 import { CameraView } from '../components/play/CameraView';
+import { GESTURE_TEXT, handName } from '../components/play/gestures';
 import {
   MEASURE_STEPS,
   MeasureSession,
@@ -11,26 +12,21 @@ import {
   type MeasureProgress,
   type Measurement,
 } from '../cv/measure';
-import type { HandDetectionSnapshot, LeftGesture, RightGesture } from '../cv/types';
+import { shapeByRules, shapeProbabilities, type HandShape } from '../cv/handShape';
+import type { HandDetectionSnapshot, Point3D } from '../cv/types';
 import { useHandTracking } from '../hooks/useHandTracking';
 import { usePlaySettings } from '../hooks/usePlaySettings';
 import '../styles/play.css';
 import '../styles/lab.css';
 
-type Gesture = LeftGesture | RightGesture;
-
-/** [cách giơ tay, lệnh tương ứng trong game] */
-const GESTURE_TEXT: Record<Gesture, readonly [string, string]> = {
-  NONE: ['Chưa rõ cử chỉ', 'Không có lệnh'],
-  ROTATE_1: ['Một ngón', 'Đổi với ô 1'],
-  ROTATE_2: ['Hai ngón', 'Đổi với ô 2'],
-  ROTATE_3: ['Ba ngón', 'Đổi với ô 3'],
-  LEFT: ['Ngón trỏ nghiêng trái', 'Sang trái'],
-  RIGHT: ['Ngón trỏ nghiêng phải', 'Sang phải'],
-  FAST_DROP: ['Nắm tay', 'Rơi nhanh'],
-  STOP: ['Mở bàn tay', 'Dừng lại'],
+const SHAPE_TEXT: Record<HandShape, string> = {
+  ONE: 'Một ngón',
+  TWO: 'Hai ngón',
+  THREE: 'Ba ngón',
+  FIST: 'Nắm tay',
+  OPEN: 'Mở bàn tay',
+  OTHER: 'Không ra hiệu',
 };
-const SIDE_TEXT: Record<HandSide, string> = { left: 'Tay trái', right: 'Tay phải' };
 const CONDITIONS = ['Sáng đều', 'Ngược sáng', 'Nền phức tạp'];
 
 /** Số liệu đổi liên tục nên chỉ cập nhật màn hình khoảng 5 lần mỗi giây. */
@@ -57,18 +53,41 @@ function downloadCsv(measurements: readonly Measurement[]): void {
   URL.revokeObjectURL(url);
 }
 
-function HandCard({ side, snapshot }: { side: HandSide; snapshot: HandDetectionSnapshot | null }) {
+/** Đặt hai cách nhận dáng tay cạnh nhau, để thấy lúc nào mô hình sửa sai cho luật. */
+function ShapeOpinions({ landmarks, aspect }: { landmarks: readonly Point3D[]; aspect: number }) {
+  const chance = Object.entries(shapeProbabilities(landmarks, aspect)) as [HandShape, number][];
+  const [shape, probability] = chance.reduce((best, item) => (item[1] > best[1] ? item : best));
+  return (
+    <>
+      <p>Theo luật: {SHAPE_TEXT[shapeByRules(landmarks, aspect)]}</p>
+      <p>
+        Theo mô hình: {SHAPE_TEXT[shape]} ({(probability * 100).toFixed(0)}%)
+      </p>
+    </>
+  );
+}
+
+interface HandCardProps {
+  side: HandSide;
+  snapshot: HandDetectionSnapshot | null;
+  /** Rộng/cao của khung hình. */
+  aspect: number;
+}
+
+function HandCard({ side, snapshot, aspect }: HandCardProps) {
   const hand = side === 'left' ? snapshot?.leftHand : snapshot?.rightHand;
   const [pose, command] = GESTURE_TEXT[hand?.gesture ?? 'NONE'];
   return (
     <div className={`lab-card lab-hand ${side}`}>
-      <h2>{SIDE_TEXT[side]}</h2>
+      <h2>{handName(side)}</h2>
       {hand?.detected ? (
         <>
           <p className="lab-gesture">{pose}</p>
           <p>Lệnh trong game: {command}</p>
-          <p>Điểm mốc: {hand.landmarks.length}</p>
-          <p>Độ tin cậy: {hand.confidence.toFixed(2)}</p>
+          <ShapeOpinions landmarks={hand.landmarks} aspect={aspect} />
+          <p>
+            Điểm mốc: {hand.landmarks.length} · Độ tin cậy: {hand.confidence.toFixed(2)}
+          </p>
         </>
       ) : (
         <p>Chưa thấy tay</p>
@@ -121,6 +140,8 @@ export function AiLabPage() {
     },
   });
   const ready = tracking.status === 'READY';
+  const video = videoRef.current;
+  const aspect = video?.videoHeight ? video.videoWidth / video.videoHeight : 4 / 3;
 
   const stopMeasuring = () => {
     sessionRef.current = null;
@@ -173,11 +194,11 @@ export function AiLabPage() {
       </header>
 
       <div className="play-layout">
-        <section className="play-panel" aria-label="Khung nhận diện">
+        <section className="play-panel lab-view" aria-label="Khung nhận diện">
           {progress && step && (
             <div className="lab-prompt" role="status">
               <strong>
-                {progress.stepIndex + 1}/{MEASURE_STEPS.length} · {SIDE_TEXT[step.side]}: {GESTURE_TEXT[step.gesture][0]}
+                {progress.stepIndex + 1}/{MEASURE_STEPS.length} · {handName(step.side)}: {GESTURE_TEXT[step.gesture][0]}
               </strong>
               <span>
                 {progress.phase === 'PREPARE' ? 'Chuẩn bị' : 'Đang ghi, giữ nguyên tay'} ·{' '}
@@ -195,8 +216,8 @@ export function AiLabPage() {
             <p className="lab-note">Hình ảnh chỉ được xử lý trên máy bạn, không gửi đi đâu.</p>
           )}
           <div className="lab-hands">
-            <HandCard side="left" snapshot={snapshot} />
-            <HandCard side="right" snapshot={snapshot} />
+            <HandCard side="left" snapshot={snapshot} aspect={aspect} />
+            <HandCard side="right" snapshot={snapshot} aspect={aspect} />
           </div>
         </section>
 
@@ -296,7 +317,7 @@ export function AiLabPage() {
                 {measurements.map((m) => (
                   <tr key={`${m.condition}-${m.side}-${m.gesture}`}>
                     <td>{m.condition}</td>
-                    <td>{SIDE_TEXT[m.side]}</td>
+                    <td>{handName(m.side)}</td>
                     <td>{GESTURE_TEXT[m.gesture][0]}</td>
                     <td>{percent(m.detectedFrames, m.frames).toFixed(0)}%</td>
                     <td>{percent(m.correctFrames, m.frames).toFixed(0)}%</td>

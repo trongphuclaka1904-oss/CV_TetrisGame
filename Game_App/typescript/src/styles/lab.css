@@ -16,7 +16,7 @@
 /* Chiều cao cố định để trang không giật khi tay ra vào khung hình. */
 .lab-card {
   box-sizing: border-box;
-  min-height: 150px;
+  min-height: 172px;
   padding: 12px 14px;
   border-radius: 12px;
   background: var(--bg-surface);
@@ -119,4 +119,12 @@
   padding: 6px 12px 6px 0;
   text-align: left;
   white-space: nowrap;
+}
+
+/* Laptop: thu khung hình lại để thấy cả kết quả của hai tay mà không phải cuộn. 420px là phần còn lại của trang. */
+@media (min-width: 1100px) and (max-height: 900px) {
+  .lab-view .camera-view {
+    width: min(100%, calc((100vh - 420px) * 4 / 3));
+    margin: 0 auto;
+  }
 }

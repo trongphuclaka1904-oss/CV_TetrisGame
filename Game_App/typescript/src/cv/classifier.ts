@@ -1,69 +1,33 @@
+import { recognizeShape, type HandShape } from './handShape';
 import type { LeftGesture, Point3D, RightGesture } from './types';
 
-/** Chỉ số các điểm mốc của MediaPipe dùng để phân loại. */
-const WRIST = 0;
-const THUMB_IP = 3;
-const THUMB_TIP = 4;
 const INDEX_MCP = 5;
 const INDEX_TIP = 8;
-const PINKY_MCP = 17;
-/** Cặp [khớp giữa, đầu ngón] của trỏ, giữa, áp út, út. */
-const FINGERS = [
-  [6, 8],
-  [10, 12],
-  [14, 16],
-  [18, 20],
-] as const;
-
-/** Đầu ngón phải xa cổ tay hơn khớp giữa ít nhất 10% mới tính là duỗi. */
-const EXTENDED_RATIO = 1.1;
 /** Ngón trỏ nghiêng khỏi phương thẳng đứng trong khoảng này (độ) thì tính là chỉ sang bên. */
 const MIN_TILT = 20;
 const MAX_TILT = 110;
 
-interface HandShape {
-  thumb: boolean;
-  /** Các ngón trỏ, giữa, áp út, út đang duỗi, dạng `1100`. */
-  fingers: string;
-  /** Góc nghiêng của ngón trỏ: 0 là thẳng đứng, âm là sang trái, dương là sang phải. */
-  indexTilt: number;
+const LEFT_GESTURES: Partial<Record<HandShape, LeftGesture>> = { ONE: 'ROTATE_1', TWO: 'ROTATE_2', THREE: 'ROTATE_3' };
+
+/** Góc nghiêng của ngón trỏ: 0 là thẳng đứng, âm là sang trái, dương là sang phải. */
+function indexTilt(points: readonly Point3D[], aspect: number): number {
+  const base = points[INDEX_MCP]!;
+  const tip = points[INDEX_TIP]!;
+  return (Math.atan2((tip.x - base.x) * aspect, base.y - tip.y) * 180) / Math.PI;
 }
 
-/** `aspect` là rộng/cao của khung hình, vì x và y được chuẩn hóa theo hai cạnh khác nhau. */
-function describe(points: readonly Point3D[], aspect: number): HandShape {
-  const distance = (a: number, b: number) =>
-    Math.hypot((points[a]!.x - points[b]!.x) * aspect, points[a]!.y - points[b]!.y);
-  return {
-    // Ngón cái mở khi đầu ngón ở xa gốc ngón út hơn khớp của nó.
-    thumb: distance(THUMB_TIP, PINKY_MCP) > distance(THUMB_IP, PINKY_MCP),
-    fingers: FINGERS.map(([pip, tip]) =>
-      distance(tip, WRIST) > distance(pip, WRIST) * EXTENDED_RATIO ? '1' : '0',
-    ).join(''),
-    indexTilt:
-      (Math.atan2(
-        (points[INDEX_TIP]!.x - points[INDEX_MCP]!.x) * aspect,
-        points[INDEX_MCP]!.y - points[INDEX_TIP]!.y,
-      ) *
-        180) /
-      Math.PI,
-  };
-}
-
-/** Với 1, 2, 3 ngón thì bỏ qua ngón cái, vì nhiều người không gập hẳn ngón này. */
+/** `aspect` là rộng/cao của khung hình. */
 export function classifyLeft(points: readonly Point3D[], aspect = 1): LeftGesture {
-  const { fingers } = describe(points, aspect);
-  if (fingers === '1000') return 'ROTATE_1';
-  if (fingers === '1100') return 'ROTATE_2';
-  return fingers === '1110' ? 'ROTATE_3' : 'NONE';
+  return LEFT_GESTURES[recognizeShape(points, aspect)] ?? 'NONE';
 }
 
 export function classifyRight(points: readonly Point3D[], aspect = 1): RightGesture {
-  const { thumb, fingers, indexTilt } = describe(points, aspect);
-  if (fingers === '0000') return 'FAST_DROP';
-  if (fingers === '1111' && thumb) return 'STOP';
-  const tilt = Math.abs(indexTilt);
-  if (fingers !== '1000' || tilt < MIN_TILT || tilt > MAX_TILT) return 'NONE';
-  return indexTilt < 0 ? 'LEFT' : 'RIGHT';
+  const shape = recognizeShape(points, aspect);
+  if (shape === 'FIST') return 'FAST_DROP';
+  if (shape === 'OPEN') return 'STOP';
+  const tilt = indexTilt(points, aspect);
+  if (shape !== 'ONE' || Math.abs(tilt) < MIN_TILT || Math.abs(tilt) > MAX_TILT) return 'NONE';
+  return tilt < 0 ? 'LEFT' : 'RIGHT';
 }
 
 /**

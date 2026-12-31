@@ -25,7 +25,7 @@ MATCH_FIELDS = {
 
 
 def game_page(request, page, title):
-    """Trang trống để build/game.js vẽ trang Chơi hoặc AI Lab vào."""
+    """Trang trống để build/game.js vẽ trang Chơi, Luyện cử chỉ hoặc AI Lab vào."""
     # Số này đổi sau mỗi lần build, để trình duyệt tải bản mới thay vì dùng bản cũ đã lưu.
     version = int((GAME_BUILD / 'game.js').stat().st_mtime)
     return render(request, 'Game_App/game.html', {'title': title, 'page': page, 'version': str(version)})
