@@ -1,0 +1,10 @@
+hand_landmarks.npz và real_hands.csv được rút ra từ phần chú thích của HaGRIDv2.
+
+Nguồn:     https://github.com/hukenovs/hagrid
+Tác giả:   Alexander Kapitanov, Karina Kvanchiani, Alexander Nagaev, Roman Kraynov, Andrey Makhlyarchuk
+Giấy phép: Creative Commons Attribution-ShareAlike 4.0 (biến thể do tác giả HaGRID công bố)
+           https://github.com/hukenovs/hagrid/blob/master/license/en_us.pdf
+
+Thay đổi: chỉ giữ tọa độ 21 điểm mốc, tên cử chỉ và khung quanh bàn tay của một phần nhỏ dữ liệu;
+tọa độ được chỉnh theo khổ ảnh, dời về cổ tay và chia cho cỡ lòng bàn tay. Không giữ ảnh, mã người,
+tuổi, giới tính hay chủng tộc. Hai file này được chia sẻ lại theo cùng giấy phép.

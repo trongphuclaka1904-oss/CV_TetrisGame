@@ -9,28 +9,20 @@ dist/
 coverage/
 *.tsbuildinfo
 
-# Dữ liệu PostgreSQL local
-pgdata/
-postgres-data/
-
 # Log và file hệ thống
 *.log
 .DS_Store
 Thumbs.db
 
-# Python
+# Bản sao lưu cũ, chỉ giữ trên máy
 .project-backup/
-.venv/
-__pycache__/
-.pytest_cache/
-*.sqlite3
-*.sqlite3-journal
 
-.project-backup/
+# Python
 .venv/
 __pycache__/
 .pytest_cache/
 *.sqlite3*
-ml/artifacts/*.joblib
-ml/artifacts/*.json
-ml/artifacts/*.csv
+
+# Topic 8: dữ liệu tải về và mô hình tự huấn luyện (python -m ml.download_data, python -m ml.train)
+/data/
+ml/artifacts/
