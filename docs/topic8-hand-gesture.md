@@ -1,6 +1,6 @@
 # Topic 8 · Nhận diện Rock–Paper–Scissors
 
-Chương trình đoán đúng **98,9%** trên tập kiểm tra của bộ Rock–Paper–Scissors và **98,2%** trên 600 ảnh tay thật chưa từng thấy. Phần này chạy riêng bằng Python; game Tetris dùng bộ cử chỉ khác.
+Chương trình đoán đúng **98,7%** trên tập kiểm tra của bộ Rock–Paper–Scissors và **98,5%** trên 600 ảnh tay thật chưa từng thấy. Phần này chạy riêng bằng Python; game Tetris dùng bộ cử chỉ khác.
 
 ## Đối chiếu yêu cầu
 
@@ -35,21 +35,21 @@ Người trong tập kiểm tra không có mặt trong tập huấn luyện.
 
 | Cách đo | Độ chính xác |
 |---|---:|
-| Tập kiểm tra Rock–Paper–Scissors, 372 ảnh | **98,9%** |
-| Ảnh tay thật, 600 ảnh | **98,2%** |
-| Lần lượt giấu từng bàn tay trong 7 bàn tay huấn luyện | 98,8% |
+| Tập kiểm tra Rock–Paper–Scissors, 372 ảnh | **98,7%** |
+| Ảnh tay thật, 600 ảnh | **98,5%** |
+| Lần lượt giấu từng bàn tay trong 7 bàn tay huấn luyện | 98,7% |
 
 Ma trận nhầm lẫn: mỗi hàng là cử chỉ thật, mỗi cột là cử chỉ máy đoán.
 
 | Rock–Paper–Scissors | paper | rock | scissors |
 |---|---:|---:|---:|
-| **paper** | 120 | 0 | 4 |
+| **paper** | 119 | 0 | 5 |
 | **rock** | 0 | 124 | 0 |
 | **scissors** | 0 | 0 | 124 |
 
 | Ảnh tay thật | paper | rock | scissors |
 |---|---:|---:|---:|
-| **paper** | 195 | 0 | 5 |
+| **paper** | 197 | 0 | 3 |
 | **rock** | 2 | 196 | 2 |
 | **scissors** | 2 | 0 | 198 |
 
@@ -60,11 +60,11 @@ Lỗi hay gặp nhất là đoán bàn tay mở thành kéo.
 | Phiên bản | Rock–Paper–Scissors | Ảnh tay thật |
 |---|---:|---:|
 | Bản đầu: màu da, histogram HSV, Hu moments | 64,5% | 33,3% |
-| HOG, chỉ học ảnh nền trắng | 99,7% | 43,2% |
-| HOG, học thêm ảnh tay thật | 98,9% | 98,2% |
+| HOG, chỉ học ảnh nền trắng | 99,7% | 42,3% |
+| HOG, học thêm ảnh tay thật | 98,7% | 98,5% |
 
 - **Bỏ màu.** Tập huấn luyện chỉ có 7 bàn tay, nên đặc trưng màu khiến mô hình nhớ màu da thay vì hình dạng.
-- **Học thêm ảnh thật.** Mô hình chỉ học ảnh nền trắng đạt điểm rất cao trên chính bộ ảnh đó nhưng gần như đoán mò trong phòng thật. Bản hiện tại chấp nhận giảm 0,8 điểm phần trăm ở bộ nền trắng để dùng được ngoài đời.
+- **Học thêm ảnh thật.** Mô hình chỉ học ảnh nền trắng đạt điểm rất cao trên chính bộ ảnh đó nhưng gần như đoán mò trong phòng thật. Bản hiện tại chấp nhận giảm 1 điểm phần trăm ở bộ nền trắng để dùng được ngoài đời.
 
 ### Khi điều kiện thay đổi
 
@@ -72,15 +72,15 @@ Các điều kiện được tạo từ ảnh kiểm tra bằng cách dời khun
 
 | Điều kiện | Rock–Paper–Scissors | Ảnh tay thật |
 |---|---:|---:|
-| Bình thường | 98,9% | 98,2% |
-| Tay lệch trái | 99,7% | 90,0% |
-| Tay lệch phải | 90,6% | 92,2% |
+| Bình thường | 98,7% | 98,5% |
+| Tay lệch trái | 100% | 90,0% |
+| Tay lệch phải | 92,7% | 91,7% |
 | Tay ở xa | 100% | 91,7% |
-| Tay ở gần | 93,0% | 97,7% |
-| Ánh sáng tối | 99,7% | 98,2% |
-| Ánh sáng gắt | 89,8% | 92,5% |
-| Ảnh mờ | 77,4% | 94,5% |
-| Nền nhiều hoa văn (ghép) | 68,8% | – |
+| Tay ở gần | 93,8% | 97,5% |
+| Ánh sáng tối | 99,5% | 98,5% |
+| Ánh sáng gắt | 89,5% | 93,0% |
+| Ảnh mờ | 77,4% | 94,2% |
+| Nền nhiều hoa văn (ghép) | 68,3% | – |
 
 Ảnh tay thật vốn đã có nền phức tạp, nên không ghép thêm nền.
 

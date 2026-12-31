@@ -67,7 +67,8 @@ def load(samples: list[Sample], copies: int = 0):
 
 def build_svm():
     # PCA giữ lại 150 chiều quan trọng nhất: bớt nhiễu và chạy nhanh hơn nhiều so với 1.764 chiều.
-    return make_pipeline(StandardScaler(), PCA(150, random_state=0), SVC(kernel="rbf", C=5, gamma="scale"))
+    # Dùng cách tính chính xác, vì cách gần đúng cho kết quả hơi khác nhau tùy số luồng của máy.
+    return make_pipeline(StandardScaler(), PCA(150, svd_solver="covariance_eigh"), SVC(kernel="rbf", C=5, gamma="scale"))
 
 
 def cross_validate(x, y, hands) -> float:

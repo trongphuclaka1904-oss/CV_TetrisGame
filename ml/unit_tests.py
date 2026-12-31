@@ -1,6 +1,6 @@
 """Kiểm thử phần Topic 8. Dùng ảnh tự vẽ nên không cần tải dữ liệu.
 
-    python -m unittest ml.tests
+    python -m unittest ml.unit_tests
 """
 
 import json
